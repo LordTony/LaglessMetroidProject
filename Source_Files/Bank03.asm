@@ -3132,12 +3132,12 @@ Bank03_Init:
         BPL -                   ;
         lda #$06
 		sta InTourianBank 		; As long as it's not zero. we are in tourian
-        sta SpareMemB7
+        sta GenByte33
 TourianGFX_Loop:
-        ldx SpareMemB7
+        ldx GenByte33
         ldy TourianGFXTable, x
         JSR LoadGFX
-        dec SpareMemB7
+        dec GenByte33
         bpl TourianGFX_Loop
 		jsr LoadEntry_19_and_16_GFX
 LC5A5:  JMP NmiOn               ;($C487)Turn on VBlank interrupts.

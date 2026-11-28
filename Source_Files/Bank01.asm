@@ -2132,7 +2132,6 @@ Bank01_Room_09_Left:
 Bank01_Room_09_Right:
 	.byte $08, $11
 	.byte $28, $36
-	.byte $2F, $36
 	.byte $3B, $1D
 	.byte $5A, $0B
 	.byte $C8, $0C
@@ -2722,35 +2721,40 @@ Bank01_Room_1B_Right:
 
 ;Room #$1C
 Bank01_LA8E7:
-	.byte $02
-	.word Bank01_Room_1C_Left
-	.word Bank01_Room_1C_Right
-	.word FFLabel
-	.byte $FF
+    .byte $02
+    .word Bank01_Room_1C_Top_Left
+    .word Bank01_Room_1C_Top_Right
+    .word Bank01_Room_1C_Bottom_Left
 
-Bank01_Room_1C_Left:
-	.byte $00, $15
-	.byte $01, $0D
-	.byte $37, $22
-	.byte $50, $03
-	.byte $80, $14
-	.byte $87, $41
-	.byte $FD
-	.byte $02, $B1				; Door Left Blue
-	.byte $FF
+Bank01_Room_1C_Bottom_Right:
+    .byte $88, $14
+    .byte $87, $41             ; Order matters
+    .byte $9D, $51
+    .byte $FF
 
-Bank01_Room_1C_Right:
-	.byte $08, $36
-	.byte $09, $38
-	.byte $29, $52
-	.byte $2A, $23
-	.byte $2D, $50
-	.byte $37, $22
-	.byte $6A, $4F
-	.byte $88, $14
-	.byte $87, $41				; Order matters
-	.byte $9D, $51
-	.byte $FF
+Bank01_Room_1C_Top_Left:
+    .byte $00, $15
+    .byte $01, $0D
+    .byte $37, $22
+    .byte $50, $03
+    .byte $FD
+    .byte $02, $B1             ; Door Left Blue
+    .byte $FF
+
+Bank01_Room_1C_Top_Right:
+    .byte $08, $36
+    .byte $09, $38
+    .byte $29, $52
+    .byte $2A, $23
+    .byte $2D, $50
+    .byte $37, $22 
+    .byte $6A, $4F
+    .byte $FF
+
+Bank01_Room_1C_Bottom_Left:
+    .byte $80, $14
+    .byte $87, $41 
+    .byte $FF
 
 ;Room #$1D
 Bank01_LA910:

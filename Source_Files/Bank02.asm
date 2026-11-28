@@ -1396,7 +1396,6 @@ Bank02_LA3F8:
 	.word Bank02_Room_03_Top_Right
 	.word Bank02_Room_03_Bottom_Left
 
-; JUMANJI
 Bank02_Room_03_Bottom_Right:
 	.byte $88, $0B
 	.byte $8C, $0B
@@ -1477,8 +1476,9 @@ Bank02_LA473:
 ; Elevator to Ridley
 Bank02_Room_05_Bottom_Right:
 	.byte $80, $0D
-	.byte $87, $02
-	.byte $89, $0D
+	.byte $88, $0D
+	.byte $87, $02				; Needs to draw over the struct above
+	.byte $B7, $02
 	.byte $FF
 
 Bank02_Room_05_Top_Left:
@@ -1507,6 +1507,7 @@ Bank02_Room_05_Top_Right:
 Bank02_Room_05_Bottom_Left:
 	.byte $80, $0D
 	.byte $87, $02
+	.byte $B7, $02
 	.byte $FF
 
 ;Room #$06

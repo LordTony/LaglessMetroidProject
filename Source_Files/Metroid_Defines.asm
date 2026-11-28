@@ -1032,10 +1032,9 @@
 .alias MacroLowerLeft               $B01B
 
 .alias SoundEngineOrg               $B200
-.alias SXFInitTables                $B298
-.alias SoundEngineEntryPoint        $B37C
-.alias StructPointerTable_Hi        $BEF0
-.alias StructPointerTable_Lo        $BF4C
+.alias SoundEngineEntryPoint        $B309
+.alias StructPointerTable_Hi        $BEF4
+.alias StructPointerTable_Lo        $BF55
 .alias InterruptVectors             $BFFA
 
 ;----------------------------------------------------------------------------------------------------

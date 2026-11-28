@@ -77,145 +77,35 @@ _DoorSFXData:
 
 ;----------------------------------------------------------------------------------------------------
 
-;The following table is used by the CheckSFXFlag routine.  The first two bytes of each row
-;are the address of the pointer table used for handling SFX and music  routines for set flags.
-;The second pair of bytes is the address of the routine to next jump to if no SFX or music
-;flags were found.  The final byte represents what type of channel is currently being
-;processed: 0=Noise, 1=SQ1, 3=Triangle, 4=Multiple channels.
-
-_ChooseNextSFXRoutineTbl:
-
-;_NseInitDat:
-; .word _NseInitTbl, _NseSFXContFlags        ;Noise init SFX(1st).
-; .byte CHN_NOISE
-
-;_NseContDat:
-; .word _NseContTbl, _NoSound                ;Noise continue SFX (2nd).
-; .byte CHN_NOISE
-
-;_SQ1InitDat:
-;  .word _SQ1InitTbl, _SQ1SFXContFlags        ;SQ1 init SFX(5th).
-;  .byte CHN_SQ1
-
-;_SQ1ContDat:
-;  .word _SQ1ContTbl, _NoSound                ;SQ1 continue SFX(6th).
-;  .byte CHN_SQ1
-
-;_TriInitDat:
-;  .word _TriInitTbl, _TriSFXContFlags        ;Triangle init SFX(7th).
-;  .byte CHN_TRI
-
-;_TriContDat:
-;  .word _TriContTbl, _NoSound                ;Triangle continue SFX(8th).
-;  .byte CHN_TRI
-
-_MultiInitDat:
-  .word _MultiMusInitTbl, _MultiSFXContFlags ;Multi init SFX(3rd).
-  .byte CHN_MULTI
-
-;_MultiContDat:
-;  .word _MultiSFXContTbl, _LoadSQ1Flags      ;Multi continue SFX(4th).
-;  .byte CHN_MULTI
-
-_TmpInitDat:
-  .word _MusicInitTbl, _ContinueMusic        ;temp flag Music(10th).
-  .byte CHN_NOISE
-
-_MusicInitDat:
-  .word _MusicInitTbl, _LoadMusicInitFlags   ;Music(9th).
-  .byte CHN_NOISE
-
-;----------------------------------------------------------------------------------------------------
-
-;The tables below contain addresses for SFX handling routines.
- .advance SXFInitTables
-
-;Noise Init SFX handling routine addresses:
-_NseInitTbl:
-  .word _NoSound           ;No sound.
-  .word _ScrwAtkSFXStart   ;Screw attack init SFX.
-  .word _MslLnchSFXStart   ;Missile launch init SFX.
-  .word _BmbExpldSFXStart  ;Bomb explode init SFX.
-  .word _SmuWlkSFXStart    ;Samus walk init SFX.
-  .word _SptFlmSFXStart    ;Spit flame init SFX.
-  .word _NoSound           ;No sound.
-  ; Since the next table starts with no_sound, we can just cram these together
-  ;.word _NoSound           ;No sound.
-
-;Noise Continue SFX handling routine addresses:
-_NseContTbl:
-  .word _NoSound           ;No sound.
-  .word _ScrwAtkSFXCont    ;Screw attack continue SFX.
-  .word _MslLnchSFXCont    ;Missile launch continue SFX.
-  .word _NoiseSFXCont      ;Bomb explode continue SFX.
-  .word _NoiseSFXCont      ;Samus walk continue SFX.
-  .word _SptFlmSFXCont     ;Spit flame continue SFX.
-  .word _NoSound           ;No sound.
-  .word _NoSound           ;No sound.
-
-;SQ1 Init SFX handling routine addresses:
-_SQ1InitTbl:
-  .word _MslPkupSFXStart   ;Missile pickup init SFX.
-  .word _EnrgyPkupSFXStart ;Energy pickup init SFX.
-  .word _MetalSFXStart     ;Metal init SFX.
-  .word _BltFireSFXStart   ;Bullet fire init SFX.
-  .word _EnRegenSFXStart   ;Enemy regenerate init SFX.
-  .word _EnHitSFXStart     ;Enemy hit init SFX.
-  .word _SmsJumpSFXStart   ;Samus jump init SFX.
-  .word _WvBeamSFXStart    ;Wave beam init SFX.
-
-;----------------------------------------------------------------------------------------------------
-
-  _NoSound_Exit:
-    rts
-
 _LdMultiSFXInitFlags:
-    lda MultiSFXFlag
-    beq _NoMultiInit
-
-    ldx #<_MultiInitDat
-    jsr _CheckSFXFlag
-    
-    .scope
-      ldx #$FF
-      lda CurrentSFXFlags
-      beq _StoreIndex
-
-        ldx #$07
-      _Loop:
-        inx
-        asl
-        bcc _Loop
-
-      _StoreIndex:
-        stx MusicInitIndex
-    .scend
-    jmp (SFXPtrE2_)
-
-_NoMultiInit:
-    lda #$00
-    sta CurrentSFXFlags
-
-    lda #CHN_MULTI
+    lda #CHN_MULTI                ; #$04
     sta ChannelType
 
-_MultiSFXContFlags:
-    lda MultiContSFX
-    beq _SQ1SFXInitFlags
+    lax MultiSFXFlag
+    sta CurrentSFXFlags
+    beq _MultiSFXContFlags
 
-      sta CurrentSFXFlags
-      jmp _MultiSFXContFlagsDirect
+      jmp _MultiInitFlagsDirect
+      ; safe
+
+      _MultiSFXContFlags:
+        lda MultiContSFX
+        beq _SQ1SFXInitFlags
+
+          sta CurrentSFXFlags
+          jmp _MultiSFXContFlagsDirect
 
 _SQ1SFXInitFlags:
-  LDA #CHN_SQ1
-  STA ChannelType
-  LDA SQ1SFXFlag
-  BEQ _SQ1SFXContFlags
-    LDX #30                    ; _SQ1InitTbl
-    JMP CheckFlagsRedux
+  lda #CHN_SQ1
+  sta ChannelType
+
+  lax SQ1SFXFlag
+  beq _SQ1SFXContFlags
+    sta CurrentSFXFlags
+    jmp _SQ1InitFlagsDirect
 
 _SQ1SFXContFlags:
-  lda SQ1ContSFX
+  lax SQ1ContSFX
   beq _NoSound_Exit
     sta CurrentSFXFlags
     jmp _SQ1ContFlagsDirect
@@ -249,6 +139,7 @@ _LoadSFXDataNoSweep:          ; Triangle data doesn't use the
   sta SQ1Cntrl0 + $03,x
 
   ldy #$00
+_NoSound_Exit:
   rts 
 ;----------------------------------------------------------------------------------------------------
 
@@ -282,23 +173,11 @@ _EndGamePaused:
 
 ;Sound engine entry point.
 
-;NOTES:  
-;SFX take priority over music.
-;
-;There are 10 SFX cycles run every time the sound engine subroutine is called.  The cycles
-;search for set sound flags in the following registers in order:
-;$0680, $0688, $0684, $068C, $0681, $0689, $0683, $068B, $065D, $0685 
-;
-;The sound channels are assigned SFX numbers.  Those SFX numbers are:
-;Noise=0, sq1=1, sq2=2, triangle=3, Multi=4
-;The sound channels are assigned music numbers.  Those music numbers are:
-;SQ1=0, SQ2=1, Triangle=2, Noise=3
-
 .advance SoundEngineEntryPoint
-    lda #$C0                 ;Set APU to 5 frame cycle, disable frame interrupt.
+    lda #$C0                          ;Set APU to 5 frame cycle, disable frame interrupt.
     sta APUCommonCntrl1
 
-    lda NoiseSFXFlag         ;is bit zero is set in NoiseSFXFlag(Silence music)?  If yes, branch.
+    lda NoiseSFXFlag                  ;is bit zero is set in NoiseSFXFlag(Silence music)?  If yes, branch.
     lsr 
     bcs ++ 
       lda MainRoutine 
@@ -308,19 +187,18 @@ _EndGamePaused:
         sta SFXPaused 
         ;Inlining _NseSFXInitFlags
         sta ChannelType                 ; A == CHN_NOISE == $00 here
-        lda NoiseSFXFlag 
+
+        lax NoiseSFXFlag 
         beq _NseSFXContFlags 
-          ldx #$00                      ; _NseInitTbl
-          beq CheckFlagsRedux_Inline_Trampoline_1   ; branch always 
-          ; safe
+          sta CurrentSFXFlags                      ; _NseInitTbl
+          jsr _NseInitFlagsDirect
+          jmp _AfterNseSFXInitFlags
 
         _NseSFXContFlags:
-          lda NoiseContSFX
+          lax NoiseContSFX
           beq _AfterNseSFXInitFlags
-            ldx #14                   ; _NseContTbl
-
-          CheckFlagsRedux_Inline_Trampoline_1:
-            jsr CheckFlagsRedux
+            sta CurrentSFXFlags
+            jsr _NseContTblFlagsDirect
 
         _AfterNseSFXInitFlags:
 
@@ -330,11 +208,11 @@ _EndGamePaused:
         lda #CHN_TRI
         sta ChannelType
 
-        lda TriangleSFXFlag 
+        lax TriangleSFXFlag 
         beq _TriSFXContFlags 
           sta CurrentSFXFlags
           jsr _TriSFXStartFlagsDirect
-          bne CheckFlagsRedux_Inline_Trampoline_2   ; branch always 
+          jmp _AfterTriSFXContFlags 
           ; safe
 
         _TriSFXContFlags:
@@ -342,10 +220,6 @@ _EndGamePaused:
           beq _AfterTriSFXContFlags 
             sta CurrentSFXFlags
             jsr _TriSFXContFlagsDirect
-            jmp _AfterTriSFXContFlags
-
-          CheckFlagsRedux_Inline_Trampoline_2:
-            jsr CheckFlagsRedux
 
       _AfterTriSFXContFlags:
         JSR _LoadMusicTempFlags  ;($BC36)Check music flags.
@@ -453,70 +327,61 @@ _IncrementSFXFrame:
   isb ThisNoiseFrame,x
 
   bne SoundEngineExit_8 
-    lda #$00                ;If current frame is last frame,
     sta ThisNoiseFrame,X    ;reset current frame to 0.
   SoundEngineExit_8:
     rts 
 
-;The CheckSFXFlag routine loads E0 thru E3 with the below values:
-;1st  SFX cycle $E0=#$BB,$E1=#$B2,$E2=#$22,$E3=#$B3.  Base address=$B289
-;2nd  SFX cycle $E0=#$CB,$E1=#$B2,$E2=#$EE,$E3=#$B4.  Base address=$B28E
-;3rd  SFX cycle $E0=#$06,$E1=#$BC,$E2=#$5C,$E3=#$B3.  Base address=$B2A7
-;4th  SFX cycle $E0=#$16,$E1=#$BC,$E2=#$64,$E3=#$B3.  Base address=$B2AC
-;5th  SFX cycle $E0=#$DB,$E1=#$B2,$E2=#$30,$E3=#$B3.  Base address=$B293
-;6th  SFX cycle $E0=#$EB,$E1=#$B2,$E2=#$EE,$E3=#$B4.  Base address=$B298
-;7th  SFX cycle $E0=#$FB,$E1=#$B2,$E2=#$44,$E3=#$B3.  Base address=$B29D
-;8th  SFX cycle $E0=#$0B,$E1=#$B3,$E2=#$EE,$E3=#$B4.  Base address=$B2A2
-;9th  SFX cycle $E0=#$26,$E1=#$BC,$E2=#$3D,$E3=#$BC.  Base address=$B2B6
-;10th SFX cycle $E0=#$26,$E1=#$BC,$E2=#$4B,$E3=#$BC.  Base address=$B2B1
+_MultiInitFlagsDirect:
+    ; X = original MultiSFXFlag.
+    ; CurrentSFXFlags and ChannelType are already set.
 
-_CheckSFXFlag:
-  STA CurrentSFXFlags     ;Store any set flags in some space zeropage. 
-  STX SFXPtrE4LB
-  LDY #$04                ;Y=0 for counting loop ahead.
-  LDA (SFXPtrE4),Y        ;
-  STA ChannelType         ;#$00=SQ1,#$01=SQ2,#$02=Triangle,#$03=Noise
-  DEY
-  LDA (SFXPtrE4),Y        ;
-  STA $E3 
-  DEY
-  LDA (SFXPtrE4),Y
-  STA $E2
-  DEY
-  LDA (SFXPtrE4),Y
-  STA $E1
-  DEY
-  LDA (SFXPtrE4),Y
-  STA $E0
+    bit CurrentSFXFlags
 
-  ;Y is zero at this point
-  lda CurrentSFXFlags
-  beq _NoSound
-  bit CurrentSFXFlags                 ; RoomNumber *should* always be $FF while not in the room gen code 
-  bmi _Highest_Bit_Set
-  bvs _Second_Highest_Bit_Set
-  and #$3F                            ; Mask out the top two bits that were tested alread
-  tax 
-  ldy CheckFlagTablePlus1 - 1, x      ; check the rest against a 63 bit table
+    bmi _MultiMusicFade               ; Bit 7
+    bvs _MultiMusicPower              ; Bit 6
 
-  _SFXFlagFound:
-    lda (SFXPtrE0),Y        ;This routine stores the starting address of the
-    sta SFXPtrE2LB          ;specific SFX handling routine for the SFX flag 
-    iny                     ;found.  The address is stored in registers
-    lda (SFXPtrE0),Y        ;$E2 and $E3.
-    sta SFXPtrE2UB          ;
+    lda HighestSetBitTable - $01,x
+    eor #$0F
+    sta MusicInitIndex
+
+    cmp #$0C
+    beq _NoSound                      ; Bit 3
+
+    bcc _MultiMusicLow                ; Bits 5 or 4
+
+    cmp #$0E
+    beq _MultiBossHit                 ; Bit 1
+    bcs _MultiBadPassword             ; Bit 0
+
+    jmp _SmsHitSFXStart               ; Bit 2
+
+_MultiMusicLow:
+    cmp #$0A
+    beq _MultiMusicEnd                ; Bit 5
+
+    jmp _Music01Init                  ; Bit 4
+
+_MultiMusicFade:
+    lda #$08
+    sta MusicInitIndex
+    jmp _Music03Init
+
+_MultiMusicPower:
+    lda #$09
+    sta MusicInitIndex
+    jmp _Music01Init
+
+_MultiMusicEnd:
+    jmp _Music05Init
+
+_MultiBossHit:
+    jmp _BossHitSFXStart
+
+_MultiBadPassword:
+    jmp _BadPswrdSFXStart
 
   _NoSound:
     rts
-
-  _Highest_Bit_Set:
-      ldy #$00
-      beq _SFXFlagFound
-    
-  _Second_Highest_Bit_Set:
-      ldy #$02
-      bne _SFXFlagFound
-
     
     ;-----------------------------------[ SFX Handling Routines ]---------------------------------------
 
@@ -542,6 +407,23 @@ _SptFlmSFXCont:
   INC NoiseSFXData        ;Increment to next entry in data table.
   RTS 
 
+_NseInitFlagsDirect:
+  asl 
+  bcs SoundEngineExit_10              ; highest set bit is 7
+  bmi _ScrwAtkSFXStart                ; highest set bit is 6
+
+  lda HighestSetBitTable - $01, x 
+
+  cmp #$04
+  beq _BmbExpldSFXStart               ; highest set bit is 4
+  bcs _MslLnchSFXStart                ; highest set bit is 5
+
+  cmp #$02
+  beq _SptFlmSFXStart                 ; highest set bit is 2
+  bcs _SmuWlkSFXStart                 ; highest set bit is 3 or 4
+
+  rts                                 ; highest set bit is 1 or 0              
+
 _ScrwAtkSFXStart:
   LDA #$05                ;Number of frames to play sound before a change.
   LDY #$11                ;Lower byte of sound data start address(base=$B200).
@@ -550,6 +432,22 @@ _ScrwAtkSFXStart:
   STA NoiseSFXData        ;Clear NoiseSFXData.
 SoundEngineExit_10:
 * RTS                     ;
+
+_NseContTblFlagsDirect:
+  asl 
+  bcs SoundEngineExit_10            ; highest set bit is 7
+  bmi _ScrwAtkSFXCont               ; highest set bit is 6
+
+  lda HighestSetBitTable - $01, x 
+
+  cmp #$05
+  bcs _MslLnchSFXCont               ; highest set bit is 5
+
+  cmp #$02
+  beq _SptFlmSFXCont                ; highest set bit is 2
+  bcs _NoiseSFXCont                 ; highest set bit is 3 or 4
+
+  rts                               ; highest set bit is 1 or 0                 
 
 _ScrwAtkSFXCont:
   LDA ScrewAtkSFXData         ;Prevents period index from being incremented until
@@ -773,7 +671,7 @@ _BadPswrdSFXStart:
 
 _IncorrectPasswordSFXContinue:
   JSR _IncrementSFXFrame   ;($B4A9)Get next databyte to process in SFX.
-  BNE -                   ;If more frames to process, branch to exit.
+  BNE SoundEngineExit_7    ;If more frames to process, branch to exit.
   JMP _EndMultiSFX         ;($B5CD)End SFX.
 
 ;The following table is used by the below routine to load SQ1Cntrl2 data in the
@@ -796,6 +694,28 @@ _MslPkupSFXCont:
 
 SoundEngineExit_7:
   RTS                     ;Exit from multiple routines.
+
+_WvBeamSFXStart:
+  LDA #$08                ;Number of frames to play sound before a change.
+  LDY #$5D                ;Lower byte of sound data start address(base=$B200).
+  JMP _SelectSFXRoutine    ;($B452)Setup registers for SFX.
+
+_SQ1InitFlagsDirect:
+  asl 
+  bcs _MslPkupSFXStart              ; highest set bit is 7
+  bmi _EnrgyPkupSFXStart            ; highest set bit is 6
+
+  lda HighestSetBitTable - $01, x 
+  beq _WvBeamSFXStart               ; highest set bit is 0
+
+  cmp #$04
+  beq _BltFireSFXStart              ; highest set bit is 4
+  bcs _MetalSFXStart                ; highest set bit is 5
+
+  cmp #$02
+  beq _EnHitSFXStart                ; highest set bit is 2
+  bcs _EnRegenSFXStart              ; highest set bit is 3
+  bcc _SmsJumpSFXStart              ; highest set bit is 1
 
 _MslPkupSFXStart:
   LDA #$05                ;Number of frames to play sound before a change.
@@ -865,18 +785,18 @@ _EnHitSFXStart:
   BNE _SelectSFX1          ;Branch always.
 
 _BltFireSFXStart:
-  LDA HasBeamSFX          ;
-  LSR                     ;If Samus has ice beam, branch.
-  BCS _HasIceBeamSFXStart              ;
-  LDA SQ1ContSFX          ;If MissilePickup, EnergyPickup, EnemyRegen
-  AND #$CC                ;or EnemyHit SFX already playing, branch to exit.
-  BNE SoundEngineExit_7       ;
-  LDA HasBeamSFX          ;
-  ASL                     ;If Samus has long beam, branch.
-  BCS _HasLongBeamSFXStart                   ;
-  LDA #$03                ;Number of frames to play sound before a change.
-  LDY #$4D                ;Lower byte of sound data start address(base=$B200).
-  BNE _SelectSFX1          ;Branch always (Plays ShortBeamSFX).
+  LDA HasBeamSFX 
+  LSR                             ;If Samus has ice beam, branch.
+  BCS _HasIceBeamSFXStart 
+    LDA SQ1ContSFX                ;If MissilePickup, EnergyPickup, EnemyRegen
+    AND #$CC                      ;or EnemyHit SFX already playing, branch to exit.
+    BNE SoundEngineExit_12 
+      LDA HasBeamSFX 
+      ASL                         ;If Samus has long beam, branch.
+      BCS _HasLongBeamSFXStart 
+        LDA #$03                  ;Number of frames to play sound before a change.
+        LDY #$4D                  ;Lower byte of sound data start address(base=$B200).
+        BNE _SelectSFX1           ;Branch always (Plays ShortBeamSFX).
 
 _HasLongBeamSFXStart:
 * LDA #$07                ;Number of frames to play sound before a change.
@@ -931,11 +851,6 @@ _HasIceBeamSFXContinue:
 _IceBeamSFXDataTbl:
   .byte $93               ;Ice beam SFX period low data.
   .byte $81               ;
-
-_WvBeamSFXStart:
-  LDA #$08                ;Number of frames to play sound before a change.
-  LDY #$5D                ;Lower byte of sound data start address(base=$B200).
-  JMP _SelectSFXRoutine    ;($B452)Setup registers for SFX.
 
 _WvBeamSFXCont:
   JSR _IncrementSFXFrame   ;($B4A9)Get next databyte to process in SFX.
@@ -1642,61 +1557,57 @@ _InitMusicIndexTbl:
   .byte $4E               ;End music.
   .byte $5B               ;Intro music.
 
-;The tables below contain addresses for SFX and music handling routines.
-;Multi channel Init SFX and music handling routine addresses:
-_MultiMusInitTbl:
-  .word _Music03Init      ;Fade in music.
-  .word _Music01Init      ;Power up music. 
-  .word _Music05Init      ;End game music.
-  .word _Music01Init      ;Intro music.
-  .word _NoSound           ;No sound.
-  .word _SmsHitSFXStart    ;Samus hit init SFX.
-  .word _BossHitSFXStart   ;Boss hit init SFX.
-  .word _BadPswrdSFXStart  ;Incorrect password init SFX.
-
-;Music handling routine addresses:
-_MusicInitTbl:
-  .word _Music04Init      ;Ridley area music.
-  .word _Music00Init      ;Tourian music.
-  .word _Music00Init      ;Item room music.
-  .word _Music00Init      ;Kraid area music.
-  .word _Music03Init      ;Norfair music.
-  .word _Music02Init      ;Escape music.
-  .word _Music00Init      ;Mother brain music.
-  .word _Music03Init      ;Brinstar music.
-
 ;----------------------------------------------------------------------------------------------------
 
-
 _LoadMusicTempFlags:
-    lda CrntMusicRepeat
-    beq _LoadMusicInitFlags
-
-    ldx #<_MusicInitDat
-    bne _DispatchMusicFlags      ; Always
+    lax CrntMusicRepeat
+    bne _DispatchMusicFlags
 
 _LoadMusicInitFlags:
-    lda MusicInitFlag
+    lax MusicInitFlag
     beq _NoNewMusicFlags
 
-      ldx #<_TmpInitDat
+_DispatchMusicFlags:
+    sta CurrentSFXFlags
 
-      _DispatchMusicFlags:
-        jsr _CheckSFXFlag
-        ldx #$FF
-      .scope
-        lda CurrentSFXFlags
-        beq _StoreIndex
-        _Loop:
-          inx
-          asl
-          bcc _Loop
+    lda #CHN_NOISE
+    sta ChannelType
 
-        _StoreIndex:
-          stx MusicInitIndex
+    bit CurrentSFXFlags
 
-      .scend
-            jmp (SFXPtrE2_)
+    bmi _MusicBit7                    ; Bit 7
+    bvs _MusicBit6                    ; Bit 6
+
+    lda HighestSetBitTable - $01,x
+    eor #$07
+    sta MusicInitIndex
+
+    cmp #$04
+    beq _MusicDispatch03              ; Bit 3
+
+    cmp #$05
+    beq _MusicDispatch02              ; Bit 2
+
+    cmp #$07
+    beq _MusicDispatch03              ; Bit 0
+
+    jmp _Music00Init                  ; Bits 5, 4, 1
+
+_MusicBit7:
+    lda #$00
+    sta MusicInitIndex
+    jmp _Music04Init
+
+_MusicBit6:
+    lda #$01
+    sta MusicInitIndex
+    jmp _Music00Init
+
+_MusicDispatch03:
+    jmp _Music03Init
+
+_MusicDispatch02:
+    jmp _Music02Init
 
 _NoNewMusicFlags:
     lda #$FF

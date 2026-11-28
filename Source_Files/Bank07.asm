@@ -496,23 +496,25 @@ LC12F:* LDX #mrtn_PauseMode     ;Switch to pause routine.
 
 TogglePauseState:
 LC131:* STX MainRoutine         ;(MainRoutine = 5 if game paused, 3 if game engine running).
-LC133:  LDA GamePaused          ;
+LC133:  LDA GamePaused 
 LC135:  EOR #$01                ;Toggle game paused.
-LC137:  STA GamePaused          ;
+LC137:  STA GamePaused 
 
-;Set PauseMusic SFX flag
-    LDA #MUS_PAUSE              ; MUS_PAUSE == $02
-    ORA NoiseSFXFlag 
-    STA NoiseSFXFlag 
+    ;Set PauseMusic SFX flag
+    lda #MUS_PAUSE              ; MUS_PAUSE == $02
+    ora NoiseSFXFlag 
+    sta NoiseSFXFlag 
 
 AfterPauseToggle:
-* LDX MainRoutine 
-
-LDA MainRoutineTable_LoBytes, x
-STA CodePtr
-LDA MainRoutineTable_HiBytes, x
-STA CodePtr + 1
-JMP (CodePtr)
+*   ldx MainRoutine 
+    cpx mrtn_GameEngine
+    bne +
+        jmp GameEngine                  ; This path is the one taken in the laggy routes. So give it a quick path
+*   lda MainRoutineTable_LoBytes, x
+    sta CodePtr
+    lda MainRoutineTable_HiBytes, x
+    sta CodePtr + 1
+    jmp (CodePtr)
 
 MainRoutineTable_HiBytes:
     .byte >AreaInit, >MoreInit, >SamusInit, >GameEngine, >GameOver, >PauseMode, >GoPassword, >IncrementRoutine, >SamusIntro, >WaitTimer
@@ -753,11 +755,10 @@ LC3CF:  STA $05                 ;Extract counter bits and save them for use abov
 LC3D1:  JMP NextPPUByte         ;($C36E)
 
 EraseTile2x2Fast:
-    lda #$01
-    sta PPUDataPending
+    ldy #$01
+    sty PPUDataPending
 
     ldx PPUStrIndex
-    ldy #$01
 
     ; First row
     lda $01
@@ -769,10 +770,10 @@ EraseTile2x2Fast:
     lda #$02
     sta PPUDataString+2,x
 
-    lda ($02),y
+    lda ($02),y             ; Y == #$01
     sta PPUDataString+3,x
 
-    iny
+    iny                     ; Y == #$02
     lda ($02),y
     sta PPUDataString+4,x
 
@@ -1627,13 +1628,12 @@ UpdateProjectiles:
 .scope
     UpdateEnvironmentalEnemies:
 
-    lda $0405 + $B0
-    ora $0405 + $A0
-    ora $0405 + $90
-    ora $0405 + $80
-    ora $0405 + $70
-    ora $0405 + $60
-    and #02
+    lda EnStatus + $B0
+    ora EnStatus + $A0
+    ora EnStatus + $90
+    ora EnStatus + $80
+    ora EnStatus + $70
+    ora EnStatus + $60
     beq _end
 
     ldx #$B0
@@ -1721,7 +1721,7 @@ UpdateSpinnerDestruction:
             jsr DrawFrame
 
             lda SamusBlinkFrames
-            bne _next
+            bne _loadLoopIndex
                 ldx #$40
                 jsr IsSamusTouchingObjectX      ;($DC7F)
                 bcs _loadLoopIndex
@@ -1871,12 +1871,20 @@ UpdatePipeEnemies:
                 jsr LF1FA
                 bcc _next
 
+                    lda #$18
+                    sta EnRadX,x
+
+                    lda #$0C
+                    sta EnRadY,x
+
                     ; if there is a collision
                     lda #$01
                     sta EnDelay,x
                     sta EnStatus,x
+
                     and ScrollDir
                     sta $0405,x
+
                     sty $D7                     ; The following subroutine will clobber Y, so let's save it
                     jsr SetEnemyInitialHitpoints
                     ldy $D7
@@ -2181,7 +2189,7 @@ AfterSamusStandSetAction:
         jsr FireWeapon      ;($D1EE)Shoot left/right.
 *   bit Joy1Change          ;Check if jump was just pressed.
     bpl +                   ;Branch if JUMP not pressed.
-        lda #sa_Jump        ;sa_Jump == $03
+        lda #sa_Jump        ;sa_Jump == $02
         sta SamusObjAction  ;Set Samus status as jumping.
 *   lda #$04                ;Prepare to set animation delay to 4 frames.
     jsr SetSamusData        ;($CD6D)Set Samus control data and animation.
@@ -4584,8 +4592,8 @@ LDAB0:
     lda #$09
     sta TileAnimFrame + $C0
 
-    lda #$C0
-    sta PageIndex
+    ldx #$C0
+    stx PageIndex
 
     jsr DrawTileBlast
 
@@ -8090,14 +8098,14 @@ GetEnemyData:
             sta EnHasBeenHit,x  ; Set enemy hit == 0
 
             iny                 ; y == 1 here
-            tya                 
-            sta EnStatus,x      ;Indicate object slot is taken.
-
             lda ($00),y         ;Get enemy type.
             ; TODO: inlining GetEnemyType should be possible
             jsr GetEnemyType    ;($EB28)Load data about enemy.
 
-            ldy #$02            ;
+            lda #$01
+            sta EnStatus,x
+
+            ldy #$02 
             lda ($00),y         ;Get enemy initial position(%yyyyxxxx).
 
             tay                 ;Save enemy position data in Y.
@@ -8516,7 +8524,6 @@ _TilesDone:
                 eor ObjectHi + $F0
                 bne _end
                     sta ObjAction + $F0
-
     _end:
 .scend
 
@@ -9271,45 +9278,45 @@ MemuCollisionLoop:
     cmp #$03
     beq AfterMemuCollisionCheck_Trampoline
 
-    lda MemuProp1,x
-    sta $07
+        lda MemuProp1,x
+        sta $07
 
-    lda MemuProp2,x
-    sta $09
+        lda MemuProp2,x
+        sta $09
 
-    lda MemuNameTbl,x
-    eor PPUCNT0ZP
-    and #$01
-    sta $0B
-
-    ; jsr IsSamusDead
-    lda SamusObjAction
-    and #$08
-    bne +
-    lda SamusBlinkFrames
-    bne +
-        lda SamusObjectY
-        sta $06
-
-        lda SamusObjectX
-        sta $08
-
-        lda SamusObjectHi
+        lda MemuNameTbl,x
         eor PPUCNT0ZP
-        anc #$01
-        sta $0A
+        and #$01
+        sta $0B
 
-        lda #$04
-        adc SamusObjRadY
-        sta $04
+        ; jsr IsSamusDead
+        lda SamusObjAction
+        and #$08
+        bne +
+            lda SamusBlinkFrames
+            bne +
+                lda SamusObjectY
+                sta $06
 
-        lda #$0C            ; Always Samus X Radius == 4
-        ;adc SamusObjRadX
-        sta $05
+                lda SamusObjectX
+                sta $08
+
+                lda SamusObjectHi
+                eor PPUCNT0ZP
+                anc #$01
+                sta $0A
     
-        jsr LF1FA
-        bcs +
-            jsr LF2B6
+                lda #$04
+                adc SamusObjRadY
+                sta $04
+    
+                lda #$0C            ; Always Samus X Radius == 4
+                ;adc SamusObjRadX
+                sta $05
+        
+                jsr LF1FA
+                bcs +
+                    jsr LF2B6
 
     ; check for memu crash with bullets
 
@@ -9318,39 +9325,40 @@ MemuCollisionLoop:
 
     MemuToBulletCollisionLoop:
     ; loop
-        *   lda BulletSlotCache, y  
-            beq _next                   ; branch if not
+    *   lda BulletSlotCache, y  
+        beq _next                   ; branch if not
 
-        *   lda ObjectY,y
-            sta $06
+    *   lda ObjectY,y
+        sta $06
 
-            lda ObjectX,y
-            sta $08
+        lda ObjectX,y
+        sta $08
 
-            lda ObjectHi,y
-            eor PPUCNT0ZP
-            anc #$01
-            sta $0A
+        lda ObjectHi,y
+        eor PPUCNT0ZP
+        anc #$01
+        sta $0A
 
-            lda #$04
-            adc ObjRadY,y
-            sta $04
+        lda #$04
+        adc ObjRadY,y
+        sta $04
 
-            lda #$08
-            adc ObjRadX,y
-            sta $05
+        lda #$08
+        adc ObjRadX,y
+        sta $05
 
-            jsr LF1FA
+        jsr LF1FA
 
-            bcs _next
-                lda $10
-                ora $030A,y     ; which bullet is hit
-                sta $030A,y
-                jsr LF2BF
-        _next:   
-            lda IdentityTable + $10, y
-            tay
-            bne MemuToBulletCollisionLoop
+        bcs _next
+            lda $10
+            ora $030A,y     ; which bullet is hit
+            sta $030A,y
+            jsr LF2BF
+
+    _next:   
+        lda IdentityTable + $10, y
+        tay
+        bne MemuToBulletCollisionLoop
 .scend
 
 AfterMemuCollisionCheck:
@@ -9490,42 +9498,42 @@ NextEnemyLoop:
     *   lda EnStatus,y
         beq NextEnemyLoopContinue
 
-        cmp #$05
-        beq NextEnemyLoopContinue
+            cmp #$05
+            beq NextEnemyLoopContinue
 
-;DistFromObj0ToEn1: 
+                ;DistFromObj0ToEn1: 
+                lda EnNameTable,y     ; hi coord
+                eor PPUCNT0ZP
+                anc #$01
+                sta $0A
 
-        lda EnNameTable,y     ; hi coord
-        eor PPUCNT0ZP
-        anc #$01
-        sta $0A
+                ; anc above clears the carry
+                lda SamusObjRadY
+                adc EnRadY,y
+                sta $04
 
-        ; anc above clears the carry
-        lda SamusObjRadY
-        adc EnRadY,y
-        sta $04
+                ; carry will still be cleared because EnRadY + SamusObjRadY will never overflow
+                ;lda SamusObjRadX
+                lda #$04            ; Samus X radius is always 4
+                adc EnRadX,y
+                sta $05
 
-        ; carry will still be cleared because EnRadY + SamusObjRadY will never overflow
-        ;lda SamusObjRadX
-        lda #$04            ; Samus X radius is always 4
-        adc EnRadX,y
-        sta $05
+                lda EnYRoomPos,y     ; Y coord
+                sta $06
 
-        lda EnYRoomPos,y     ; Y coord
-        sta $06
+                lda EnXRoomPos,y     ; X coord
+                sta $08
 
-        lda EnXRoomPos,y     ; X coord
-        sta $08
+                jsr LF1FA
+                bcs NextEnemyLoopContinue
+                    ldx #$00    ; LF2ED needs this to be 0
+                    jsr LF2ED
 
-        jsr LF1FA
-        bcs NextEnemyLoopContinue
-            ldx #$00    ; LF2ED needs this to be 0
-            jsr LF2ED
-    NextEnemyLoopContinue:
-    *   lda IdentityTable + $10, y
-        tay
-        cmp #$C0
-        bne NextEnemyLoop
+        NextEnemyLoopContinue:
+        *   lda IdentityTable + $10, y
+            tay
+            cmp #$C0
+            bne NextEnemyLoop
 
 AfterEnemyLoop:
     ;ldy #$00        ; This is required or the bomb doesn't offset samus
@@ -9535,8 +9543,8 @@ AfterEnemyLoop:
     and #$08
     bne SubtractHealth_Trampoline
 
-    ; Samus is not dead
-    jsr GetSamusCoordData_06_08_0A
+        ; Samus is not dead
+        jsr GetSamusCoordData_06_08_0A
 
 HandleBombKnockback:
     ldx #$F0
@@ -9601,20 +9609,21 @@ LF282:
     jsr IsScrewAttackActive     ;($CD9C)Check if screw attack active.
     ;ldy #$00
     bcc +++
-    lda EnStatus,x
-    cmp #$04
-    bcs Exit21
-    lda EnDataIndex,x
+        lda EnStatus,x
+        cmp #$04
+        bcs Exit21
+            lda EnDataIndex,x
 
-*   tay
-    bmi +
-        lda $968B,y
-        and #$10
-        bne Exit21
-*   lda $10
-    jmp ApplyAreaDamage
-    ; safe
-    
+    *   tay
+        bmi +
+            lda $968B,y
+            and #$10
+            bne Exit21
+
+    *   lda $10
+        jmp ApplyAreaDamage
+        ; safe
+
 *   lda #$81
     sta $040E,x
     bne ++
@@ -9752,7 +9761,7 @@ _VertScrollCheck:
         sbc ScrollY
         bcc _VertSameRts
     
-        cmp EnRadX,x
+        cmp EnRadY,x
         beq _VertSameRts
         bcs ChooseEnemySubroutine
     
@@ -9765,7 +9774,7 @@ _VertCrossNameTable:
     sbc ScrollY
     bcs _VertCrossRts
 
-        adc EnRadX,x
+        adc EnRadY,x
         cmp #$10
         bcs ChooseEnemySubroutine
         
@@ -11383,147 +11392,110 @@ DrawTileBlast:
     cmp #$1F
     bcs Exit28
 
-    ; Setup and save $00 ptr on the stack
-    ldx PageIndex
-    lda TileWRAMHi,x
-    sta $01
-    pha
+        ; Setup and save $00 ptr on the stack
+        ldx PageIndex
+        lda TileWRAMHi,x
+        sta $01
+        pha
 
-    lda TileWRAMLo,x
-    sta $00
-    pha
+        lda TileWRAMLo,x
+        sta $00
+        pha
 
-    ldy TileAnimFrame,x
-    lda TileFramePtrTbl_Lo,y
-    sta $02
+        ldy TileAnimFrame,x
+        lda TileFramePtrTbl_Lo,y
+        sta $02
 
-    lda TileFramePtrTbl_Hi,y
-    sta $03
+        lda TileFramePtrTbl_Hi,y
+        sta $03
 
-    ldy #$00
-    lax ($02),y
-    lda Div16Table,x
-    sta $04
+        ldy #$00
+        lax ($02),y
+        lda Div16Table,x
+        sta $04
 
-    txa
-    and #$0F
-    sta $05
-
-    ; $10 = source index after 8 rows
-    asl
-    asl
-    asl
-    ora #$01
-    sta $10
-
-    ; $11 = 32 - width
-    lda #$20
-    sec
-    sbc $05
-    sta $11
-
-    lda $00
-    ; Bias destination by -1 so source Y can start at 1
-    bne _BiasDone
-        dec $01
-    
-_BiasDone:
-    dec $00
-    ldy #$01
-    bne _CopyRow
-
-_RowLoop:
-    lda $00
-    clc
-    adc $11
-    sta $00
-    bcc _NoCarry
-        inc $01
-
-	_NoCarry:
-		; Original 8-bit destination offset wraps after 8 rows
-		cpy $10
-		bne _CopyRow
-		    dec $01
-
-	_CopyRow:
-		ldx $05
-
-	_CopyByteLoop:
-		lda ($02),y
-		sta ($00),y
-		iny
-		dex
-		bne _CopyByteLoop
-	
-	dec $04
-	bne _RowLoop
-
-    ; restore previous $00 ptr
-    pla
-    sta $00
-    pla
-    sta $01
-
-    and #$04
-    asl
-    ora $01
-    and #$2F
-    sta $01
-
-    ldy #$00
-    lda ($02),y
-    cmp #$22
-    bne DoGenericErase
-
-        jsr EraseTile2x2Fast
-        clc
-        rts
-
-DoGenericErase:
-    jsr EraseTile
-    clc
-
-Exit23:
-    rts
-.scend
-
-; Preconditions
-; A will be sound flags
-; X will be set to the low bit of the desired jump table
-; A != 0
-; will pass back the index of Y used in the sound engine
-.scope
-    CheckFlagsRedux:
-        sta CurrentSFXFlags
-        bit CurrentSFXFlags
-        bmi _JumpToSoundZone
-        bvs _Second_Highest_Bit_Set
-        tay
         txa
-        clc
-        adc CheckFlagTablePlus1 - 1, y       ; check the rest against a 63 bit table
-        tax
-        _JumpToSoundZone:
-            lda SXFInitTables, x
-            sta $E0
-            lda SXFInitTables + 1, x
-            sta $E1
-            jmp ($00E0)
+        and #$0F
+        sta $05
+
+        ; $10 = source index after 8 rows
+        asl
+        asl
+        asl
+        ora #$01
+        sta $10
+
+        ; $11 = 32 - width
+        lda #$20
+        sec
+        sbc $05
+        sta $11
+
+        lda $00
+        ; Bias destination by -1 so source Y can start at 1
+        bne _BiasDone
+            dec $01
     
-    _Second_Highest_Bit_Set:
-        inx
-        inx
-        bne _JumpToSoundZone    ; branch always
+    _BiasDone:
+        dec $00
+        iny                 ; Y == 1
+        bne _CopyRow        ; branch always
+        ; safe
 
-    ; 63 bit table since table should be accessed at 
-    CheckFlagTablePlus1:
-        .byte      $0E, $0C, $0C, $0A, $0A, $0A, $0A, $08, $08, $08, $08, $08, $08, $08, $08
-        .byte $06, $06, $06, $06, $06, $06, $06, $06, $06, $06, $06, $06, $06, $06, $06, $06
-        .byte $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04
-        .byte $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04
+        _RowLoop:
+            lda $00
+            clc
+            adc $11
+            sta $00
+            bcc _NoCarry
+                inc $01
+
+    	    _NoCarry:
+    		    ; Original 8-bit destination offset wraps after 8 rows
+    		    cpy $10
+    		    bne _CopyRow
+    		        dec $01
+
+    _CopyRow:
+	    ldx $05
+
+    _CopyByteLoop:
+	    lda ($02),y
+	    sta ($00),y
+	    iny
+	    dex
+	    bne _CopyByteLoop
+	
+	        dec $04
+	        bne _RowLoop
+
+        ; restore previous $00 ptr
+        pla
+        sta $00
+        pla
+        sta $01
+
+        and #$04
+        asl
+        ora $01
+        and #$2F
+        sta $01
+
+        ldy #$00
+        lda ($02),y
+        cmp #$22
+        bne DoGenericErase
+
+            jsr EraseTile2x2Fast
+            clc
+            rts
+
+    DoGenericErase:
+        jsr EraseTile
+        clc
+    Exit23:
+        rts
 .scend
-
 
 ;-----------------------------------------[ Choose routine ]-----------------------------------------
 
@@ -11565,14 +11537,8 @@ RidleyGFXTable:
     .byte [$0A * 7 + 6]
     .byte [$05 * 7 + 6]
     .byte [$04 * 7 + 6]
-
-KraidGFXTable:
-    .byte [$11 * 7 + 6] 
-    .byte [$10 * 7 + 6] 
-    .byte [$0F * 7 + 6]
-    .byte [$0A * 7 + 6]
-    .byte [$05 * 7 + 6]
-    .byte [$04 * 7 + 6]
+    .byte [$1D * 7 + 6]
+    .byte [$1E * 7 + 6]
 
 ;The table below contains info for each tile data block in the ROM.
 ;Each entry is 7 bytes long. The format is as follows:
@@ -11907,11 +11873,10 @@ BulletActionCacheTable:
 ; Assumes not zero so should be used with a -1 like "lda HighestSetBitTable - $01, X"
 ; This should make binary searches easier in the sound engine
 HighestSetBitTable:
-    .byte $00, $01, $01, $02, $02, $02, $02, $03, $03, $03, $03, $03, $03, $03, $03, $03
+    .byte      $00, $01, $01, $02, $02, $02, $02, $03, $03, $03, $03, $03, $03, $03, $03
     .byte $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04
     .byte $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05
-    .byte $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05
-
+    .byte $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05
 ;-----------------------------------------------[ RESET ]--------------------------------------------
 
 RESET_Bank07:

@@ -232,17 +232,17 @@ Bank04_L95DE:  .byte $00, $00       ; unused ?
 Bank04_L95E5:  LDA EnDataIndex,X
 Bank04_L95E8:  JSR ChooseRoutine
 
-Bank04_L95EB:  .word $991C
-Bank04_L95ED:  .word $9937
+Bank04_L95EB:  .word Bank04_L991C
+Bank04_L95ED:  .word Bank04_L9937
 Bank04_L95EF:  .word ExitSub
-Bank04_L95F1:  .word $993C
-Bank04_L95F3:  .word $9949
-Bank04_L95F5:  .word $999B
+Bank04_L95F1:  .word Bank04_L993C
+Bank04_L95F3:  .word Bank04_L9949
+Bank04_L95F5:  .word Bank04_L999B
 Bank04_L95F7:  .word ExitSub
-Bank04_L95F9:  .word $9A44
-Bank04_L95FB:  .word $9AB4
-Bank04_L95FD:  .word $9AE4
-Bank04_L95FF:  .word $9B2C
+Bank04_L95F9:  .word Bank04_L9A44
+Bank04_L95FB:  .word Bank04_L9AB4
+Bank04_L95FD:  .word Bank04_L9AE4
+Bank04_L95FF:  .word Bank04_L9B2C
 Bank04_L9601:  .word ExitSub
 Bank04_L9603:  .word ExitSub
 Bank04_L9605:  .word ExitSub
@@ -586,6 +586,7 @@ Bank04_L9AB1:  RTS
 
 Bank04_L9AB2:  PHP 
 Bank04_L9AB3:  SED 
+
 Bank04_L9AB4:  LDA $6AF4,X
 Bank04_L9AB7:  CMP #$03
 Bank04_L9AB9:  BCC $9AD4
@@ -605,6 +606,7 @@ Bank04_L9ADA:  JSR $9C19
 Bank04_L9ADD:  LDA #$0A
 Bank04_L9ADF:  STA $00
 Bank04_L9AE1:  JMP $9930
+
 Bank04_L9AE4:  LDA $0405,X
 Bank04_L9AE7:  AND #$02
 Bank04_L9AE9:  BEQ $9AF2
@@ -635,6 +637,7 @@ Bank04_L9B21:  STA $6AF4,X
 Bank04_L9B24:  LDA #$01
 Bank04_L9B26:  JSR UpdateEnemyAnim
 Bank04_L9B29:  JMP Start_Special_Attrs
+
 Bank04_L9B2C:  JMP $9AE4
 Bank04_L9B2F:  LDX #$50
 Bank04_L9B31:  JSR $9B3C
@@ -1283,8 +1286,8 @@ Bank04_Room_03_Top_Left:
     .byte $47, $11
     .byte $50, $03
     .byte $FD
-    .byte $02, $B1    ; Door
-    .byte $31, $85, $37    ; Enemy
+    .byte $02, $B1          ; Door
+    .byte $31, $85, $37     ; Enemy
     .byte $FF
 Bank04_Room_03_Top_Right:
     .byte $0A, $0D
@@ -3332,21 +3335,6 @@ Bank04_Room_1F_Attrs:
 
 ; OUT OF ROOM
 
-InitBank4:
-    LDA #$00 
-    STA GameMode 
-    JSR ScreenNmiOff
-    lda #$05
-    sta SpareMemB7
-KraidGFX_Loop:
-        ldx SpareMemB7
-        ldy KraidGFXTable, x
-        JSR LoadGFX
-        dec SpareMemB7
-        bpl KraidGFX_Loop
-        jsr LoadEntry_19_and_16_GFX
-        JMP NmiOn
-
 ;-----------------------------------[ Enemy animation data tables ]----------------------------------
 
 .advance RoomAttrTbl_Hi
@@ -3994,6 +3982,32 @@ Bank04_Room_24_Attrs:
 
     .include "Sound_Engine_Common_2.asm"
 .scend
+
+InitBank4:
+    lda #$00 
+    sta GameMode 
+    jsr ScreenNmiOff
+
+    ldy #[$04 * 7 + 6]
+    jsr LoadGFX
+
+    ldy #[$05 * 7 + 6]
+    jsr LoadGFX
+
+    ldy #[$0A * 7 + 6]
+    jsr LoadGFX
+
+    ldy #[$0F * 7 + 6]
+    jsr LoadGFX
+
+    ldy #[$10 * 7 + 6]
+    jsr LoadGFX
+
+    ldy #[$11 * 7 + 6]
+    jsr LoadGFX
+
+    jsr LoadEntry_19_and_16_GFX
+    jmp NmiOn
 
 ;--------------------------------- Struct Pointer Table ----------------------------------------------
 

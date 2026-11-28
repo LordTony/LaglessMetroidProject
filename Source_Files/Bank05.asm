@@ -787,9 +787,9 @@ Bank05_L9EFF:  .byte $21, $00, $00, $CE, $CE, $DF, $DF, $FF
 
 Bank05_L9F07:  .byte $29, $04, $08, $E6, $FD, $62, $E6, $FF
 
-Bank05_L9F0F:  .byte $29, $04, $08, $E5, $FD, $62, $E5, $FF, $27, $08, $08, $EE, $EF
+Bank05_L9F0F:  .byte $29, $04, $08, $E5, $FD, $62, $E5, $FF
 
-Bank05_L9F17:  .byte $FD, $E2, $EF, $FD, $A2, $EF, $FF
+Bank05_L9F17:  .byte $27, $08, $08, $EE, $EF, $FD, $E2, $EF, $FD, $A2, $EF, $FF
 
 Bank05_L9F23:  .byte $27, $08, $08, $FD, $62, $EF, $FD, $22, $EF, $ED, $FD, $A2, $EF, $FF
 
@@ -1094,1015 +1094,1386 @@ Bank05_LA239:  .byte $14, $FF, $02, $09, $6D, $00
 ;with #$FE. The next portion of the room definition describes the enemies and doors in the room. The
 ;number of data bytes and their functions vary depending on what type of item is being loaded.
 
-;Room #$00
-;Room #$01
-Bank05_LA23F:  
-    .byte $08           ;Attribute table data.
-;Room object data:
-Bank05_LA240:  
-    .byte $07, $03;, $08 
-    .byte $87, $03;, $08 
+; Room $00 — horizontal half-room
+; Room $01 reuses this definition.
+Bank05_LA23F:
+    .byte $AA
+    .word Bank05_Room_01_Top_Left
+    .word FFLabel
+    .word Bank05_Room_01_Bottom_Left
+    .byte $FF      ; unused fourth quadrant
+
+Bank05_Room_01_Top_Left:
+    .byte $07, $1D
+    .byte $47, $1D
     .byte $FF
 
-;Room #$02
+Bank05_Room_01_Bottom_Left:
+    .byte $87, $1D
+    .byte $B7, $1D
+    .byte $FF
+
+; Room $02 — vertical half-room
 Bank05_LA247:
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA248:  
-    .byte $00, $07;, $0C
-    .byte $01, $08;, $0C
-    .byte $06, $09;, $0C
-    .byte $0B, $08;, $0C
-    .byte $0E, $07;, $0C
-    .byte $50, $07;, $0C
-    .byte $5E, $07;, $0C
-    .byte $93, $0A;, $00
-    .byte $96, $09;, $0C
-    .byte $9C, $0A;, $00
-    .byte $A0, $07;, $0C
-    .byte $AE, $07;, $0C
-    .byte $E2, $08;, $0C
-    .byte $EA, $08;, $0C
     .byte $FF
+    .word Bank05_Room_02_Top
+    .word FFLabel
+    .word Bank05_Room_02_Bottom
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$03
+; Room $03
 Bank05_LA273:
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA274:  
-    .byte $00, $07;, $0C
-    .byte $0E, $07;, $0C
-    .byte $46, $08;, $0C
-    .byte $50, $01;, $08
-    .byte $5F, $01;, $08
-    .byte $80, $08;, $0C
-    .byte $84, $09;, $0C
-    .byte $88, $09;, $0C
-    .byte $8C, $08;, $0C
-    .byte $B0, $08;, $0C
-    .byte $BC, $08;, $0C
-    .byte $D4, $00;, $0C
+    .byte $FF    ; original base $0C -> palette 3
+    .word Bank05_Room_03_Top_Left
+    .word Bank05_Room_03_Top_Right
+    .word Bank05_Room_03_Bottom_Left
+Bank05_Room_03_Bottom_Right:
+    .byte $88, $09
+    .byte $8C, $08
+    .byte $BC, $08
+    .byte $D8, $24
+    .byte $FF
+Bank05_Room_03_Top_Left:
+    .byte $00, $07
+    .byte $46, $2F
+    .byte $47, $44
+    .byte $66, $2F
+    .byte $50, $01
     .byte $FD
-;Room enemy/door data:
-Bank05_LA299: 
-    .byte $02, $A1
-    .byte $02, $B1
+    .byte $02, $B1    ; Door
     .byte $FF
-
-;Room #$04
-Bank05_LA29E: 
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA29F:  
-    .byte $00, $07;, $0C
-    .byte $0E, $07;, $0C
-    .byte $50, $07;, $0C
-    .byte $5E, $07;, $0C
-    .byte $A0, $07;, $0C
-    .byte $AE, $07;, $0C
-    .byte $FF
-
-;Room #$05
-Bank05_LA2B2: 
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA2B3:  
-    .byte $00, $08;, $0C 
-    .byte $04, $08;, $0C 
-    .byte $08, $08;, $0C 
-    .byte $0C, $08;, $0C 
-    .byte $40, $08;, $0C 
-    .byte $44, $08;, $0C 
-    .byte $48, $08;, $0C 
-    .byte $4C, $08;, $0C 
-    .byte $70, $08;, $0C 
-    .byte $74, $08;, $0C 
-    .byte $78, $08;, $0C 
-    .byte $7C, $08;, $0C 
-    .byte $B0, $08;, $0C 
-    .byte $B4, $08;, $0C 
-    .byte $B8, $08;, $0C 
-    .byte $BC, $08;, $0C
-    .byte $FF
-
-;Room #$06
-Bank05_LA2E4: 
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA2E5:  
-    .byte $00, $07;, $0C 
-    .byte $05, $08;, $0C 
-    .byte $0E, $07;, $0C 
-    .byte $50, $01;, $08 
-    .byte $5F, $01;, $08 
-    .byte $68, $08;, $0C 
-    .byte $80, $07;, $0C 
-    .byte $82, $09;, $0C 
-    .byte $8C, $09;, $0C 
-    .byte $8E, $07;, $0C 
-    .byte $AE, $07;, $0C 
-    .byte $B0, $07;, $0C 
+Bank05_Room_03_Top_Right:
+    .byte $0E, $07
+    .byte $48, $44
+    .byte $49, $2F
+    .byte $69, $2F
+    .byte $5F, $01
     .byte $FD
-;Room enemy/door data:
-Bank05_LA30A: 
-    .byte $02, $A1
-    .byte $02, $B1
+    .byte $02, $A1    ; Door
+    .byte $FF
+Bank05_Room_03_Bottom_Left:
+    .byte $80, $08
+    .byte $84, $09
+    .byte $B0, $08
+    .byte $D4, $24
     .byte $FF
 
-;Room #$07
+; Room $04 — vertical half-room
+Bank05_LA29E:
+    .byte $FF
+    .word Bank05_Room_04_Top
+    .word FFLabel
+    .word Bank05_Room_04_Bottom
+    .byte $FF      ; unused fourth quadrant
+
+; Room $05 — horizontal half-room
+Bank05_LA2B2:
+    .byte $FF
+    .word Bank05_Room_05_Top_Left
+    .word Bank05_Room_05_Top_Right
+    .word Bank05_Room_05_Bottom_Left
+
+Bank05_Room_05_Right:
+    .byte $78, $08
+    .byte $7C, $08
+    .byte $B8, $08
+    .byte $BC, $08
+    .byte $FF      ; unused fourth quadrant
+
+Bank05_Room_05_Top_Left:
+    .byte $00, $08
+    .byte $04, $08
+    .byte $40, $08
+    .byte $44, $08
+    .byte $FF
+
+Bank05_Room_05_Top_Right:
+    .byte $08, $08
+    .byte $0C, $08
+    .byte $48, $08
+    .byte $4C, $08
+    .byte $FF
+
+Bank05_Room_05_Bottom_Left:
+    .byte $70, $08
+    .byte $74, $08
+    .byte $B0, $08
+    .byte $B4, $08
+    .byte $FF
+
+; Room $06
+Bank05_LA2E4:
+    .byte $FF    ; original base $0C -> palette 3
+    .word Bank05_Room_06_Top_Left
+    .word Bank05_Room_06_Top_Right
+    .word Bank05_Room_06_Bottom_Left
+Bank05_Room_06_Bottom_Right:
+    .byte $88, $09
+    .byte $98, $23
+    .byte $8C, $09
+    .byte $8E, $07
+    .byte $AE, $07
+    .byte $FF
+Bank05_Room_06_Top_Left:
+    .byte $00, $07
+    .byte $05, $2F
+    .byte $06, $44
+    .byte $07, $44
+    .byte $25, $2F
+    .byte $50, $01
+    .byte $FD
+    .byte $02, $B1    ; Door
+    .byte $FF
+Bank05_Room_06_Top_Right:
+    .byte $08, $2F
+    .byte $28, $2F
+    .byte $0E, $07
+    .byte $5F, $01
+    .byte $68, $23
+    .byte $78, $09
+    .byte $FD
+    .byte $02, $A1    ; Door
+    .byte $FF
+Bank05_Room_06_Bottom_Left:
+    .byte $80, $07
+    .byte $82, $09
+    .byte $B0, $21
+    .byte $E0, $40
+    .byte $FF
+
+; Room $07
 Bank05_LA30F:
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA310:  
-    .byte $00, $07;, $0C 
-    .byte $0E, $07;, $0C 
-    .byte $26, $04;, $0C 
-    .byte $35, $09;, $0C 
-    .byte $50, $01;, $08 
-    .byte $5E, $07;, $0C 
-    .byte $80, $07;, $0C 
-    .byte $82, $09;, $0C 
-    .byte $89, $09;, $0C 
-    .byte $AE, $07;, $0C 
-    .byte $B2, $05;, $04 
-    .byte $C4, $09;, $0C 
-    .byte $D0, $07;, $0C 
-    .byte $DC, $04;, $0C 
-    .byte $EB, $09;, $0C 
+    .byte $FF    ; original base $0C -> palette 3
+    .word Bank05_Room_07_Top_Left
+    .word Bank05_Room_07_Top_Right
+    .word Bank05_Room_07_Bottom_Left
+
+Bank05_Room_07_Bottom_Right:
+    .byte $8E, $22
+    .byte $89, $09
+    .byte $AE, $07
+    .byte $DC, $04
+    .byte $EB, $09
     .byte $FD
-;Room enemy/door data:
-Bank05_LA33E: 
-    .byte $02, $B1
-    .byte $07, $87, $27
-    .byte $17, $87, $DD
-    .byte $21, $86, $B5
-    .byte $31, $86, $7B
+    .byte $17, $87, $DD                 ; Zeb hole
+    .byte $FF
+    
+Bank05_Room_07_Top_Left:
+    .byte $00, $07
+    .byte $26, $04
+    .byte $35, $1F
+    .byte $37, $3C
+    .byte $50, $01
+    .byte $FD
+    .byte $02, $B1                      ; Door
+    .byte $07, $87, $27                 ; Zeb hole
     .byte $FF
 
-;Room #$08
-Bank05_LA34D: 
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA34E:  
-    .byte $00, $07;, $0C 
-    .byte $0E, $07;, $0C 
-    .byte $22, $05;, $04 
-    .byte $26, $09;, $0C 
-    .byte $50, $07;, $0C 
-    .byte $5E, $07;, $0C 
-    .byte $62, $09;, $0C 
-    .byte $79, $09;, $0C 
-    .byte $95, $04;, $0C 
-    .byte $A0, $07;, $0C
-    .byte $A4, $09;, $0C 
-    .byte $AE, $07;, $0C 
-    .byte $E8, $09;, $0C 
+Bank05_Room_07_Top_Right:
+    .byte $0E, $07
+    .byte $38, $25
+    .byte $5E, $21
     .byte $FD
-;Room enemy/door data:
-Bank05_LA376: 
-    .byte $51, $06, $17
-    .byte $01, $86, $6B
-    .byte $11, $86, $DA
-    .byte $27, $87, $96
+    .byte $31, $86, $7B                 ; Enemy
     .byte $FF
 
-;Room #$09
-Bank05_LA383: 
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA384:  
-    .byte $00, $07;, $0C 
-    .byte $0E, $07;, $0C 
-    .byte $26, $09;, $0C 
-    .byte $2D, $06;, $04 
-    .byte $50, $01;, $08 
-    .byte $5C, $09;, $0C 
-    .byte $5E, $07;, $0C 
-    .byte $80, $08;, $0C 
-    .byte $84, $08;, $0C 
-    .byte $88, $08;, $0C 
-    .byte $8C, $08;, $0C 
-    .byte $C0, $08;, $0C 
-    .byte $CC, $08;, $0C 
-    .byte $D4, $00;, $0C 
+Bank05_Room_07_Bottom_Left:
+    .byte $80, $07
+    .byte $82, $09
+    .byte $B2, $05
+    .byte $C4, $09
+    .byte $D0, $2F
+    .byte $D1, $25
+    .byte $E1, $3B
     .byte $FD
-;Room enemy/door data:
-Bank05_LA3AF:
-    .byte $02, $B1
-    .byte $31, $86, $18
-    .byte $41, $86, $78
+    .byte $21, $86, $B5                 ; Enemy
     .byte $FF
 
-;Room #$0A
+; Room $08 — vertical half-room
+Bank05_LA34D:
+    .byte $FF
+    .word Bank05_Room_08_Top
+    .word FFLabel
+    .word Bank05_Room_08_Bottom
+    .byte $FF      ; unused fourth quadrant
+
+; Room $09
+Bank05_LA383:
+    .byte $FF    ; original base $0C -> palette 3
+    .word Bank05_Room_09_Top_Left
+    .word Bank05_Room_09_Top_Right
+    .word Bank05_Room_09_Bottom_Left
+Bank05_Room_09_Bottom_Right:
+    .byte $88, $08
+    .byte $8C, $08
+    .byte $CC, $23
+    .byte $DC, $42
+    .byte $D8, $24
+    .byte $FF
+Bank05_Room_09_Top_Left:
+    .byte $00, $07
+    .byte $26, $1F
+    .byte $50, $01
+    .byte $FD
+    .byte $02, $B1    ; Door
+    .byte $FF
+Bank05_Room_09_Top_Right:
+    .byte $0E, $07
+    .byte $28, $20
+    .byte $2D, $06
+    .byte $5C, $09
+    .byte $5E, $21
+    .byte $FD
+    .byte $31, $86, $18    ; Enemy
+    .byte $41, $86, $78    ; Enemy
+    .byte $FF
+Bank05_Room_09_Bottom_Left:
+    .byte $80, $08
+    .byte $84, $08
+    .byte $C0, $23
+    .byte $D0, $42
+    .byte $D4, $24
+    .byte $FF
+
+; Room $0A
 Bank05_LA3B8:
-    .byte $00           ;Attribute table data.
-;Room object data:
-Bank05_LA3B9:  
-    .byte $00, $07;, $0C 
-    .byte $07, $19;, $00 
-    .byte $0E, $07;, $0C 
-    .byte $45, $19;, $00 
-    .byte $4C, $19;, $00 
-    .byte $50, $07;, $0C 
-    .byte $5F, $01;, $08 
-    .byte $72, $19;, $00 
-    .byte $8C, $09;, $0C 
-    .byte $8E, $07;, $0C 
-    .byte $A0, $07;, $0C 
-    .byte $AB, $19;, $00 
-    .byte $B4, $19;, $00 
-    .byte $BE, $07;, $0C 
-    .byte $E8, $19;, $00 
+    .byte $00    ; original base $00 -> palette 0
+    .word Bank05_Room_0A_Top_Left
+    .word Bank05_Room_0A_Top_Right
+    .word Bank05_Room_0A_Bottom_Left
+Bank05_Room_0A_Bottom_Right:
+    .byte $8C, $09
+    .byte $8E, $07
+    .byte $AB, $19
+    .byte $BE, $21
+    .byte $EE, $40
+    .byte $E8, $26
     .byte $FD
-;Room enemy/door data:
-Bank05_LA3E7: 
-    .byte $02, $A1
-    .byte $01, $06, $34
-    .byte $11, $86, $3C
-    .byte $21, $06, $9B
-    .byte $31, $86, $A4
-    .byte $51, $86, $D8
+    .byte $21, $06, $9B    ; Enemy
+    .byte $51, $86, $D8    ; Enemy
+    .byte $FF
+Bank05_Room_0A_Top_Left:
+    .byte $00, $07
+    .byte $07, $19
+    .byte $45, $19
+    .byte $50, $21
+    .byte $72, $26
+    .byte $FD
+    .byte $01, $06, $34    ; Enemy
+    .byte $FF
+Bank05_Room_0A_Top_Right:
+    .byte $0E, $07
+    .byte $4C, $19
+    .byte $5F, $01
+    .byte $FD
+    .byte $02, $A1    ; Door
+    .byte $11, $86, $3C    ; Enemy
+    .byte $FF
+Bank05_Room_0A_Bottom_Left:
+    .byte $80, $22
+    .byte $82, $27
+    .byte $A0, $07
+    .byte $B4, $19
+    .byte $FD
+    .byte $31, $86, $A4    ; Enemy
     .byte $FF
 
-;Room #$0B
+; Room $0B — vertical half-room
 Bank05_LA3F9:
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA3FA:  
-    .byte $00, $07;, $0C 
-    .byte $0E, $07;, $0C 
-    .byte $16, $19;, $00 
-    .byte $50, $07;, $0C 
-    .byte $53, $19;, $00 
-    .byte $5E, $07;, $0C 
-    .byte $86, $19;, $00 
-    .byte $A0, $07;, $0C 
-    .byte $AE, $07;, $0C 
-    .byte $B9, $19;, $00 
-    .byte $BD, $06;, $04 
+    .byte $FF
+    .word Bank05_Room_0B_Top
+    .word FFLabel
+    .word Bank05_Room_0B_Bottom
+    .byte $FF      ; unused fourth quadrant
+
+; Room $0C
+Bank05_LA429:
+    .byte $FF    ; original base $0C -> palette 3
+    .word Bank05_Room_0C_Top_Left
+    .word Bank05_Room_0C_Top_Right
+    .word Bank05_Room_09_Bottom_Left
+Bank05_Room_0C_Bottom_Right:
+    .byte $88, $09
+    .byte $8C, $08
+    .byte $CC, $23
+    .byte $DC, $42
+    .byte $D8, $24
+    .byte $FF
+Bank05_Room_0C_Top_Left:
+    .byte $00, $07
+    .byte $50, $21
     .byte $FD
-;Room enemy/door data:
-Bank05_LA41C: 
-    .byte $41, $86, $06
-    .byte $01, $06, $43
-    .byte $11, $86, $76
-    .byte $21, $86, $A9
+    .byte $31, $82, $74    ; Enemy
+    .byte $FF
+Bank05_Room_0C_Top_Right:
+    .byte $0E, $07
+    .byte $5F, $01
+    .byte $FD
+    .byte $02, $A1    ; Door
+    .byte $41, $82, $79    ; Enemy
     .byte $FF
 
-;Room #$0C
-Bank05_LA429: 
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA42A:  
-    .byte $00, $07;, $0C 
-    .byte $0E, $07;, $0C 
-    .byte $50, $07;, $0C 
-    .byte $5F, $01;, $08 
-    .byte $80, $08;, $0C
-    .byte $84, $08;, $0C 
-    .byte $88, $09;, $0C 
-    .byte $8C, $08;, $0C 
-    .byte $C0, $08;, $0C 
-    .byte $CC, $08;, $0C 
-    .byte $D4, $00;, $0C 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA44C: 
-    .byte $02, $A1
-    .byte $31, $82, $74
-    .byte $41, $82, $79
-    .byte $FF
-
-;Room #$0D
+; Room $0D — horizontal half-room
 Bank05_LA455:
-    .byte $00           ;Attribute table data.
-;Room object data:
-Bank05_LA456:  
-    .byte $00, $0B;, $00 
-    .byte $04, $0B;, $00 
-    .byte $08, $0B;, $00 
-    .byte $0C, $0B;, $00 
-    .byte $50, $01;, $08 
-    .byte $5F, $01;, $08 
-    .byte $80, $0B;, $00 
-    .byte $82, $0B;, $00 
-    .byte $86, $0C;, $00 
-    .byte $88, $0B;, $00 
-    .byte $8C, $0B;, $00 
-    .byte $C0, $0B;, $00 
-    .byte $C2, $0B;, $00 
-    .byte $C6, $0C;, $00 
-    .byte $D8, $0B;, $00 
-    .byte $DC, $0B;, $00
+    .byte $00
+    .word Bank05_Room_0D_Left
+    .word Bank05_Room_0D_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $0E — horizontal half-room
+Bank05_LA48C:
+    .byte $00
+    .word Bank05_Room_0E_Top_Left
+    .word Bank05_Room_0E_Top_Right
+    .word Bank05_Room_0E_Bottom_Left
+
+Bank05_Room_0E_Bottom_Right:
+    .byte $88, $4B
+    .byte $FF      ; unused fourth quadrant
+
+Bank05_Room_0E_Top_Left:
+    .byte $00, $0B
+    .byte $04, $0B
+    .byte $50, $01
     .byte $FD
-;Room enemy/door data:
-Bank05_LA487: 
-    .byte $02, $A0
     .byte $02, $B1
     .byte $FF
 
-;Room #$0E
-Bank05_LA48C: 
-    .byte $00           ;Attribute table data.
-;Room object data:
-Bank05_LA48D:  
-    .byte $00, $0B;, $00 
-    .byte $04, $0B;, $00 
-    .byte $08, $0B;, $00 
-    .byte $0C, $0B;, $00 
-    .byte $0E, $0D;, $00 
-    .byte $1E, $0D;, $00 
-    .byte $50, $01;, $08 
-    .byte $5F, $01;, $08 
-    .byte $80, $0B;, $00 
-    .byte $84, $0B;, $00 
-    .byte $88, $0B;, $00 
-    .byte $8C, $0B;, $00 
-    .byte $C0, $0B;, $00 
-    .byte $C4, $0B;, $00 
-    .byte $C8, $0B;, $00 
-    .byte $CC, $0B;, $00
+Bank05_Room_0E_Bottom_Left:
+    .byte $80, $4B
+    .byte $FF
+
+Bank05_Room_0E_Top_Right:
+    .byte $08, $0B
+    .byte $0C, $0B
+    .byte $0E, $0D
+    .byte $1E, $0D
+    .byte $5F, $01
     .byte $FD
-;Room enemy/door data:
-Bank05_LA4BE:
     .byte $02, $A1
-    .byte $02, $B1
     .byte $FF
 
-;Room #$0F
+; Room $0F — horizontal half-room
 Bank05_LA4C3:
-    .byte $00           ;Attribute table data.
-;Room object data:
-Bank05_LA4C4:  
-    .byte $00, $0E;, $00 
-    .byte $04, $0E;, $00 
-    .byte $08, $0E;, $00 
-    .byte $0C, $0E;, $00 
-    .byte $7D, $0A;, $00 
-    .byte $B0, $0B;, $00 
-    .byte $B4, $0B;, $00 
-    .byte $B8, $0C;, $00 
-    .byte $B9, $0B;, $00 
-    .byte $BE, $0B;, $00 
-    .byte $BF, $0C;, $00 
-    .byte $D0, $00;, $0C 
-    .byte $D8, $00;, $0C 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA4EC:
-    .byte $51, $80, $27
-    .byte $01, $02, $A4
-    .byte $11, $02, $AA
-    .byte $FF
+    .byte $00
+    .word Bank05_Room_0F_Left
+    .word Bank05_Room_0F_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$10
-Bank05_LA4F6: 
-    .byte $00           ;Attribute table data.
-;Room object data:
-Bank05_LA4F7:  
-    .byte $00, $0E;, $00 
-    .byte $04, $0E;, $00 
-    .byte $08, $0E;, $00 
-    .byte $0B, $0E;, $00 
-    .byte $0F, $0A;, $00 
-    .byte $5F, $02;, $08 
-    .byte $8C, $08;, $0C 
-    .byte $CC, $08;, $0C 
-    .byte $D0, $0F;, $0C 
-    .byte $D4, $00;, $0C 
-    .byte $D8, $0F;, $0C 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA519:
-    .byte $02, $A2
-    .byte $51, $80, $27
-    .byte $21, $80, $29
-    .byte $11, $80, $2B
-    .byte $FF
+; Room $10 — horizontal half-room
+Bank05_LA4F6:
+    .byte $00
+    .word Bank05_Room_10_Left
+    .word Bank05_Room_10_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$11
-Bank05_LA525: 
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA526:  
-    .byte $00, $08;, $0C 
-    .byte $04, $08;, $0C 
-    .byte $08, $0E;, $00 
-    .byte $0C, $0E;, $00 
-    .byte $40, $08;, $0C 
-    .byte $42, $0B;, $00 
-    .byte $70, $08;, $0C 
-    .byte $72, $0B;, $00 
-    .byte $76, $0A;, $00 
-    .byte $B0, $08;, $0C 
-    .byte $B4, $08;, $0C 
-    .byte $D8, $0F;, $0C 
-    .byte $DC, $0F;, $0C 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA54E: 
-    .byte $31, $80, $2E
-    .byte $41, $80, $2B
+; Room $11 — horizontal half-room
+Bank05_LA525:
     .byte $FF
+    .word Bank05_Room_11_Left
+    .word Bank05_Room_11_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$12
+; Room $12 — horizontal half-room
 Bank05_LA555:
-    .byte $0C           ;Attribute table data.
-;Room object data:
-Bank05_LA556:  
-    .byte $00, $07;, $0C 
-    .byte $02, $11;, $0C 
-    .byte $06, $11;, $0C 
-    .byte $0A, $11;, $0C 
-    .byte $0E, $07;, $0C 
-    .byte $13, $10;, $0C 
-    .byte $14, $12;, $0C 
-    .byte $1C, $10;, $0C 
-    .byte $22, $0A;, $00 
-    .byte $50, $02;, $08
-    .byte $5F, $02;, $08 
-    .byte $80, $07;, $0C 
-    .byte $84, $11;, $0C 
-    .byte $8F, $07;, $0C 
-    .byte $92, $19;, $00
-    .byte $95, $11;, $0C
-    .byte $99, $11;, $0C 
-    .byte $AE, $19;, $00 
-    .byte $C0, $07;, $0C 
-    .byte $D2, $00;, $0C 
-    .byte $D7, $00;, $0C 
-    .byte $DF, $07;, $0C 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA599:
-    .byte $02, $A1
-    .byte $02, $B2
-    .byte $01, $49, $66
     .byte $FF
+    .word Bank05_Room_12_Left
+    .word Bank05_Room_12_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$13
+; Room $13 — horizontal half-room
 Bank05_LA5A1:
-    .byte $04           ;Attribute table data.
-;Room object data:
-Bank05_LA5A2:  
-    .byte $00, $07;, $0C 
-    .byte $01, $0E;, $00 
-    .byte $05, $0E;, $00 
-    .byte $09, $0E;, $00 
-    .byte $0D, $0E;, $00 
-    .byte $22, $11;, $0C 
-    .byte $26, $11;, $0C 
-    .byte $50, $02;, $08 
-    .byte $80, $07;, $0C 
-    .byte $81, $11;, $0C 
-    .byte $8B, $0A;, $00 
-    .byte $A7, $0A;, $00 
-    .byte $B0, $07;, $0C 
-    .byte $BF, $0A;, $00 
-    .byte $D2, $00;, $0C 
-    .byte $DA, $00;, $0C
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA5D3: 
-    .byte $02, $B1
-    .byte $11, $86, $97
-    .byte $21, $06, $7B
-    .byte $31, $86, $AF
-    .byte $41, $80, $35
-    .byte $51, $83, $3E
-    .byte $FF
+    .byte $55
+    .word Bank05_Room_13_Left
+    .word Bank05_Room_13_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$14
-Bank05_LA5E5: 
-    .byte $04           ;Attribute table data.
-;Room object data:
-Bank05_LA5E6:  
-    .byte $00, $0E;, $00 
-    .byte $04, $0E;, $00 
-    .byte $08, $0E;, $00 
-    .byte $0C, $0E;, $00 
-    .byte $86, $0A;, $00 
-    .byte $8A, $0A;, $00 
-    .byte $A2, $0A;, $00 
-    .byte $A3, $0A;, $00 
-    .byte $BE, $0A;, $00 
-    .byte $D0, $00;, $0C 
-    .byte $D8, $00;, $0C 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA608: 
-    .byte $01, $86, $92
-    .byte $11, $86, $76
-    .byte $21, $86, $7A
-    .byte $31, $06, $AE
-    .byte $41, $80, $27
-    .byte $FF
+; Room $14 — horizontal half-room
+Bank05_LA5E5:
+    .byte $55
+    .word Bank05_Room_14_Left
+    .word Bank05_Room_14_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$15
+; Room $15 — horizontal half-room
 Bank05_LA618:
-    .byte $04           ;Attribute table data.
-;Room object data:
-Bank05_LA619:  
-    .byte $00, $0E;, $00 
-    .byte $04, $0E;, $00 
-    .byte $08, $0E;, $00 
-    .byte $0C, $0B;, $00 
-    .byte $5F, $01;, $08 
-    .byte $85, $0A;, $00 
-    .byte $86, $0A;, $00 
-    .byte $8C, $11;, $0C 
-    .byte $9E, $07;, $0C 
-    .byte $A2, $0A;, $00 
-    .byte $B9, $0A;, $00 
-    .byte $CE, $07;, $0C 
-    .byte $D0, $00;, $0C 
-    .byte $D6, $00;, $0C 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA644:
-    .byte $02, $A1
-    .byte $51, $86, $92
-    .byte $01, $86, $75
-    .byte $21, $80, $23
-    .byte $31, $80, $28
-    .byte $FF
+    .byte $55
+    .word Bank05_Room_15_Left
+    .word Bank05_Room_15_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$16
-Bank05_LA653: 
-    .byte $04           ;Attribute table data.
-;Room object data:
-Bank05_LA654: 
-    .byte $00, $14;, $04 
-    .byte $08, $14;, $04 
-    .byte $10, $13;, $04 
-    .byte $50, $01;, $08 
-    .byte $80, $13;, $04 
-    .byte $94, $05;, $04 
-    .byte $C0, $14;, $04 
-    .byte $CA, $14;, $04 
-    .byte $D8, $00;, $0C 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA670: 
-    .byte $02, $B1
-    .byte $41, $80, $37
-    .byte $51, $80, $3C
-    .byte $01, $80, $3E
-    .byte $FF
+; Room $16 — horizontal half-room
+Bank05_LA653:
+    .byte $55
+    .word Bank05_Room_16_Left
+    .word Bank05_Room_16_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$17
-Bank05_LA67C: 
-    .byte $04           ;Attribute table data.
-;Room object data:
-Bank05_LA67D:  
-    .byte $00, $14;, $04 
-    .byte $08, $14;, $04 
-    .byte $30, $14;, $04 
-    .byte $38, $14;, $04 
-    .byte $90, $14;, $04 
-    .byte $92, $04;, $0C 
-    .byte $94, $04;, $0C 
-    .byte $98, $14;, $04 
-    .byte $9B, $04;, $0C 
-    .byte $C0, $14;, $04 
-    .byte $C8, $14;, $04 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA69F: 
-    .byte $17, $87, $93
-    .byte $27, $07, $95
-    .byte $37, $87, $9C
-    .byte $FF
+; Room $17 — horizontal half-room
+Bank05_LA67C:
+    .byte $55
+    .word Bank05_Room_17_Left
+    .word Bank05_Room_17_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$18
-Bank05_LA6A9: 
-    .byte $04           ;Attribute table data.
-;Room object data:
-Bank05_LA6AA:  
-    .byte $00, $14;, $04 
-    .byte $08, $14;, $04
-    .byte $30, $14;, $04 
-    .byte $38, $14;, $04 
-    .byte $52, $13;, $04 
-    .byte $5A, $13;, $04 
-    .byte $61, $06;, $04 
-    .byte $C0, $14;, $04 
-    .byte $C3, $04;, $0C 
-    .byte $C8, $14;, $04 
-    .byte $CB, $04;, $0C 
+; Room $18 — horizontal half-room
+Bank05_LA6A9:
+    .byte $55
+    .word Bank05_Room_18_Left
+    .word Bank05_Room_18_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+Bank05_Room_18_Left:
+    .byte $00, $14
+    .byte $30, $14
+    .byte $52, $4A
+    .byte $62, $48
+    .byte $72, $48
+    .byte $61, $06
+    .byte $82, $4A
+    .byte $C0, $14
+    .byte $C3, $04
     .byte $FD
-;Room enemy/door data:
-Bank05_LA6CC: 
-    .byte $47, $87, $C4 
-    .byte $57, $87, $CC
     .byte $01, $80, $67
+    .byte $47, $87, $C4
     .byte $FF
 
-;Room #$19
-Bank05_LA6D6: 
-    .byte $04           ;Attribute table data.
-;Room object data:
-Bank05_LA6D7:  
-    .byte $00, $14;, $04 
-    .byte $08, $14;, $04 
-    .byte $1C, $13;, $04 
-    .byte $5F, $01;, $08 
-    .byte $8C, $13;, $04 
-    .byte $C0, $14;, $04 
-    .byte $CA, $14;, $04 
-    .byte $D0, $00;, $0C 
-    .byte $D5, $00;, $0C 
+Bank05_Room_18_Right:
+    .byte $08, $14
+    .byte $38, $14
+    .byte $5A, $4A
+    .byte $6A, $48
+    .byte $7A, $48
+    .byte $8A, $4A
+    .byte $C8, $14
+    .byte $CB, $04
     .byte $FD
-;Room enemy/door data:
-Bank05_LA6F3: 
-    .byte $02, $A1
-    .byte $11, $80, $33
-    .byte $21, $00, $35
-    .byte $31, $80, $37
+    .byte $57, $87, $CC
     .byte $FF
 
-;Room #$1A
-Bank05_LA6FF: 
-    .byte $00           ;Attribute table data.
-;Room object data:
-Bank05_LA700:  
-    .byte $00, $14;, $04 
-    .byte $08, $14;, $04 
-    .byte $30, $14;, $04 
-    .byte $38, $14;, $04 
-    .byte $D0, $00;, $0C 
-    .byte $D2, $13;, $04 
-    .byte $D7, $13;, $04 
-    .byte $D8, $04;, $0C 
-    .byte $DB, $00;, $0C 
-    .byte $DC, $13;, $04 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA71E: 
-    .byte $41, $00, $64
-    .byte $51, $80, $68
-    .byte $01, $00, $6C
-    .byte $17, $87, $D9
-    .byte $FF
+; Room $19 — horizontal half-room
+Bank05_LA6D6:
+    .byte $55
+    .word Bank05_Room_19_Left
+    .word Bank05_Room_19_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$1B
-Bank05_LA72C: 
-    .byte $04           ;Attribute table data.
-;Room object data:
-Bank05_LA72D:  
-    .byte $00, $14;, $04 
-    .byte $08, $14;, $04 
-    .byte $30, $13;, $04 
-    .byte $34, $13;, $04 
-    .byte $38, $13;, $04 
-    .byte $3C, $13;, $04 
-    .byte $40, $16;, $04 
-    .byte $41, $15;, $04 
-    .byte $44, $15;, $04 
-    .byte $48, $15;, $04 
-    .byte $4C, $15;, $04 
-    .byte $4F, $16;, $04 
-    .byte $90, $14;, $04 
-    .byte $92, $04;, $0C 
-    .byte $98, $14;, $04 
-    .byte $9B, $04;, $0C
-    .byte $C0, $14;, $04 
-    .byte $C8, $14;, $04 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA764: 
-    .byte $27, $87, $93
-    .byte $37, $87, $9C
-    .byte $FF
+; Room $1A — horizontal half-room
+Bank05_LA6FF:
+    .byte $00
+    .word Bank05_Room_1A_Left
+    .word Bank05_Room_1A_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$1C
-Bank05_LA76B: 
-    .byte $08           ;Attribute table data.
-;Room object data:
-Bank05_LA76C:  
-    .byte $00, $18;, $08 
-    .byte $08, $18;, $08 
-    .byte $20, $18;, $08 
-    .byte $28, $0A;, $00 
-    .byte $50, $01;, $08 
-    .byte $5F, $19;, $00 
-    .byte $80, $17;, $08 
-    .byte $8C, $19;, $00 
-    .byte $C0, $18;, $08 
-    .byte $CA, $18;, $08 
-    .byte $D8, $00;, $0C 
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA78E: 
-    .byte $02, $B1 
-    .byte $01, $8C, $39
-    .byte $11, $0C, $3D
-    .byte $21, $8C, $6B
-    .byte $31, $0C, $66
-    .byte $FF
+; Room $1B — horizontal half-room
+Bank05_LA72C:
+    .byte $55
+    .word Bank05_Room_1B_Left
+    .word Bank05_Room_1B_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
 
-;Room #$1D
-Bank05_LA79D: 
-    .byte $08           ;Attribute table data.
-;Room object data:
-Bank05_LA79E:  
-    .byte $00, $18;, $08 
-    .byte $08, $18;, $08 
-    .byte $28, $18;, $08 
-    .byte $5F, $01;, $08 
-    .byte $70, $19;, $00 
-    .byte $8C, $17;, $08 
-    .byte $94, $19;, $00 
-    .byte $B8, $17;, $08 
-    .byte $BC, $17;, $08 
-    .byte $C0, $18;, $08 
-    .byte $D0, $00;, $0C 
+; Room $1C — horizontal half-room
+Bank05_LA76B:
+    .byte $AA
+    .word Bank05_Room_1C_Left
+    .word Bank05_Room_1C_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $1D — horizontal half-room
+Bank05_LA79D:
+    .byte $AA
+    .word Bank05_Room_1D_Left
+    .word Bank05_Room_1D_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+Bank05_Room_1D_Left:
+    .byte $00, $18
+    .byte $70, $19
+    .byte $94, $19
+    .byte $C0, $18
+    .byte $D0, $00
     .byte $FD
-;Room enemy/door data:
-Bank05_LA7C0: 
-    .byte $02, $A1
     .byte $01, $8C, $33
     .byte $11, $0C, $36
     .byte $41, $8C, $92
     .byte $51, $0C, $A6
     .byte $FF
 
-;Room #$1E
-Bank05_LA7CF: 
-    .byte $00           ;Attribute table data.
-;Room object data:
-Bank05_LA7D0:  
-    .byte $00, $18;, $08 
-    .byte $08, $18;, $08 
-    .byte $30, $0A;, $00 
-    .byte $49, $19;, $00 
-    .byte $55, $0A;, $00 
-    .byte $5D, $0A;, $00 
-    .byte $A0, $18;, $08 
-    .byte $A8, $18;, $08 
-    .byte $D0, $00;, $0C 
-    .byte $D8, $00;, $0C 
+Bank05_Room_1D_Right:
+    .byte $08, $18
+    .byte $28, $18
+    .byte $5F, $01
+    .byte $8C, $17
+    .byte $B8, $17
+    .byte $BC, $17
     .byte $FD
-;Room enemy/door data:
-Bank05_LA7F1: 
-    .byte $21, $8C, $38
+    .byte $02, $A1
+    .byte $FF
+
+; Room $1E — horizontal half-room
+Bank05_LA7CF:
+    .byte $00
+    .word Bank05_Room_1E_Left
+    .word Bank05_Room_1E_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $1F — horizontal half-room
+Bank05_LA7FC:
+    .byte $AA
+    .word Bank05_Room_1F_Left
+    .word Bank05_Room_1F_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $20 — horizontal half-room
+Bank05_LA826:
+    .byte $00
+    .word Bank05_Room_20_Left
+    .word Bank05_Room_20_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $21 — horizontal half-room
+Bank05_LA849:
+    .byte $AA
+    .word Bank05_Room_21_Left
+    .word Bank05_Room_21_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $22 — horizontal half-room
+Bank05_LA867:
+    .byte $00
+    .word Bank05_Room_22_Left
+    .word Bank05_Room_22_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $23 — horizontal half-room
+Bank05_LA88D:
+    .byte $00
+    .word Bank05_Room_23_Left
+    .word Bank05_Room_23_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $24 — horizontal half-room
+Bank05_LA8BF:
+    .byte $55
+    .word Bank05_Room_24_Left
+    .word Bank05_Room_24_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $25 — horizontal half-room
+Bank05_LA8EC:
+    .byte $AA
+    .word Bank05_Room_25_Left
+    .word Bank05_Room_25_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $26 — horizontal half-room
+Bank05_LA92A:
+    .byte $AA
+    .word Bank05_Room_26_Left
+    .word Bank05_Room_26_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $27 — horizontal half-room
+Bank05_LA95D:
+    .byte $55
+    .word Bank05_Room_27_Left
+    .word Bank05_Room_27_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $28 — horizontal half-room
+Bank05_LA97B:
+    .byte $55
+    .word Bank05_Room_28_Left
+    .word Bank05_Room_28_Right
+    .word FFLabel
+    .byte $FF      ; unused fourth quadrant
+
+; Room $29
+Bank05_LA9A5:
+    .byte $00    ; original base $00 -> palette 0
+    .word Bank05_Room_29_Top_Left
+    .word Bank05_Room_29_Top_Right
+    .word Bank05_Room_29_Bottom_Left
+Bank05_Room_29_Bottom_Right:
+    .byte $8C, $28
+    .byte $AF, $38
+    .byte $EF, $3E
+    .byte $FF
+Bank05_Room_29_Top_Left:
+    .byte $00, $0B
+    .byte $50, $01
+    .byte $FD
+    .byte $02, $B1    ; Door
+    .byte $FF
+Bank05_Room_29_Top_Right:
+    .byte $0C, $0B
+    .byte $5C, $28
+    .byte $7C, $29
+    .byte $FF
+Bank05_Room_29_Bottom_Left:
+    .byte $80, $0B
+    .byte $D0, $28
+    .byte $FF
+
+
+;--------------------------------[ Shared half-room streams ]---------------------------------
+
+Bank05_Room_02_Top:
+    .byte $00, $07
+    .byte $01, $08
+    .byte $06, $09
+    .byte $0B, $08
+    .byte $0E, $07
+    .byte $50, $21
+    .byte $5E, $21
+    .byte $FF
+
+Bank05_Room_02_Bottom:
+    .byte $80, $22
+    .byte $8E, $22
+    .byte $93, $0A
+    .byte $96, $09
+    .byte $9C, $0A
+    .byte $A0, $07
+    .byte $AE, $07
+    .byte $E2, $23
+    .byte $EA, $23
+    .byte $FF
+
+Bank05_Room_04_Top:
+    .byte $00, $07
+    .byte $0E, $07
+    .byte $50, $21
+    .byte $5E, $21
+    .byte $FF
+
+Bank05_Room_04_Bottom:
+    .byte $80, $22
+    .byte $8E, $22
+    .byte $A0, $07
+    .byte $AE, $07
+    .byte $FF
+
+Bank05_Room_08_Top:
+    .byte $00, $07
+    .byte $0E, $07
+    .byte $22, $05
+    .byte $26, $09
+    .byte $50, $21
+    .byte $5E, $21
+    .byte $62, $09
+    .byte $79, $09
+    .byte $FD
+    .byte $51, $06, $17
+    .byte $01, $86, $6B
+    .byte $FF
+
+Bank05_Room_08_Bottom:
+    .byte $80, $22
+    .byte $8E, $22
+    .byte $95, $04
+    .byte $A0, $07
+    .byte $A4, $09
+    .byte $AE, $07
+    .byte $E8, $09
+    .byte $FD
+    .byte $27, $87, $96
+    .byte $11, $86, $DA
+    .byte $FF
+
+Bank05_Room_0B_Top:
+    .byte $00, $07
+    .byte $0E, $07
+    .byte $16, $19
+    .byte $50, $21
+    .byte $53, $19
+    .byte $5E, $21
+    .byte $FD
+    .byte $41, $86, $06
+    .byte $01, $06, $43
+    .byte $11, $86, $76
+    .byte $FF
+
+Bank05_Room_0B_Bottom:
+    .byte $80, $22
+    .byte $8E, $22
+    .byte $86, $19
+    .byte $A0, $07
+    .byte $AE, $07
+    .byte $B9, $19
+    .byte $BD, $06
+    .byte $FD
+    .byte $21, $86, $A9
+    .byte $FF
+
+Bank05_Room_0D_Left:
+    .byte $00, $0B
+    .byte $04, $0B
+    .byte $50, $01
+    .byte $80, $0B
+    .byte $82, $0B
+    .byte $86, $0C
+    .byte $D0, $28
+    .byte $C0, $28
+    .byte $D2, $28
+    .byte $C2, $28
+    .byte $C6, $49
+    .byte $C7, $49
+    .byte $FD
+    .byte $02, $B1
+    .byte $FF
+
+Bank05_Room_0D_Right:
+    .byte $08, $0B
+    .byte $0C, $0B
+    .byte $5F, $01
+    .byte $88, $0B
+    .byte $8C, $0B
+    .byte $D8, $28
+    .byte $DC, $28
+    .byte $FD
+    .byte $02, $A0
+    .byte $FF
+
+Bank05_Room_0F_Left:
+    .byte $00, $0E
+    .byte $04, $0E
+    .byte $B0, $28
+    .byte $B4, $28
+    .byte $D0, $00
+    .byte $FD
+    .byte $51, $80, $27
+    .byte $01, $02, $A4
+    .byte $FF
+
+Bank05_Room_0F_Right:
+    .byte $08, $0E
+    .byte $0C, $0E
+    .byte $7D, $26
+    .byte $8D, $47
+    .byte $AD, $27
+    .byte $B8, $0C
+    .byte $B9, $28
+    .byte $BE, $38
+    .byte $BF, $3F
+    .byte $CF, $49
+    .byte $D8, $00
+    .byte $FD
+    .byte $11, $02, $AA
+    .byte $FF
+
+Bank05_Room_10_Left:
+    .byte $00, $0E
+    .byte $04, $0E
+    .byte $D0, $0F
+    .byte $D4, $24
+    .byte $FD
+    .byte $51, $80, $27
+    .byte $FF
+
+Bank05_Room_10_Right:
+    .byte $08, $0E
+    .byte $0B, $0E
+    .byte $0F, $0A
+    .byte $5F, $02
+    .byte $8C, $08
+    .byte $CC, $23
+    .byte $D8, $0F
+    .byte $DC, $42
+    .byte $FD
+    .byte $02, $A2
+    .byte $21, $80, $29
+    .byte $11, $80, $2B
+    .byte $FF
+
+Bank05_Room_11_Left:
+    .byte $00, $08
+    .byte $04, $08
+    .byte $40, $08
+    .byte $42, $0B
+    .byte $70, $08
+    .byte $72, $0B
+    .byte $76, $0A
+    .byte $B0, $08
+    .byte $B4, $08
+    .byte $FF
+
+Bank05_Room_11_Right:
+    .byte $08, $0E
+    .byte $0C, $0E
+    .byte $D8, $0F
+    .byte $DC, $0F
+    .byte $FD
+    .byte $31, $80, $2E
+    .byte $41, $80, $2B
+    .byte $FF
+
+Bank05_Room_12_Left:
+    .byte $00, $07
+    .byte $02, $11
+    .byte $06, $2A
+    .byte $13, $10
+    .byte $14, $2B
+    .byte $22, $0A
+    .byte $50, $02
+    .byte $80, $07
+    .byte $84, $11
+    .byte $92, $19
+    .byte $95, $2A
+    .byte $96, $2A
+    .byte $C0, $21
+    .byte $D4, $24
+    .byte $D2, $24
+    .byte $D7, $2E
+    .byte $FD
+    .byte $02, $B2
+    .byte $01, $49, $66
+    .byte $FF
+
+Bank05_Room_12_Right:
+    .byte $08, $2A
+    .byte $0A, $11
+    .byte $0E, $07
+    .byte $1A, $37
+    .byte $18, $37
+    .byte $1C, $10
+    .byte $5F, $02
+    .byte $AF, $3C
+    .byte $BF, $25
+    .byte $8F, $2F
+    .byte $CF, $3B
+    .byte $98, $2C
+    .byte $99, $11
+    .byte $AE, $19
+    .byte $D8, $2D
+    .byte $DB, $24
+    .byte $D8, $24
+    .byte $DF, $2F
+    .byte $FD
+    .byte $02, $A1
+    .byte $FF
+
+Bank05_Room_13_Left:
+    .byte $00, $07
+    .byte $01, $0E
+    .byte $05, $30
+    .byte $06, $30
+    .byte $07, $30
+    .byte $22, $11
+    .byte $26, $2A
+    .byte $50, $02
+    .byte $80, $07
+    .byte $81, $11
+    .byte $A7, $0A
+    .byte $E0, $40
+    .byte $B0, $21
+    .byte $D4, $24
+    .byte $D2, $24
+    .byte $FD
+    .byte $02, $B1
+    .byte $41, $80, $35
+    .byte $11, $86, $97
+    .byte $FF
+
+Bank05_Room_13_Right:
+    .byte $08, $30
+    .byte $09, $0E
+    .byte $0F, $30
+    .byte $0D, $30
+    .byte $0E, $30
+    .byte $28, $2A
+    .byte $8B, $0A
+    .byte $BF, $31
+    .byte $D8, $2D
+    .byte $DC, $24
+    .byte $DA, $24
+    .byte $FD
+    .byte $21, $06, $7B
+    .byte $51, $83, $3E
+    .byte $31, $86, $AF
+    .byte $FF
+
+Bank05_Room_14_Left:
+    .byte $00, $0E
+    .byte $04, $0E
+    .byte $86, $0A
+    .byte $A2, $0A
+    .byte $A3, $0A
+    .byte $D0, $00
+    .byte $FD
+    .byte $11, $86, $76
+    .byte $41, $80, $27
+    .byte $01, $86, $92
+    .byte $FF
+
+Bank05_Room_14_Right:
+    .byte $08, $0E
+    .byte $0C, $0E
+    .byte $8A, $0A
+    .byte $BE, $31
+    .byte $D8, $00
+    .byte $FD
+    .byte $21, $86, $7A
+    .byte $31, $06, $AE
+    .byte $FF
+
+Bank05_Room_15_Left:
+    .byte $00, $0E
+    .byte $04, $0E
+    .byte $85, $0A
+    .byte $86, $0A
+    .byte $A2, $0A
+    .byte $D0, $00
+    .byte $D6, $2D
+    .byte $FD
+    .byte $01, $86, $75
+    .byte $21, $80, $23
+    .byte $51, $86, $92
+    .byte $FF
+
+Bank05_Room_15_Right:
+    .byte $08, $0E
+    .byte $0C, $0B
+    .byte $5F, $01
+    .byte $8C, $11
+    .byte $9E, $07
+    .byte $B9, $31
+    .byte $CE, $21
+    .byte $DA, $24
+    .byte $D8, $24
+    .byte $FD
+    .byte $02, $A1
+    .byte $31, $80, $28
+    .byte $FF
+
+Bank05_Room_16_Left:
+    .byte $00, $14
+    .byte $10, $13
+    .byte $50, $01
+    .byte $80, $13
+    .byte $94, $05
+    .byte $C0, $14
+    .byte $FD
+    .byte $02, $B1
+    .byte $41, $80, $37
+    .byte $FF
+
+Bank05_Room_16_Right:
+    .byte $08, $14
+    .byte $CA, $32
+    .byte $D8, $00
+    .byte $FD
+    .byte $51, $80, $3C
+    .byte $01, $80, $3E
+    .byte $FF
+
+Bank05_Room_17_Left:
+    .byte $00, $14
+    .byte $30, $14
+    .byte $90, $14
+    .byte $92, $04
+    .byte $94, $04
+    .byte $C0, $14
+    .byte $FD
+    .byte $17, $87, $93
+    .byte $27, $07, $95
+    .byte $FF
+
+Bank05_Room_17_Right:
+    .byte $08, $14
+    .byte $38, $14
+    .byte $98, $14
+    .byte $9B, $04
+    .byte $C8, $14
+    .byte $FD
+    .byte $37, $87, $9C
+    .byte $FF
+
+Bank05_Room_19_Left:
+    .byte $00, $14
+    .byte $C0, $14
+    .byte $D0, $00
+    .byte $D6, $2D
+    .byte $D5, $2D
+    .byte $FD
+    .byte $11, $80, $33
+    .byte $21, $00, $35
+    .byte $31, $80, $37
+    .byte $FF
+
+Bank05_Room_19_Right:
+    .byte $08, $14
+    .byte $1C, $13
+    .byte $5F, $01
+    .byte $8C, $13
+    .byte $CA, $32
+    .byte $D9, $24
+    .byte $D8, $24
+    .byte $FD
+    .byte $02, $A1
+    .byte $FF
+
+Bank05_Room_1A_Left:
+    .byte $00, $14
+    .byte $30, $14
+    .byte $D0, $00
+    .byte $D2, $33
+    .byte $E2, $48
+    .byte $D7, $34
+    .byte $FD
+    .byte $41, $00, $64
+    .byte $FF
+
+Bank05_Room_1A_Right:
+    .byte $08, $14
+    .byte $38, $14
+    .byte $D8, $43
+    .byte $D9, $43
+    .byte $DA, $34
+    .byte $D8, $04
+    .byte $DB, $24
+    .byte $DC, $4A    ; clipped to four macros; prior $33 crossed x=$0F
+    .byte $EC, $48
+    .byte $FD
+    .byte $51, $80, $68
+    .byte $01, $00, $6C
+    .byte $17, $87, $D9
+    .byte $FF
+
+Bank05_Room_1B_Left:
+    .byte $00, $14
+    .byte $30, $13
+    .byte $34, $13
+    .byte $40, $16
+    .byte $41, $15
+    .byte $44, $15
+    .byte $90, $14
+    .byte $92, $04
+    .byte $C0, $14
+    .byte $FD
+    .byte $27, $87, $93
+    .byte $FF
+
+Bank05_Room_1B_Right:
+    .byte $08, $14
+    .byte $38, $13
+    .byte $3C, $13
+    .byte $48, $15
+    .byte $4C, $15
+    .byte $4F, $16
+    .byte $98, $14
+    .byte $9B, $04
+    .byte $C8, $14
+    .byte $FD
+    .byte $37, $87, $9C
+    .byte $FF
+
+Bank05_Room_1C_Left:
+    .byte $00, $18
+    .byte $20, $18
+    .byte $50, $01
+    .byte $80, $17
+    .byte $C0, $18
+    .byte $FD
+    .byte $02, $B1
+    .byte $31, $0C, $66
+    .byte $FF
+
+Bank05_Room_1C_Right:
+    .byte $08, $18
+    .byte $28, $0A
+    .byte $5F, $19
+    .byte $8C, $19
+    .byte $CA, $45
+    .byte $CE, $41
+    .byte $CF, $41
+    .byte $D8, $00
+    .byte $FD
+    .byte $01, $8C, $39
+    .byte $11, $0C, $3D
+    .byte $21, $8C, $6B
+    .byte $FF
+
+Bank05_Room_1E_Left:
+    .byte $00, $18
+    .byte $30, $0A
+    .byte $55, $0A
+    .byte $A0, $18
+    .byte $D0, $00
+    .byte $FD
     .byte $31, $0C, $97
+    .byte $FF
+
+Bank05_Room_1E_Right:
+    .byte $08, $18
+    .byte $49, $19
+    .byte $5D, $0A
+    .byte $A8, $18
+    .byte $D8, $00
+    .byte $FD
+    .byte $21, $8C, $38
     .byte $41, $8C, $99
     .byte $51, $0C, $9B
     .byte $FF
 
-;Room #$1F
-Bank05_LA7FC: 
-    .byte $08           ;Attribute table data.
-;Room object data:
-Bank05_LA7FD:  
-    .byte $00, $17;, $08 
-    .byte $04, $17;, $08 
-    .byte $08, $17;, $08 
-    .byte $0C, $17;, $08 
-    .byte $70, $17;, $08 
-    .byte $74, $17;, $08 
-    .byte $78, $17;, $08 
-    .byte $7C, $17;, $08 
-    .byte $D0, $00;, $0C 
-    .byte $D8, $00;, $0C 
+Bank05_Room_1F_Left:
+    .byte $00, $17
+    .byte $04, $17
+    .byte $70, $17
+    .byte $74, $17
+    .byte $D0, $00
     .byte $FD
-;Room enemy/door data:
-Bank05_LA81C: 
     .byte $01, $8C, $42
     .byte $11, $0C, $45
+    .byte $FF
+
+Bank05_Room_1F_Right:
+    .byte $08, $17
+    .byte $0C, $17
+    .byte $78, $17
+    .byte $7C, $17
+    .byte $D8, $00
+    .byte $FD
     .byte $21, $8C, $48
     .byte $FF
 
-;Room #$20
-Bank05_LA826: 
-    .byte $00           ;Attribute table data.
-;Room object data:
-Bank05_LA827:  
-    .byte $00, $0B;, $00
-    .byte $04, $18;, $08
-    .byte $0C, $0B;, $00
-    .byte $50, $01;, $08
-    .byte $80, $0B;, $00
-    .byte $C0, $18;, $08
-    .byte $C8, $18;, $08
+Bank05_Room_20_Left:
+    .byte $00, $0B
+    .byte $04, $45
+    .byte $24, $35
+    .byte $50, $01
+    .byte $80, $0B
+    .byte $C0, $18
     .byte $FD
-;Room enemy/door data:
-Bank05_LA83D: 
     .byte $02, $B1
-    .byte $21, $82, $5B
     .byte $31, $03, $85
+    .byte $FF
+
+Bank05_Room_20_Right:
+    .byte $18, $46
+    .byte $08, $35
+    .byte $28, $35
+    .byte $0C, $0B
+    .byte $C8, $18
+    .byte $FD
+    .byte $21, $82, $5B
     .byte $41, $83, $88
     .byte $FF
 
-;Room #$21
-Bank05_LA849: 
-    .byte $08           ;Attribute table data.
-;Room object data:
-Bank05_LA84A:  
-    .byte $20, $18;, $08 
-    .byte $28, $18;, $08 
-    .byte $A0, $18;, $08 
-    .byte $A8, $18;, $08 
-    .byte $D0, $00;, $0C 
-    .byte $D8, $00;, $0C 
+Bank05_Room_21_Left:
+    .byte $20, $18
+    .byte $A0, $18
+    .byte $D0, $00
     .byte $FD
-;Room enemy/door data:
-Bank05_LA85D: 
-    .byte $01, $82, $98
-    .byte $11, $02, $9E
     .byte $41, $83, $53
     .byte $FF
 
-;Room #$22
-Bank05_LA867: 
-    .byte $00           ;Attribute table data.
-;Room object data:
-Bank05_LA868:  
-    .byte $00, $0B;, $00
-    .byte $04, $18;, $08
-    .byte $0C, $0B;, $00
-    .byte $5F, $01;, $08
-    .byte $8C, $0B;, $00
-    .byte $C0, $18;, $08
-    .byte $C8, $18;, $08
+Bank05_Room_21_Right:
+    .byte $28, $18
+    .byte $A8, $18
+    .byte $D8, $00
     .byte $FD
-;Room enemy/door data:
-Bank05_LA87E: 
-    .byte $02, $A1
+    .byte $01, $82, $98
+    .byte $11, $02, $9E
+    .byte $FF
+
+Bank05_Room_22_Left:
+    .byte $00, $0B
+    .byte $04, $45
+    .byte $24, $35
+    .byte $C0, $18
+    .byte $FD
     .byte $11, $02, $57
     .byte $31, $83, $85
+    .byte $FF
+
+Bank05_Room_22_Right:
+    .byte $18, $46
+    .byte $08, $35
+    .byte $28, $35
+    .byte $0C, $0B
+    .byte $5F, $01
+    .byte $8C, $0B
+    .byte $C8, $18
+    .byte $FD
+    .byte $02, $A1
     .byte $41, $83, $88
     .byte $51, $03, $8A
     .byte $FF
 
-;Room #$23
-Bank05_LA88D: 
-    .byte $00           ;Attribute table data.
-;Room object data:
-Bank05_LA88E:  
-    .byte $00, $07;, $0C 
-    .byte $02, $12;, $0C 
-    .byte $0A, $12;, $0C 
-    .byte $50, $01;, $08 
-    .byte $80, $07;, $0C 
-    .byte $82, $0B;, $00 
-    .byte $8F, $0B;, $00 
-    .byte $B0, $07;, $0C 
-    .byte $B9, $0B;, $00 
-    .byte $D2, $00;, $0C 
-    .byte $DA, $00;, $0C 
+Bank05_Room_23_Left:
+    .byte $00, $07
+    .byte $02, $2B
+    .byte $06, $37
+    .byte $50, $01
+    .byte $80, $21
+    .byte $82, $0B
+    .byte $B0, $21
+    .byte $D2, $24
+    .byte $D6, $2D
+    .byte $E0, $40
     .byte $FD
-;Room enemy/door data:
-Bank05_LA8B0: 
     .byte $02, $B1
-    .byte $01, $80, $18
-    .byte $11, $80, $1E
-    .byte $21, $86, $AB
-    .byte $31, $86, $7F
     .byte $FF
 
-;Room #$24
-Bank05_LA8BF:
-    .byte $04           ;Attribute table data.
-;Room object data:
-Bank05_LA8C0:  
-    .byte $00, $12;, $0C 
-    .byte $08, $12;, $0C 
-    .byte $92, $04;, $0C 
-    .byte $94, $04;, $0C 
-    .byte $99, $0B;, $00 
-    .byte $A2, $0B;, $00 
-    .byte $BF, $0B;, $00 
-    .byte $D0, $00;, $0C 
-    .byte $D8, $00;, $0C 
+Bank05_Room_23_Right:
+    .byte $08, $37
+    .byte $0A, $2B
+    .byte $0E, $37
+    .byte $8F, $38
+    .byte $B9, $28
+    .byte $CF, $3E
+    .byte $D8, $00
     .byte $FD
-;Room enemy/door data:
-Bank05_LA8DC: 
+    .byte $01, $80, $18
+    .byte $11, $80, $1E
+    .byte $31, $86, $7F
+    .byte $21, $86, $AB
+    .byte $FF
+
+Bank05_Room_24_Left:
+    .byte $00, $12
+    .byte $92, $04
+    .byte $94, $04
+    .byte $A2, $0B
+    .byte $D0, $00
+    .byte $FD
     .byte $07, $87, $93
+    .byte $47, $87, $95
+    .byte $FF
+
+Bank05_Room_24_Right:
+    .byte $08, $12
+    .byte $99, $0B
+    .byte $BF, $38
+    .byte $D8, $00
+    .byte $FD
     .byte $11, $00, $1A
     .byte $21, $80, $1F
-    .byte $47, $87, $95
     .byte $51, $86, $8B
     .byte $FF
 
-;Room #$25
-Bank05_LA8EC: 
-    .byte $08           ;Attribute table data.
-;Room object data:
-Bank05_LA8ED:  
-    .byte $00, $0B;, $00 
-    .byte $04, $0E;, $00 
-    .byte $08, $0E;, $00 
-    .byte $0C, $0E;, $00 
-    .byte $37, $0A;, $00 
-    .byte $50, $01;, $08 
-    .byte $77, $0A;, $00 
-    .byte $80, $17;, $08 
-    .byte $8D, $1A;, $04 
-    .byte $C0, $18;, $08 
-    .byte $C4, $1B;, $08 
-    .byte $C8, $18;, $08 
-    .byte $D4, $1C;, $08 
-    .byte $D8, $1C;, $08 
-    .byte $DC, $1C;, $08 
+Bank05_Room_25_Left:
+    .byte $00, $0B
+    .byte $04, $0E
+    .byte $37, $0A
+    .byte $50, $01
+    .byte $77, $0A
+    .byte $80, $17
+    .byte $C0, $18
+    .byte $C4, $1B
+    .byte $D4, $1C
     .byte $FD
-;Room enemy/door data:
-Bank05_LA91B: 
     .byte $02, $B0
     .byte $01, $82, $27
-    .byte $11, $82, $2B
     .byte $21, $83, $B5
+    .byte $FF
+
+Bank05_Room_25_Right:
+    .byte $08, $0E
+    .byte $0C, $0E
+    .byte $8D, $1A
+    .byte $C8, $18
+    .byte $D8, $1C
+    .byte $DC, $1C
+    .byte $FD
+    .byte $11, $82, $2B
     .byte $31, $83, $BA
     .byte $FF
 
-;Room #$26
-Bank05_LA92A:
-    .byte $08           ;Attribute table data.
-;Room object data:
-Bank05_LA92B:  
-    .byte $00, $0E;, $00
-    .byte $04, $0E;, $00
-    .byte $08, $0E;, $00
-    .byte $0C, $0E;, $00
-    .byte $87, $1A;, $04
-    .byte $C0, $18;, $08
-    .byte $C8, $18;, $08
-    .byte $CF, $1B;, $08
-    .byte $D0, $1C;, $08
-    .byte $D4, $1C;, $08
-    .byte $D8, $1C;, $08
-    .byte $DC, $1C;, $08
+Bank05_Room_26_Left:
+    .byte $00, $0E
+    .byte $04, $0E
+    .byte $87, $1A
+    .byte $C0, $18
+    .byte $D0, $1C
+    .byte $D4, $1C
     .byte $FD
-;Room enemy/door data:
-Bank05_LA950: 
     .byte $21, $82, $26
-    .byte $31, $02, $2B
     .byte $41, $83, $B3
+    .byte $FF
+
+Bank05_Room_26_Right:
+    .byte $08, $0E
+    .byte $0C, $0E
+    .byte $C8, $18
+    .byte $CF, $1B
+    .byte $D8, $1C
+    .byte $DC, $1C
+    .byte $FD
+    .byte $31, $02, $2B
     .byte $51, $03, $BC
     .byte $FF
 
-;Room #$27
-Bank05_LA95D: 
-    .byte $04           ;Attribute table data.
-;Room object data:
-Bank05_LA95E:  
-    .byte $00, $14;, $04
-    .byte $08, $14;, $04
-    .byte $B2, $04;, $0C
-    .byte $C0, $14;, $04
-    .byte $C9, $14;, $04
-    .byte $D0, $00;, $0C
-    .byte $D8, $00;, $0C
+Bank05_Room_27_Left:
+    .byte $00, $14
+    .byte $B2, $04
+    .byte $C0, $14
+    .byte $D0, $00
     .byte $FD
-;Room enemy/door data:
-Bank05_LA974: 
     .byte $07, $87, $B3
+    .byte $FF
+
+Bank05_Room_27_Right:
+    .byte $08, $14
+    .byte $C9, $32
+    .byte $CF, $43
+    .byte $D8, $00
+    .byte $FD
     .byte $11, $03, $29
     .byte $FF
 
-;Room #$28
-Bank05_LA97B: 
-    .byte $04           ;Attribute table data.
-;Room object data:
-Bank05_LA97C:  
-    .byte $00, $14;, $04
-    .byte $08, $14;, $04
-    .byte $10, $0A;, $00
-    .byte $60, $0A;, $00
-    .byte $B0, $0A;, $00
-    .byte $B5, $04;, $0C
-    .byte $C1, $14;, $04
-    .byte $CA, $14;, $04
-    .byte $D1, $00;, $0C
-    .byte $D8, $00;, $0C
+Bank05_Room_28_Left:
+    .byte $00, $14
+    .byte $10, $0A
+    .byte $60, $0A
+    .byte $B0, $31
+    .byte $B5, $04
+    .byte $C7, $43
+    .byte $E2, $33
+    .byte $C1, $32
+    .byte $D4, $24
+    .byte $D1, $24
     .byte $FD
-;Room enemy/door data:
-Bank05_LA99B: 
-    .byte $27, $87, $B6
-    .byte $11, $82, $B7     ; This has got to be unintentional
     .byte $11, $80, $27
+    .byte $27, $87, $B6
+    .byte $11, $82, $B7
     .byte $FF
 
-; TODO: This one is a bit broken
-;Room #$29
-Bank05_LA9A5: 
-    .byte $00           ;Attribute table data.
-;Room object data:
-Bank05_LA9A6:  
-    .byte $00, $0B;, $00
-    .byte $0C, $0B;, $00
-    .byte $50, $01;, $08
-    .byte $5C, $0B;, $00
-    .byte $80, $0B;, $00
-    .byte $AF, $0B;, $00
-    .byte $D0, $0B;, $00
-    .byte $FD
-;Room enemy/door data:
-Bank05_LA9BC:
-    .byte $02, $B1
+Bank05_Room_28_Right:
+    .byte $08, $14
+    .byte $D8, $34
+    .byte $C8, $34
+    .byte $CA, $32
+    .byte $D8, $2E
+    .byte $D8, $00
     .byte $FF
-
 
 ;---------------------------------------[ Structure definitions ]------------------------------------
 
@@ -2113,229 +2484,768 @@ Bank05_LA9BC:
 ;and are multiplied by 4 to find the index to the desired macro in MacroDefs.  Any further bytes in
 ;the structure definition represent the next rows.  #$FF marks the end of the structure definition.
 
-;Structure #$00
-Bank05_LA9BF:  
-    .byte $08, $00, $00, $00, $00, $00, $00, $00, $00
-    .byte $08, $01, $01, $01, $01, $01, $01, $01, $01
+
+; Structure $00
+Bank05_LA9BF:
+    .byte $48, $00     ; repeat 8 macros
+    .byte $48, $01     ; repeat 8 macros
     .byte $FF
 
-;Structure #$01
-Bank05_LA9D2:  
-.byte $01, $12
-.byte $01, $12
-.byte $01, $12
-.byte $FF
+; Structure $01
+Bank05_LA9D2:
+    .byte $01, $12
+    .byte $01, $12
+    .byte $01, $12
+    .byte $FF
 
-;Structure #$02
-Bank05_LA9D9: 
-.byte $01, $13
-.byte $01, $13
-.byte $01, $13
-.byte $FF
+; Structure $02
+Bank05_LA9D9:
+    .byte $01, $13
+    .byte $01, $13
+    .byte $01, $13
+    .byte $FF
 
-;Structure #$03
-Bank05_LA9E0:  .byte $02, $02, $03, $02, $02, $03, $02, $02, $03, $02, $02, $03, $02, $02, $03
-Bank05_LA9F0:  .byte $02, $02, $03, $02, $02, $03, $02, $02, $03, $FF
+; Structure $03
+Bank05_LA9E0:
+    ; Unreferenced original index: zero-byte alias to the next structure.
+; Structure $04
+Bank05_LA9F9:
+    .byte $02, $06, $07
+    .byte $FF
 
-;Structure #$04
-Bank05_LA9F9:  .byte $02, $06, $07, $FF
+; Structure $05
+Bank05_LA9FD:
+    .byte $01, $0A
+    .byte $01, $0A
+    .byte $FF
 
-;Structure #$05
-Bank05_LA9FD:  .byte $01, $0A, $01, $0A, $FF
+; Structure $06
+Bank05_LAA02:
+    .byte $01, $0B
+    .byte $01, $0B
+    .byte $FF
 
-;Structure #$06
-Bank05_LAA02:  .byte $01, $0B, $01, $0B, $FF
+; Structure $07
+Bank05_LAA07:
+    .byte $42, $08     ; repeat 2 macros
+    .byte $02, $08, $05
+    .byte $02, $09, $08
+    .byte $42, $08     ; repeat 2 macros
+    .byte $02, $05, $08
+    .byte $FF
 
-;Structure #$07
-Bank05_LAA07:  .byte $02, $08, $08, $02, $08, $05, $02, $09, $08, $02, $08, $08, $02, $05, $08, $FF
+; Structure $08
+Bank05_LAA17:
+    .byte $44, $08     ; repeat 4 macros
+    .byte $04, $08, $09, $09, $08
+    .byte $04, $08, $09, $09, $08
 
-;Structure #$08
-Bank05_LAA17:  .byte $04, $08, $08, $08, $08, $04, $08, $09, $09, $08, $04, $08, $09, $09, $08, $04
-Bank05_LAA27:  .byte $08, $08, $08, $08, $FF
+; Structure $23 — shared cropped/rectangular pattern
+Bank05_Struct_23:
+    .byte $44, $08     ; repeat 4 macros
+    .byte $FF
 
-;Structure #$09
-Bank05_LAA2C:  .byte $04, $08, $09, $09, $08, $FF
+; Structure $0A
+Bank05_LAA32:
+    .byte $01, $14
+    .byte $01, $05
+    .byte $01, $05
+    .byte $01, $05
+    .byte $01, $14
+    .byte $FF
 
-;Structure #$0A
-Bank05_LAA32:  .byte $01, $14, $01, $05, $01, $05, $01, $05, $01, $14, $FF
+; Structure $0B
+Bank05_LAA3D:
+    .byte $44, $15     ; repeat 4 macros
+    .byte $44, $15     ; repeat 4 macros
+    .byte $44, $15     ; repeat 4 macros
+    .byte $44, $15     ; repeat 4 macros
+    .byte $44, $15     ; repeat 4 macros
+    .byte $FF
 
-;Structure #$0B
-Bank05_LAA3D:  .byte $04, $15, $15, $15, $15, $04, $15, $15, $15, $15, $04, $15, $15, $15, $15, $04
-Bank05_LAA4D:  .byte $15, $15, $15, $15, $04, $15, $15, $15, $15, $FF
+; Structure $0C
+Bank05_LAA57:
+    .byte $42, $16     ; repeat 2 macros
+    .byte $42, $16     ; repeat 2 macros
+    .byte $42, $16     ; repeat 2 macros
+    .byte $42, $16     ; repeat 2 macros
+    .byte $FF
 
-;Structure #$0C
-Bank05_LAA57:  .byte $02, $16, $16, $02, $16, $16, $02, $16, $16, $02, $16, $16, $FF
+; Structure $0D
+Bank05_LAA64:
+    .byte $01, $17
+    .byte $01, $17
+    .byte $01, $17
+    .byte $01, $17
+    .byte $FF
 
-;Structure #$0D
-Bank05_LAA64:  .byte $01, $17, $01, $17, $01, $17, $01, $17, $FF
+; Structure $0E
+Bank05_LAA6D:
+    .byte $44, $11     ; repeat 4 macros
+    .byte $44, $11     ; repeat 4 macros
+    .byte $FF
 
-;Structure #$0E
-Bank05_LAA6D:  .byte $04, $11, $11, $11, $11, $04, $11, $11, $11, $11, $FF
+; Structure $0F
+Bank05_LAA78:
+    .byte $44, $18     ; repeat 4 macros
+    .byte $44, $19     ; repeat 4 macros
+    .byte $FF
 
-;Structure #$0F
-Bank05_LAA78:  .byte $04, $18, $18, $18, $18, $04, $19, $19, $19, $19, $FF
+; Structure $10
+Bank05_LAA83:
+    .byte $01, $1B
+    .byte $FF
 
-;Structure #$10
-Bank05_LAA83:  .byte $01, $1B, $FF
+; Structure $11
+Bank05_LAA86:
+    .byte $44, $1A     ; repeat 4 macros
+    .byte $FF
 
-;Structure #$11
-Bank05_LAA86:  .byte $04, $1A, $1A, $1A, $1A, $FF
+; Structure $12
+Bank05_LAA8C:
+    .byte $08, $0F, $0F, $0F, $0F, $10, $10, $10, $10
+    .byte $FF
 
-;Structure #$12
-Bank05_LAA8C:  .byte $08, $0F, $0F, $0F, $0F, $10, $10, $10, $10, $FF
+; Structure $13
+Bank05_LAA96:
+    .byte $44, $0D     ; repeat 4 macros
+    .byte $04, $0D, $0E, $0E, $0D
+    .byte $04, $0D, $0E, $0E, $0D
+    .byte $44, $0D     ; repeat 4 macros
+    .byte $FF
 
-;Structure #$13
-Bank05_LAA96:  .byte $04, $0D, $0D, $0D, $0D, $04, $0D, $0E, $0E, $0D, $04, $0D, $0E, $0E, $0D, $04
-Bank05_LAAA6:  .byte $0D, $0D, $0D, $0D, $FF
+; Structure $14
+Bank05_LAAAB:
+    .byte $48, $0D     ; repeat 8 macros
+    .byte $08, $0D, $0E, $0E, $0E, $0E, $0E, $0E, $0D
+    .byte $48, $0D     ; repeat 8 macros
+    .byte $FF
 
-;Structure #$14
-Bank05_LAAAB:  .byte $08, $0D, $0D, $0D, $0D, $0D, $0D, $0D, $0D, $08, $0D, $0E, $0E, $0E, $0E, $0E
-Bank05_LAABB:  .byte $0E, $0D, $08, $0D, $0D, $0D, $0D, $0D, $0D, $0D, $0D, $FF
+; Structure $15
+Bank05_LAAC7:
+    .byte $44, $1C     ; repeat 4 macros
+    .byte $44, $1C     ; repeat 4 macros
+    .byte $FF
 
-;Structure #$15
-Bank05_LAAC7:  .byte $04, $1C, $1C, $1C, $1C, $04, $1C, $1C, $1C, $1C, $FF
+; Structure $16
+Bank05_LAAD2:
+    .byte $01, $1D
+    .byte $01, $1D
+    .byte $01, $1D
+    .byte $FF
 
-;Structure #$16
-Bank05_LAAD2:  .byte $01, $1D, $01, $1D, $01, $1D, $FF
+; Structure $17
+Bank05_LAAD9:
+    .byte $44, $1E     ; repeat 4 macros
+    .byte $04, $1E, $05, $05, $1E
+    .byte $04, $1E, $05, $05, $1E
+    .byte $44, $1E     ; repeat 4 macros
+    .byte $FF
 
-;Structure #$17
-Bank05_LAAD9:  .byte $04, $1E, $1E, $1E, $1E, $04, $1E, $05, $05, $1E, $04, $1E, $05, $05, $1E, $04
-Bank05_LAAE9:  .byte $1E, $1E, $1E, $1E, $FF
+; Structure $18
+Bank05_LAAEE:
+    .byte $48, $1E     ; repeat 8 macros
+    .byte $08, $1E, $09, $09, $09, $09, $09, $09, $1E
+    .byte $48, $1E     ; repeat 8 macros
+    .byte $FF
 
-;Structure #$18
-Bank05_LAAEE:  .byte $08, $1E, $1E, $1E, $1E, $1E, $1E, $1E, $1E, $08, $1E, $09, $09, $09, $09, $09
-Bank05_LAAFE:  .byte $09, $1E, $08, $1E, $1E, $1E, $1E, $1E, $1E, $1E, $1E, $FF
+; Structure $19
+Bank05_LAB0A:
+    .byte $01, $14
+    .byte $01, $05
+    .byte $01, $14
+    .byte $FF
 
-;Structure #$19
-Bank05_LAB0A:  .byte $01, $14, $01, $05, $01, $14, $FF
+; Structure $1A
+Bank05_LAB11:
+    .byte $01, $04
+    .byte $01, $04
+    .byte $01, $04
+    .byte $01, $04
+    .byte $FF
 
-;Structure #$1A
-Bank05_LAB11:  .byte $01, $04, $01, $04, $01, $04, $01, $04, $FF
+; Structure $1B
+Bank05_LAB1A:
+    .byte $01, $1F
+    .byte $FF
 
-;Structure #$1B
-Bank05_LAB1A:  .byte $01, $1F, $FF
+; Structure $1C
+Bank05_LAB1D:
+    .byte $44, $20     ; repeat 4 macros
+    .byte $FF
 
-;Structure #$1C
-Bank05_LAB1D:  .byte $04, $20, $20, $20, $20, $FF
+; Structure $1D — shared cropped/rectangular pattern
+; Elevator tracks
+Bank05_Struct_1D:
+    .byte $02, $02, $03
+    .byte $02, $02, $03
+    .byte $02, $02, $03
+    .byte $02, $02, $03
+    .byte $FF
+
+; Structure $1F — shared cropped/rectangular pattern
+Bank05_Struct_1F:
+    .byte $02, $08, $09
+    .byte $FF
+
+; Structure $21 — shared cropped/rectangular pattern
+Bank05_Struct_21:
+    .byte $42, $08     ; repeat 2 macros
+    .byte $02, $08, $05
+; Structure $20 — shared cropped/rectangular pattern
+Bank05_Struct_20:
+    .byte $02, $09, $08
+    .byte $FF
+
+; Structure $22 — shared cropped/rectangular pattern
+Bank05_Struct_22:
+    .byte $42, $08     ; repeat 2 macros
+    .byte $02, $05, $08
+    .byte $FF
+
+; Structure $24 — shared cropped/rectangular pattern
+Bank05_Struct_24:
+    .byte $44, $00     ; repeat 4 macros
+    .byte $44, $01     ; repeat 4 macros
+    .byte $FF
+
+; Structure $27 — shared cropped/rectangular pattern
+Bank05_Struct_27:
+    .byte $01, $05
+; Structure $26 — shared cropped/rectangular pattern
+Bank05_Struct_26:
+    .byte $01, $14
+    .byte $FF
+
+; Structure $28 — shared cropped/rectangular pattern
+Bank05_Struct_28:
+    .byte $44, $15     ; repeat 4 macros
+; Structure $29 — shared cropped/rectangular pattern
+Bank05_Struct_29:
+    .byte $44, $15     ; repeat 4 macros
+    .byte $FF
+
+; Structure $2A — shared cropped/rectangular pattern
+Bank05_Struct_2A:
+    .byte $42, $1A     ; repeat 2 macros
+    .byte $FF
+
+; Structure $2B — shared cropped/rectangular pattern
+Bank05_Struct_2B:
+    .byte $44, $0F     ; repeat 4 macros
+    .byte $FF
+
+; Structure $2C — shared cropped/rectangular pattern
+Bank05_Struct_2C:
+    .byte $01, $1A
+    .byte $FF
+
+; Structure $2D — shared cropped/rectangular pattern
+Bank05_Struct_2D:
+    .byte $42, $00     ; repeat 2 macros
+    .byte $42, $01     ; repeat 2 macros
+    .byte $FF
+
+; Structure $2E — shared cropped/rectangular pattern
+Bank05_Struct_2E:
+    .byte $01, $00
+    .byte $01, $01
+    .byte $FF
+
+; Structure $2F — shared cropped/rectangular pattern
+Bank05_Struct_2F:
+    .byte $01, $08
+
+; Structure $25 — shared cropped/rectangular pattern
+Bank05_Struct_25:
+    .byte $01, $08
+    .byte $FF
+
+; Structure $30 — shared cropped/rectangular pattern
+Bank05_Struct_30:
+    .byte $01, $11
+    .byte $01, $11
+    .byte $FF
+
+; Structure $31 — shared cropped/rectangular pattern
+Bank05_Struct_31:
+    .byte $01, $14
+    .byte $01, $05
+
+; Structure $47 — shared cropped/rectangular pattern
+Bank05_Struct_47:
+    .byte $01, $05
+
+; Structure $3B — shared cropped/rectangular pattern
+Bank05_Struct_3B:
+    .byte $01, $05
+    .byte $FF
+
+; Structure $32 — shared cropped/rectangular pattern
+Bank05_Struct_32:
+    .byte $46, $0D     ; repeat 6 macros
+    .byte $06, $0D, $0E, $0E, $0E, $0E, $0E
+; Structure $33 — shared cropped/rectangular pattern
+Bank05_Struct_33:
+    .byte $46, $0D     ; repeat 6 macros
+    .byte $FF
+
+; Structure $34 — shared cropped/rectangular pattern
+Bank05_Struct_34:
+    .byte $01, $0D
+
+; Structure $3D — shared cropped/rectangular pattern
+Bank05_Struct_3D:
+    .byte $01, $0D
+    .byte $FF
+
+; Structure $36 — shared cropped/rectangular pattern
+Bank05_Struct_36:
+    .byte $04, $1E, $05, $05, $1E
+    .byte $04, $1E, $05, $05, $1E
+; Structure $35 — shared cropped/rectangular pattern
+Bank05_Struct_35:
+    .byte $44, $1E     ; repeat 4 macros
+    .byte $FF
+
+; Structure $37 — shared cropped/rectangular pattern
+Bank05_Struct_37:
+    .byte $42, $10     ; repeat 2 macros
+    .byte $FF
+
+; Structure $38 — shared cropped/rectangular pattern
+Bank05_Struct_38:
+    .byte $01, $15
+    .byte $01, $15
+    .byte $01, $15
+; Structure $3E — shared cropped/rectangular pattern
+Bank05_Struct_3E:
+    .byte $01, $15
+    .byte $FF
+
+; Structure $3C — shared cropped/rectangular pattern
+Bank05_Struct_3C:
+    .byte $01, $09
+    .byte $FF
+
+; Structure $40 — shared cropped/rectangular pattern
+Bank05_Struct_40:
+    .byte $42, $08     ; repeat 2 macros
+    .byte $FF
+
+; Structure $41 — shared cropped/rectangular pattern
+Bank05_Struct_41:
+    .byte $01, $1E
+    .byte $01, $09
+    .byte $01, $1E
+    .byte $FF
+
+; Structure $42 — shared cropped/rectangular pattern
+Bank05_Struct_42:
+    .byte $04, $08, $09, $09, $08
+; Structure $09
+Bank05_LAA2C:
+    .byte $04, $08, $09, $09, $08
+    .byte $FF
+
+; Structure $43 — shared cropped/rectangular pattern
+Bank05_Struct_43:
+    .byte $01, $0D
+    .byte $01, $0E
+    .byte $FF
+
+; Structure $44 — shared cropped/rectangular pattern
+Bank05_Struct_44:
+    .byte $01, $08
+    .byte $01, $09
+    .byte $01, $09
+    .byte $01, $08
+    .byte $FF
+
+; Structure $45 — shared cropped/rectangular pattern
+Bank05_Struct_45:
+    .byte $44, $1E     ; repeat 4 macros
+    .byte $04, $1E, $09, $09, $09
+    .byte $FF
+
+; Structure $46 — shared cropped/rectangular pattern
+Bank05_Struct_46:
+    .byte $04, $09, $09, $09, $1E
+    .byte $FF
+
+; Structure $48 — shared cropped/rectangular pattern
+Bank05_Struct_48:
+    .byte $04, $0D, $0E, $0E, $0D
+    .byte $FF
+
+; Structure $49 — shared cropped/rectangular pattern
+Bank05_Struct_49:
+    .byte $01, $16
+    .byte $01, $16
+
+; Structure $3F — shared cropped/rectangular pattern
+Bank05_Struct_3F:
+    .byte $01, $16
+    .byte $FF
+
+; Structure $4A — four $0D macros, bounds-safe form of $33 at x=$0C
+Bank05_Struct_4A:
+    .byte $44, $0D
+    .byte $FF
+
+Bank05_Struct_4B:
+    .byte $48, $15
+    .byte $48, $15
+    .byte $48, $15
+    .byte $48, $15
+    .byte $48, $15
+    .byte $48, $15
+    .byte $48, $15
+    .byte $FF
+
+; Attribute Table
+
+Bank05_DefaultAttrs:
+    .byte $00
+
+Bank05_Room_02_Attrs:
+    .byte $E9, $33
+    .byte $F1, $33
+    .byte $EE, $CC
+    .byte $F6, $CC
+    .byte $E1, $3F
+    .byte $E6, $CF
+    .byte $00
+
+Bank05_Room_03_Attrs:
+    .byte $DF, $BB
+    .byte $D7, $BF
+    .byte $D8, $EE
+    .byte $D0, $EF
+    .byte $00
+
+Bank05_Room_07_Attrs:
+    .byte $E9, $DF
+    .byte $D8, $EE
+    .byte $D0, $EF
+    .byte $F1, $FD
+    .byte $00
+
+Bank05_Room_08_Attrs:
+    .byte $C9, $DD
+    .byte $00
+
+Bank05_Room_09_Attrs:
+    .byte $CE, $77
+    .byte $D8, $EE
+    .byte $D0, $EF
+    .byte $00
+
+Bank05_Room_0A_Attrs:
+    .byte $0C, $FF, $C0, $C7, $C8, $CF, $D0, $D8, $E0, $E7, $E8, $EF, $F0, $F7
+    .byte $03, $0F, $E6, $F8, $FF
+    .byte $DF, $88
+    .byte $D7, $8F
+    .byte $00
+
+Bank05_Room_0B_Attrs:
+    .byte $D9, $33
+    .byte $F4, $33
+    .byte $D1, $3F
+    .byte $EC, $3F
+    .byte $CB, $CC
+    .byte $E3, $CC
+    .byte $EE, $7F
+    .byte $C3, $CF
+    .byte $F6, $F7
+    .byte $EB, $FC
+    .byte $00
+
+Bank05_Room_0C_Attrs:
+    .byte $DF, $BB
+    .byte $D7, $BF
+    .byte $00
+
+Bank05_Room_0D_Attrs:
+    .byte $D0, $20
+    .byte $D8, $22
+    .byte $D7, $80
+    .byte $DF, $88
+    .byte $00
+
+Bank05_Room_0F_Attrs:
+    .byte $08, $0F, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $08, $F0, $F0, $F1, $F2, $F3, $F4, $F5, $F6, $F7
+    .byte $00
+
+Bank05_Room_10_Attrs:
+    .byte $08, $0F, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $06, $F0, $F0, $F1, $F2, $F3, $F4, $F5
+    .byte $06, $FF, $E6, $E7, $EE, $EF, $F6, $F7
+    .byte $D7, $80
+    .byte $DF, $88
+    .byte $00
+
+Bank05_Room_11_Attrs:
+    .byte $0C, $00, $C4, $C5, $C6, $C7, $D1, $D2, $D9, $DA, $E1, $E2, $E9, $EA
+    .byte $E3, $CC
+    .byte $EB, $CC
+    .byte $DB, $CF
+    .byte $00
+
+Bank05_Room_12_Attrs:
+    .byte $04, $CC, $C9, $D1, $E9, $EF
+    .byte $D9, $FC
+    .byte $F7, $FC
+    .byte $DF, $BB
+    .byte $D7, $BF
+    .byte $E1, $CF
+    .byte $D8, $EE
+    .byte $D0, $EF
+    .byte $00
+
+Bank05_Room_13_Attrs:
+    .byte $0D, $5F, $C9, $CA, $CB, $CC, $E1, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $07, $00, $C1, $C2, $C3, $C4, $C5, $C6, $C7
+    .byte $04, $F5, $F1, $F2, $F4, $F6
+    .byte $04, $FF, $C8, $E0, $E8, $F0
+    .byte $03, $11, $E5, $EB, $ED
+    .byte $03, $F1, $F3, $F5, $F7
+    .byte $EF, $15
+    .byte $C0, $33
+    .byte $E2, $57
+    .byte $D8, $66
+    .byte $D0, $6F
+    .byte $00
+
+Bank05_Room_14_Attrs:
+    .byte $09, $00, $C0, $C1, $C2, $C3, $C4, $C5, $C6, $C7, $E9
+    .byte $08, $5F, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $04, $44, $E3, $E5, $EB, $ED
+    .byte $04, $F5, $F0, $F2, $F4, $F6
+    .byte $03, $F4, $F3, $F5, $F7
+    .byte $EF, $45
+    .byte $F1, $F0
+    .byte $00
+
+Bank05_Room_15_Attrs:
+    .byte $0A, $00, $C0, $C1, $C2, $C3, $C4, $C5, $C6, $C7, $CE, $CF
+    .byte $09, $5F, $E6, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $03, $44, $E3, $E9, $EB
+    .byte $03, $F5, $F0, $F5, $F6
+    .byte $03, $FF, $E7, $EF, $F7
+    .byte $E2, $11
+    .byte $EA, $11
+    .byte $F2, $F1
+    .byte $F4, $F1
+    .byte $F1, $F4
+    .byte $F3, $F4
+    .byte $EC, $15
+    .byte $D6, $50
+    .byte $D7, $90
+    .byte $DF, $99
+    .byte $00
+
+Bank05_Room_16_Attrs:
+    .byte $04, $5F, $FC, $FD, $FE, $FF
+    .byte $04, $F5, $F4, $F5, $F6, $F7
+    .byte $D0, $65
+    .byte $D8, $66
+    .byte $00
+
+Bank05_Room_17_Attrs:
+    .byte $E1, $F5
+    .byte $E2, $F5
+    .byte $E6, $75
+    .byte $E5, $D5
+    .byte $00
+
+Bank05_Room_18_Attrs:
+    .byte $F2, $57
+    .byte $F6, $57
+    .byte $F1, $5D
+    .byte $F5, $5D
+    .byte $00
+
+Bank05_Room_19_Attrs:
+    .byte $06, $5F, $F8, $F9, $FA, $FB, $FC, $FD
+    .byte $06, $F5, $F0, $F1, $F2, $F3, $F4, $F5
+    .byte $FE, $57
+    .byte $F6, $75
+    .byte $D7, $95
+    .byte $DF, $99
+    .byte $00
+
+Bank05_Room_1A_Attrs:
+    .byte $18, $55, $C0, $C1, $C2, $C3, $C4, $C5, $C6, $C7, $C8, $C9, $CA, $CB, $CC, $CD, $CE, $CF, $D0, $D1, $D2, $D3, $D4, $D5, $D6, $D7
+    .byte $05, $05, $F9, $FA, $FC, $FE, $FF
+    .byte $04, $50, $F1, $F2, $F6, $F7
+    .byte $F0, $F0
+    .byte $F4, $F0
+    .byte $FB, $07
+    .byte $FD, $0D
+    .byte $F8, $0F
+    .byte $F3, $70
+    .byte $F5, $D0
+    .byte $00
+
+Bank05_Room_1B_Attrs:
+    .byte $E6, $75
+    .byte $E5, $D5
+    .byte $E1, $F5
+    .byte $00
+
+Bank05_Room_1C_Attrs:
+    .byte $04, $AF, $FC, $FD, $FE, $FF
+    .byte $04, $FA, $F4, $F5, $F6, $F7
+    .byte $03, $88, $CC, $D4, $E6
+    .byte $DC, $A8
+    .byte $EE, $A8
+    .byte $DF, $22
+    .byte $D7, $2A
+    .byte $00
+
+Bank05_Room_1D_Attrs:
+    .byte $04, $AF, $F8, $F9, $FA, $FB
+    .byte $04, $FA, $F0, $F1, $F2, $F3
+    .byte $E0, $88
+    .byte $EA, $88
+    .byte $D8, $8A
+    .byte $E2, $8A
+    .byte $00
+
+Bank05_Room_1E_Attrs:
+    .byte $10, $AA, $C0, $C1, $C2, $C3, $C4, $C5, $C6, $C7, $E8, $E9, $EA, $EB, $EC, $ED, $EE, $EF
+    .byte $08, $0A, $C8, $C9, $CA, $CB, $CC, $CD, $CE, $CF
+    .byte $08, $0F, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $08, $FA, $F0, $F1, $F2, $F3, $F4, $F5, $F6, $F7
+    .byte $00
+
+Bank05_Room_1F_Attrs:
+    .byte $08, $AF, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $08, $FA, $F0, $F1, $F2, $F3, $F4, $F5, $F6, $F7
+    .byte $00
+
+Bank05_Room_20_Attrs:
+    .byte $0C, $0A, $CA, $CB, $CC, $CD, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $0C, $AA, $C2, $C3, $C4, $C5, $F0, $F1, $F2, $F3, $F4, $F5, $F6, $F7
+    .byte $D0, $20
+    .byte $D8, $22
+    .byte $00
+
+Bank05_Room_22_Attrs:
+    .byte $0C, $0A, $CA, $CB, $CC, $CD, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $0C, $AA, $C2, $C3, $C4, $C5, $F0, $F1, $F2, $F3, $F4, $F5, $F6, $F7
+    .byte $D7, $80
+    .byte $DF, $88
+    .byte $00
 
 Bank05_Init:
     LDA #$00                ;GameMode = play.
     STA GameMode            ;
     JSR ScreenNmiOff        ;($C45D)Disable screen and Vblank.
-    lda #$04
-    sta SpareMemB7
+    lda #$06
 RidleyGFX_Loop:
-    ldx SpareMemB7
+    pha 
+    tax 
     ldy RidleyGFXTable, x
     JSR LoadGFX
-    dec SpareMemB7
+    pla 
+    sec  
+    sbc #$01 
     bpl RidleyGFX_Loop
     jsr LoadEntry_19_and_16_GFX
     JMP NmiOn               ;($C487)Turn on VBlank interrupts.
 
-; CODE CAVE (86 x 16 bytes) 1.3 KB
-
 ;-----------------------------------[ Enemy animation data tables ]----------------------------------
 
 .advance RoomAttrTbl_Hi
-    .byte >Ridley_DefaultAttrs         ;Room #$00
-    .byte >Ridley_DefaultAttrs         ;Room #$01
-    .byte >Ridley_DefaultAttrs         ;Room #$02
-    .byte >Ridley_DefaultAttrs         ;Room #$03
-    .byte >Ridley_DefaultAttrs         ;Room #$04
-    .byte >Ridley_DefaultAttrs         ;Room #$05
-    .byte >Ridley_DefaultAttrs         ;Room #$06
-    .byte >Ridley_DefaultAttrs         ;Room #$07
-    .byte >Ridley_DefaultAttrs         ;Room #$08
-    .byte >Ridley_DefaultAttrs         ;Room #$09
-    .byte >Ridley_DefaultAttrs         ;Room #$0A
-    .byte >Ridley_DefaultAttrs         ;Room #$0B
-    .byte >Ridley_DefaultAttrs         ;Room #$0C
-    .byte >Ridley_DefaultAttrs         ;Room #$0D
-    .byte >Ridley_DefaultAttrs         ;Room #$0E
-    .byte >Ridley_DefaultAttrs         ;Room #$0F
-    .byte >Ridley_DefaultAttrs         ;Room #$10
-    .byte >Ridley_DefaultAttrs         ;Room #$11
-    .byte >Ridley_DefaultAttrs         ;Room #$12
-    .byte >Ridley_DefaultAttrs         ;Room #$13
-    .byte >Ridley_DefaultAttrs         ;Room #$14
-    .byte >Ridley_DefaultAttrs         ;Room #$15
-    .byte >Ridley_DefaultAttrs         ;Room #$16
-    .byte >Ridley_DefaultAttrs         ;Room #$17
-    .byte >Ridley_DefaultAttrs         ;Room #$18
-    .byte >Ridley_DefaultAttrs         ;Room #$19
-    .byte >Ridley_DefaultAttrs         ;Room #$1A
-    .byte >Ridley_DefaultAttrs         ;Room #$1B
-    .byte >Ridley_DefaultAttrs         ;Room #$1C
-    .byte >Ridley_DefaultAttrs         ;Room #$1D
-    .byte >Ridley_DefaultAttrs         ;Room #$1E
-    .byte >Ridley_DefaultAttrs         ;Room #$1F
-    .byte >Ridley_DefaultAttrs         ;Room #$20
-    .byte >Ridley_DefaultAttrs         ;Room #$21
-    .byte >Ridley_DefaultAttrs         ;Room #$22
-    .byte >Ridley_DefaultAttrs         ;Room #$23
-    .byte >Ridley_DefaultAttrs         ;Room #$24
-    .byte >Ridley_DefaultAttrs         ;Room #$25
-    .byte >Ridley_DefaultAttrs         ;Room #$26
-    .byte >Ridley_DefaultAttrs         ;Room #$27
-    .byte >Ridley_DefaultAttrs         ;Room #$28
-    .byte >Ridley_DefaultAttrs         ;Room #$29
-    .byte >Ridley_DefaultAttrs         ;Room #$2A
-    .byte >Ridley_DefaultAttrs         ;Room #$2B
-    .byte >Ridley_DefaultAttrs         ;Room #$2C
-    .byte >Ridley_DefaultAttrs         ;Room #$2D
-    .byte >Ridley_DefaultAttrs         ;Room #$2E
-    .byte >Ridley_DefaultAttrs         ;Room #$2F
+    .byte >Bank05_DefaultAttrs     ; Room $00
+    .byte >Bank05_DefaultAttrs     ; Room $01
+    .byte >Bank05_Room_02_Attrs    ; Room $02
+    .byte >Bank05_Room_03_Attrs    ; Room $03
+    .byte >Bank05_DefaultAttrs     ; Room $04
+    .byte >Bank05_DefaultAttrs     ; Room $05
+    .byte >Bank05_Room_03_Attrs    ; Room $06
+    .byte >Bank05_Room_07_Attrs    ; Room $07
+    .byte >Bank05_Room_08_Attrs    ; Room $08
+    .byte >Bank05_Room_09_Attrs    ; Room $09
+    .byte >Bank05_Room_0A_Attrs    ; Room $0A
+    .byte >Bank05_Room_0B_Attrs    ; Room $0B
+    .byte >Bank05_Room_0C_Attrs    ; Room $0C
+    .byte >Bank05_Room_0D_Attrs    ; Room $0D
+    .byte >Bank05_Room_0D_Attrs    ; Room $0E
+    .byte >Bank05_Room_0F_Attrs    ; Room $0F
+    .byte >Bank05_Room_10_Attrs    ; Room $10
+    .byte >Bank05_Room_11_Attrs    ; Room $11
+    .byte >Bank05_Room_12_Attrs    ; Room $12
+    .byte >Bank05_Room_13_Attrs    ; Room $13
+    .byte >Bank05_Room_14_Attrs    ; Room $14
+    .byte >Bank05_Room_15_Attrs    ; Room $15
+    .byte >Bank05_Room_16_Attrs    ; Room $16
+    .byte >Bank05_Room_17_Attrs    ; Room $17
+    .byte >Bank05_Room_18_Attrs    ; Room $18
+    .byte >Bank05_Room_19_Attrs    ; Room $19
+    .byte >Bank05_Room_1A_Attrs    ; Room $1A
+    .byte >Bank05_Room_1B_Attrs    ; Room $1B
+    .byte >Bank05_Room_1C_Attrs    ; Room $1C
+    .byte >Bank05_Room_1D_Attrs    ; Room $1D
+    .byte >Bank05_Room_1E_Attrs    ; Room $1E
+    .byte >Bank05_Room_1F_Attrs    ; Room $1F
+    .byte >Bank05_Room_20_Attrs    ; Room $20
+    .byte >Bank05_Room_1F_Attrs    ; Room $21
+    .byte >Bank05_Room_22_Attrs    ; Room $22
+    .byte >Bank05_Room_23_Attrs    ; Room $23
+    .byte >Bank05_Room_24_Attrs    ; Room $24
+    .byte >Bank05_Room_25_Attrs    ; Room $25
+    .byte >Bank05_Room_26_Attrs    ; Room $26
+    .byte >Bank05_Room_27_Attrs    ; Room $27
+    .byte >Bank05_Room_28_Attrs    ; Room $28
+    .byte >Bank05_Room_29_Attrs    ; Room $29
 
 .advance RoomAttrTbl_Lo
-    .byte <Ridley_DefaultAttrs         ;Room #$00
-    .byte <Ridley_DefaultAttrs         ;Room #$01
-    .byte <Ridley_DefaultAttrs         ;Room #$02
-    .byte <Ridley_DefaultAttrs         ;Room #$03
-    .byte <Ridley_DefaultAttrs         ;Room #$04
-    .byte <Ridley_DefaultAttrs         ;Room #$05
-    .byte <Ridley_DefaultAttrs         ;Room #$06
-    .byte <Ridley_DefaultAttrs         ;Room #$07
-    .byte <Ridley_DefaultAttrs         ;Room #$08
-    .byte <Ridley_DefaultAttrs         ;Room #$09
-    .byte <Ridley_DefaultAttrs         ;Room #$0A
-    .byte <Ridley_DefaultAttrs         ;Room #$0B
-    .byte <Ridley_DefaultAttrs         ;Room #$0C
-    .byte <Ridley_DefaultAttrs         ;Room #$0D
-    .byte <Ridley_DefaultAttrs         ;Room #$0E
-    .byte <Ridley_DefaultAttrs         ;Room #$0F
-    .byte <Ridley_DefaultAttrs         ;Room #$10
-    .byte <Ridley_DefaultAttrs         ;Room #$11
-    .byte <Ridley_DefaultAttrs         ;Room #$12
-    .byte <Ridley_DefaultAttrs         ;Room #$13
-    .byte <Ridley_DefaultAttrs         ;Room #$14
-    .byte <Ridley_DefaultAttrs         ;Room #$15
-    .byte <Ridley_DefaultAttrs         ;Room #$16
-    .byte <Ridley_DefaultAttrs         ;Room #$17
-    .byte <Ridley_DefaultAttrs         ;Room #$18
-    .byte <Ridley_DefaultAttrs         ;Room #$19
-    .byte <Ridley_DefaultAttrs         ;Room #$1A
-    .byte <Ridley_DefaultAttrs         ;Room #$1B
-    .byte <Ridley_DefaultAttrs         ;Room #$1C
-    .byte <Ridley_DefaultAttrs         ;Room #$1D
-    .byte <Ridley_DefaultAttrs         ;Room #$1E
-    .byte <Ridley_DefaultAttrs         ;Room #$1F
-    .byte <Ridley_DefaultAttrs         ;Room #$20
-    .byte <Ridley_DefaultAttrs         ;Room #$21
-    .byte <Ridley_DefaultAttrs         ;Room #$22
-    .byte <Ridley_DefaultAttrs         ;Room #$23
-    .byte <Ridley_DefaultAttrs         ;Room #$24
-    .byte <Ridley_DefaultAttrs         ;Room #$25
-    .byte <Ridley_DefaultAttrs         ;Room #$26
-    .byte <Ridley_DefaultAttrs         ;Room #$27
-    .byte <Ridley_DefaultAttrs         ;Room #$28
-    .byte <Ridley_DefaultAttrs         ;Room #$29
-    .byte <Ridley_DefaultAttrs         ;Room #$2A
-    .byte <Ridley_DefaultAttrs         ;Room #$2B
-    .byte <Ridley_DefaultAttrs         ;Room #$2C
-    .byte <Ridley_DefaultAttrs         ;Room #$2D
-    .byte <Ridley_DefaultAttrs         ;Room #$2E
-    .byte <Ridley_DefaultAttrs         ;Room #$2F
+    .byte <Bank05_DefaultAttrs     ; Room $00
+    .byte <Bank05_DefaultAttrs     ; Room $01
+    .byte <Bank05_Room_02_Attrs    ; Room $02
+    .byte <Bank05_Room_03_Attrs    ; Room $03
+    .byte <Bank05_DefaultAttrs     ; Room $04
+    .byte <Bank05_DefaultAttrs     ; Room $05
+    .byte <Bank05_Room_03_Attrs    ; Room $06
+    .byte <Bank05_Room_07_Attrs    ; Room $07
+    .byte <Bank05_Room_08_Attrs    ; Room $08
+    .byte <Bank05_Room_09_Attrs    ; Room $09
+    .byte <Bank05_Room_0A_Attrs    ; Room $0A
+    .byte <Bank05_Room_0B_Attrs    ; Room $0B
+    .byte <Bank05_Room_0C_Attrs    ; Room $0C
+    .byte <Bank05_Room_0D_Attrs    ; Room $0D
+    .byte <Bank05_Room_0D_Attrs    ; Room $0E
+    .byte <Bank05_Room_0F_Attrs    ; Room $0F
+    .byte <Bank05_Room_10_Attrs    ; Room $10
+    .byte <Bank05_Room_11_Attrs    ; Room $11
+    .byte <Bank05_Room_12_Attrs    ; Room $12
+    .byte <Bank05_Room_13_Attrs    ; Room $13
+    .byte <Bank05_Room_14_Attrs    ; Room $14
+    .byte <Bank05_Room_15_Attrs    ; Room $15
+    .byte <Bank05_Room_16_Attrs    ; Room $16
+    .byte <Bank05_Room_17_Attrs    ; Room $17
+    .byte <Bank05_Room_18_Attrs    ; Room $18
+    .byte <Bank05_Room_19_Attrs    ; Room $19
+    .byte <Bank05_Room_1A_Attrs    ; Room $1A
+    .byte <Bank05_Room_1B_Attrs    ; Room $1B
+    .byte <Bank05_Room_1C_Attrs    ; Room $1C
+    .byte <Bank05_Room_1D_Attrs    ; Room $1D
+    .byte <Bank05_Room_1E_Attrs    ; Room $1E
+    .byte <Bank05_Room_1F_Attrs    ; Room $1F
+    .byte <Bank05_Room_20_Attrs    ; Room $20
+    .byte <Bank05_Room_1F_Attrs    ; Room $21
+    .byte <Bank05_Room_22_Attrs    ; Room $22
+    .byte <Bank05_Room_23_Attrs    ; Room $23
+    .byte <Bank05_Room_24_Attrs    ; Room $24
+    .byte <Bank05_Room_25_Attrs    ; Room $25
+    .byte <Bank05_Room_26_Attrs    ; Room $26
+    .byte <Bank05_Room_27_Attrs    ; Room $27
+    .byte <Bank05_Room_28_Attrs    ; Room $28
+    .byte <Bank05_Room_29_Attrs    ; Room $29
 
 Ridley_DefaultAttrs:
     ; Will read a $00 and not change anything
@@ -2432,24 +3342,93 @@ Ridley_DefaultAttrs:
     .byte <Bank05_L9D82, <Bank05_L9D8A, <Bank05_L9D8A, <Bank05_L9DAA, <Bank05_L9DB8, <Bank05_L9DBC, <Bank05_L9DCC
 
 ;----------------------------[ Room and structure pointer tables ]-----------------------------------
-
 .advance RoomPointerTable_Hi
-
-    .byte >Bank05_LA23F, >Bank05_LA23F, >Bank05_LA247, >Bank05_LA273, >Bank05_LA29E, >Bank05_LA2B2, >Bank05_LA2E4, >Bank05_LA30F
-    .byte >Bank05_LA34D, >Bank05_LA383, >Bank05_LA3B8, >Bank05_LA3F9, >Bank05_LA429, >Bank05_LA455, >Bank05_LA48C, >Bank05_LA4C3
-    .byte >Bank05_LA4F6, >Bank05_LA525, >Bank05_LA555, >Bank05_LA5A1, >Bank05_LA5E5, >Bank05_LA618, >Bank05_LA653, >Bank05_LA67C
-    .byte >Bank05_LA6A9, >Bank05_LA6D6, >Bank05_LA6FF, >Bank05_LA72C, >Bank05_LA76B, >Bank05_LA79D, >Bank05_LA7CF, >Bank05_LA7FC
-    .byte >Bank05_LA826, >Bank05_LA849, >Bank05_LA867, >Bank05_LA88D, >Bank05_LA8BF, >Bank05_LA8EC, >Bank05_LA92A, >Bank05_LA95D
-    .byte >Bank05_LA97B, >Bank05_LA9A5
+    .byte >Bank05_LA23F    ; Room $00
+    .byte >Bank05_LA23F    ; Room $01
+    .byte >Bank05_LA247    ; Room $02
+    .byte >Bank05_LA273    ; Room $03
+    .byte >Bank05_LA29E    ; Room $04
+    .byte >Bank05_LA2B2    ; Room $05
+    .byte >Bank05_LA2E4    ; Room $06
+    .byte >Bank05_LA30F    ; Room $07
+    .byte >Bank05_LA34D    ; Room $08
+    .byte >Bank05_LA383    ; Room $09
+    .byte >Bank05_LA3B8    ; Room $0A
+    .byte >Bank05_LA3F9    ; Room $0B
+    .byte >Bank05_LA429    ; Room $0C
+    .byte >Bank05_LA455    ; Room $0D
+    .byte >Bank05_LA48C    ; Room $0E
+    .byte >Bank05_LA4C3    ; Room $0F
+    .byte >Bank05_LA4F6    ; Room $10
+    .byte >Bank05_LA525    ; Room $11
+    .byte >Bank05_LA555    ; Room $12
+    .byte >Bank05_LA5A1    ; Room $13
+    .byte >Bank05_LA5E5    ; Room $14
+    .byte >Bank05_LA618    ; Room $15
+    .byte >Bank05_LA653    ; Room $16
+    .byte >Bank05_LA67C    ; Room $17
+    .byte >Bank05_LA6A9    ; Room $18
+    .byte >Bank05_LA6D6    ; Room $19
+    .byte >Bank05_LA6FF    ; Room $1A
+    .byte >Bank05_LA72C    ; Room $1B
+    .byte >Bank05_LA76B    ; Room $1C
+    .byte >Bank05_LA79D    ; Room $1D
+    .byte >Bank05_LA7CF    ; Room $1E
+    .byte >Bank05_LA7FC    ; Room $1F
+    .byte >Bank05_LA826    ; Room $20
+    .byte >Bank05_LA849    ; Room $21
+    .byte >Bank05_LA867    ; Room $22
+    .byte >Bank05_LA88D    ; Room $23
+    .byte >Bank05_LA8BF    ; Room $24
+    .byte >Bank05_LA8EC    ; Room $25
+    .byte >Bank05_LA92A    ; Room $26
+    .byte >Bank05_LA95D    ; Room $27
+    .byte >Bank05_LA97B    ; Room $28
+    .byte >Bank05_LA9A5    ; Room $29
 
 .advance RoomPointerTable_Lo
-
-    .byte <Bank05_LA23F, <Bank05_LA23F, <Bank05_LA247, <Bank05_LA273, <Bank05_LA29E, <Bank05_LA2B2, <Bank05_LA2E4, <Bank05_LA30F
-    .byte <Bank05_LA34D, <Bank05_LA383, <Bank05_LA3B8, <Bank05_LA3F9, <Bank05_LA429, <Bank05_LA455, <Bank05_LA48C, <Bank05_LA4C3
-    .byte <Bank05_LA4F6, <Bank05_LA525, <Bank05_LA555, <Bank05_LA5A1, <Bank05_LA5E5, <Bank05_LA618, <Bank05_LA653, <Bank05_LA67C
-    .byte <Bank05_LA6A9, <Bank05_LA6D6, <Bank05_LA6FF, <Bank05_LA72C, <Bank05_LA76B, <Bank05_LA79D, <Bank05_LA7CF, <Bank05_LA7FC
-    .byte <Bank05_LA826, <Bank05_LA849, <Bank05_LA867, <Bank05_LA88D, <Bank05_LA8BF, <Bank05_LA8EC, <Bank05_LA92A, <Bank05_LA95D
-    .byte <Bank05_LA97B, <Bank05_LA9A5
+    .byte <Bank05_LA23F    ; Room $00
+    .byte <Bank05_LA23F    ; Room $01
+    .byte <Bank05_LA247    ; Room $02
+    .byte <Bank05_LA273    ; Room $03
+    .byte <Bank05_LA29E    ; Room $04
+    .byte <Bank05_LA2B2    ; Room $05
+    .byte <Bank05_LA2E4    ; Room $06
+    .byte <Bank05_LA30F    ; Room $07
+    .byte <Bank05_LA34D    ; Room $08
+    .byte <Bank05_LA383    ; Room $09
+    .byte <Bank05_LA3B8    ; Room $0A
+    .byte <Bank05_LA3F9    ; Room $0B
+    .byte <Bank05_LA429    ; Room $0C
+    .byte <Bank05_LA455    ; Room $0D
+    .byte <Bank05_LA48C    ; Room $0E
+    .byte <Bank05_LA4C3    ; Room $0F
+    .byte <Bank05_LA4F6    ; Room $10
+    .byte <Bank05_LA525    ; Room $11
+    .byte <Bank05_LA555    ; Room $12
+    .byte <Bank05_LA5A1    ; Room $13
+    .byte <Bank05_LA5E5    ; Room $14
+    .byte <Bank05_LA618    ; Room $15
+    .byte <Bank05_LA653    ; Room $16
+    .byte <Bank05_LA67C    ; Room $17
+    .byte <Bank05_LA6A9    ; Room $18
+    .byte <Bank05_LA6D6    ; Room $19
+    .byte <Bank05_LA6FF    ; Room $1A
+    .byte <Bank05_LA72C    ; Room $1B
+    .byte <Bank05_LA76B    ; Room $1C
+    .byte <Bank05_LA79D    ; Room $1D
+    .byte <Bank05_LA7CF    ; Room $1E
+    .byte <Bank05_LA7FC    ; Room $1F
+    .byte <Bank05_LA826    ; Room $20
+    .byte <Bank05_LA849    ; Room $21
+    .byte <Bank05_LA867    ; Room $22
+    .byte <Bank05_LA88D    ; Room $23
+    .byte <Bank05_LA8BF    ; Room $24
+    .byte <Bank05_LA8EC    ; Room $25
+    .byte <Bank05_LA92A    ; Room $26
+    .byte <Bank05_LA95D    ; Room $27
+    .byte <Bank05_LA97B    ; Room $28
+    .byte <Bank05_LA9A5    ; Room $29
 
 ;----------------------------------------[ Macro definitions ]---------------------------------------
 
@@ -2736,7 +3715,67 @@ Bank05_LB0E6:  .byte $FF           ;
 
 .scend
 
-; CODE CAVE 13 * 16 bytes
+Bank05_Room_23_Attrs:
+    .byte $0F, $0F, $C1, $C2, $C3, $C4, $C5, $C6, $C7, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $07, $F0, $F1, $F2, $F3, $F4, $F5, $F6, $F7
+    .byte $05, $FF, $C0, $C8, $E0, $E8, $F0
+    .byte $D8, $22
+    .byte $D0, $2F
+    .byte $00
+
+Bank05_Room_24_Attrs:
+    .byte $10, $5F, $C0, $C1, $C2, $C3, $C4, $C5, $C6, $C7, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $04, $F5, $E1, $E2, $F0, $F3
+    .byte $03, $00, $E9, $EA, $ED
+    .byte $03, $F0, $F1, $F2, $F5
+    .byte $E4, $15
+    .byte $EF, $15
+    .byte $F4, $F1
+    .byte $F7, $F1
+    .byte $E5, $05
+    .byte $EC, $11
+    .byte $EE, $44
+    .byte $E6, $45
+    .byte $F6, $F4
+    .byte $00
+
+Bank05_Room_25_Attrs:
+    .byte $0A, $00, $C0, $C1, $C2, $C3, $C4, $C5, $C6, $C7, $C8, $C9
+    .byte $04, $22, $D3, $DB, $E3, $EB
+    .byte $E6, $66
+    .byte $EE, $66
+    .byte $D0, $A0
+    .byte $D1, $A0
+    .byte $CB, $2A
+    .byte $00
+
+Bank05_Room_26_Attrs:
+    .byte $08, $00, $C0, $C1, $C2, $C3, $C4, $C5, $C6, $C7
+    .byte $E3, $66
+    .byte $EB, $66
+    .byte $00
+
+Bank05_Room_27_Attrs:
+    .byte $09, $F5, $E9, $F0, $F1, $F2, $F3, $F4, $F5, $F6, $F7
+    .byte $08, $5F, $F8, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $00
+
+Bank05_Room_28_Attrs:
+    .byte $07, $5F, $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $07, $F5, $F1, $F2, $F3, $F4, $F5, $F6, $F7
+    .byte $05, $44, $C8, $D0, $D8, $E0, $E8
+    .byte $C0, $45
+    .byte $F8, $5C
+    .byte $EB, $75
+    .byte $F0, $C4
+    .byte $EA, $D5
+    .byte $00
+
+Bank05_Room_29_Attrs:
+    .byte $D0, $20
+    .byte $D8, $22
+    .byte $00
+
 ;------------------------------------------[ Sound Engine ]------------------------------------------
 
 .advance SoundEngineOrg
@@ -2812,23 +3851,161 @@ Bank05_LB0E6:  .byte $FF           ;
 .scend
 
 ;----------------------------------- Struct Pointer Table -------------------------------------------
-
 .advance StructPointerTable_Hi
-
-    .byte >Bank05_LA9BF, >Bank05_LA9D2, >Bank05_LA9D9, >Bank05_LA9E0, >Bank05_LA9F9, >Bank05_LA9FD, >Bank05_LAA02, >Bank05_LAA07
-    .byte >Bank05_LAA17, >Bank05_LAA2C, >Bank05_LAA32, >Bank05_LAA3D, >Bank05_LAA57, >Bank05_LAA64, >Bank05_LAA6D, >Bank05_LAA78
-    .byte >Bank05_LAA83, >Bank05_LAA86, >Bank05_LAA8C, >Bank05_LAA96, >Bank05_LAAAB, >Bank05_LAAC7, >Bank05_LAAD2, >Bank05_LAAD9
-    .byte >Bank05_LAAEE, >Bank05_LAB0A, >Bank05_LAB11, >Bank05_LAB1A, >Bank05_LAB1D
+    .byte >Bank05_LA9BF    ; Struct $00
+    .byte >Bank05_LA9D2    ; Struct $01
+    .byte >Bank05_LA9D9    ; Struct $02
+    .byte >Bank05_LA9E0    ; Struct $03
+    .byte >Bank05_LA9F9    ; Struct $04
+    .byte >Bank05_LA9FD    ; Struct $05
+    .byte >Bank05_LAA02    ; Struct $06
+    .byte >Bank05_LAA07    ; Struct $07
+    .byte >Bank05_LAA17    ; Struct $08
+    .byte >Bank05_LAA2C    ; Struct $09
+    .byte >Bank05_LAA32    ; Struct $0A
+    .byte >Bank05_LAA3D    ; Struct $0B
+    .byte >Bank05_LAA57    ; Struct $0C
+    .byte >Bank05_LAA64    ; Struct $0D
+    .byte >Bank05_LAA6D    ; Struct $0E
+    .byte >Bank05_LAA78    ; Struct $0F
+    .byte >Bank05_LAA83    ; Struct $10
+    .byte >Bank05_LAA86    ; Struct $11
+    .byte >Bank05_LAA8C    ; Struct $12
+    .byte >Bank05_LAA96    ; Struct $13
+    .byte >Bank05_LAAAB    ; Struct $14
+    .byte >Bank05_LAAC7    ; Struct $15
+    .byte >Bank05_LAAD2    ; Struct $16
+    .byte >Bank05_LAAD9    ; Struct $17
+    .byte >Bank05_LAAEE    ; Struct $18
+    .byte >Bank05_LAB0A    ; Struct $19
+    .byte >Bank05_LAB11    ; Struct $1A
+    .byte >Bank05_LAB1A    ; Struct $1B
+    .byte >Bank05_LAB1D    ; Struct $1C
+    .byte >Bank05_Struct_1D    ; Struct $1D
+    .byte $00                  ; Struct $1E     ; UNUSED
+    .byte >Bank05_Struct_1F    ; Struct $1F
+    .byte >Bank05_Struct_20    ; Struct $20
+    .byte >Bank05_Struct_21    ; Struct $21
+    .byte >Bank05_Struct_22    ; Struct $22
+    .byte >Bank05_Struct_23    ; Struct $23
+    .byte >Bank05_Struct_24    ; Struct $24
+    .byte >Bank05_Struct_25    ; Struct $25
+    .byte >Bank05_Struct_26    ; Struct $26
+    .byte >Bank05_Struct_27    ; Struct $27
+    .byte >Bank05_Struct_28    ; Struct $28
+    .byte >Bank05_Struct_29    ; Struct $29
+    .byte >Bank05_Struct_2A    ; Struct $2A
+    .byte >Bank05_Struct_2B    ; Struct $2B
+    .byte >Bank05_Struct_2C    ; Struct $2C
+    .byte >Bank05_Struct_2D    ; Struct $2D
+    .byte >Bank05_Struct_2E    ; Struct $2E
+    .byte >Bank05_Struct_2F    ; Struct $2F
+    .byte >Bank05_Struct_30    ; Struct $30
+    .byte >Bank05_Struct_31    ; Struct $31
+    .byte >Bank05_Struct_32    ; Struct $32
+    .byte >Bank05_Struct_33    ; Struct $33
+    .byte >Bank05_Struct_34    ; Struct $34
+    .byte >Bank05_Struct_35    ; Struct $35
+    .byte >Bank05_Struct_36    ; Struct $36
+    .byte >Bank05_Struct_37    ; Struct $37
+    .byte >Bank05_Struct_38    ; Struct $38
+    .byte $00                  ; Struct $39 ; UNUSED
+    .byte $00                  ; Struct $3A ; UNUSED
+    .byte >Bank05_Struct_3B    ; Struct $3B
+    .byte >Bank05_Struct_3C    ; Struct $3C
+    .byte >Bank05_Struct_3D    ; Struct $3D
+    .byte >Bank05_Struct_3E    ; Struct $3E
+    .byte >Bank05_Struct_3F    ; Struct $3F
+    .byte >Bank05_Struct_40    ; Struct $40
+    .byte >Bank05_Struct_41    ; Struct $41
+    .byte >Bank05_Struct_42    ; Struct $42
+    .byte >Bank05_Struct_43    ; Struct $43
+    .byte >Bank05_Struct_44    ; Struct $44
+    .byte >Bank05_Struct_45    ; Struct $45
+    .byte >Bank05_Struct_46    ; Struct $46
+    .byte >Bank05_Struct_47    ; Struct $47
+    .byte >Bank05_Struct_48    ; Struct $48
+    .byte >Bank05_Struct_49    ; Struct $49
+    .byte >Bank05_Struct_4A    ; Struct $4A
+    .byte >Bank05_Struct_4B    ; Struct $4B
 
 .advance StructPointerTable_Lo
-
-    .byte <Bank05_LA9BF, <Bank05_LA9D2, <Bank05_LA9D9, <Bank05_LA9E0, <Bank05_LA9F9, <Bank05_LA9FD, <Bank05_LAA02, <Bank05_LAA07
-    .byte <Bank05_LAA17, <Bank05_LAA2C, <Bank05_LAA32, <Bank05_LAA3D, <Bank05_LAA57, <Bank05_LAA64, <Bank05_LAA6D, <Bank05_LAA78
-    .byte <Bank05_LAA83, <Bank05_LAA86, <Bank05_LAA8C, <Bank05_LAA96, <Bank05_LAAAB, <Bank05_LAAC7, <Bank05_LAAD2, <Bank05_LAAD9
-    .byte <Bank05_LAAEE, <Bank05_LAB0A, <Bank05_LAB11, <Bank05_LAB1A, <Bank05_LAB1D
-
-
-.word $B00B, $5555, $5555, $5555, $5555
+    .byte <Bank05_LA9BF    ; Struct $00
+    .byte <Bank05_LA9D2    ; Struct $01
+    .byte <Bank05_LA9D9    ; Struct $02
+    .byte <Bank05_LA9E0    ; Struct $03
+    .byte <Bank05_LA9F9    ; Struct $04
+    .byte <Bank05_LA9FD    ; Struct $05
+    .byte <Bank05_LAA02    ; Struct $06
+    .byte <Bank05_LAA07    ; Struct $07
+    .byte <Bank05_LAA17    ; Struct $08
+    .byte <Bank05_LAA2C    ; Struct $09
+    .byte <Bank05_LAA32    ; Struct $0A
+    .byte <Bank05_LAA3D    ; Struct $0B
+    .byte <Bank05_LAA57    ; Struct $0C
+    .byte <Bank05_LAA64    ; Struct $0D
+    .byte <Bank05_LAA6D    ; Struct $0E
+    .byte <Bank05_LAA78    ; Struct $0F
+    .byte <Bank05_LAA83    ; Struct $10
+    .byte <Bank05_LAA86    ; Struct $11
+    .byte <Bank05_LAA8C    ; Struct $12
+    .byte <Bank05_LAA96    ; Struct $13
+    .byte <Bank05_LAAAB    ; Struct $14
+    .byte <Bank05_LAAC7    ; Struct $15
+    .byte <Bank05_LAAD2    ; Struct $16
+    .byte <Bank05_LAAD9    ; Struct $17
+    .byte <Bank05_LAAEE    ; Struct $18
+    .byte <Bank05_LAB0A    ; Struct $19
+    .byte <Bank05_LAB11    ; Struct $1A
+    .byte <Bank05_LAB1A    ; Struct $1B
+    .byte <Bank05_LAB1D    ; Struct $1C
+    .byte <Bank05_Struct_1D    ; Struct $1D
+    .byte $00                  ; Struct $1E
+    .byte <Bank05_Struct_1F    ; Struct $1F
+    .byte <Bank05_Struct_20    ; Struct $20
+    .byte <Bank05_Struct_21    ; Struct $21
+    .byte <Bank05_Struct_22    ; Struct $22
+    .byte <Bank05_Struct_23    ; Struct $23
+    .byte <Bank05_Struct_24    ; Struct $24
+    .byte <Bank05_Struct_25    ; Struct $25
+    .byte <Bank05_Struct_26    ; Struct $26
+    .byte <Bank05_Struct_27    ; Struct $27
+    .byte <Bank05_Struct_28    ; Struct $28
+    .byte <Bank05_Struct_29    ; Struct $29
+    .byte <Bank05_Struct_2A    ; Struct $2A
+    .byte <Bank05_Struct_2B    ; Struct $2B
+    .byte <Bank05_Struct_2C    ; Struct $2C
+    .byte <Bank05_Struct_2D    ; Struct $2D
+    .byte <Bank05_Struct_2E    ; Struct $2E
+    .byte <Bank05_Struct_2F    ; Struct $2F
+    .byte <Bank05_Struct_30    ; Struct $30
+    .byte <Bank05_Struct_31    ; Struct $31
+    .byte <Bank05_Struct_32    ; Struct $32
+    .byte <Bank05_Struct_33    ; Struct $33
+    .byte <Bank05_Struct_34    ; Struct $34
+    .byte <Bank05_Struct_35    ; Struct $35
+    .byte <Bank05_Struct_36    ; Struct $36
+    .byte <Bank05_Struct_37    ; Struct $37
+    .byte <Bank05_Struct_38    ; Struct $38
+    .byte $00                  ; Struct $39 ; UNUSED
+    .byte $00                  ; Struct $3A ; UNUSED
+    .byte <Bank05_Struct_3B    ; Struct $3B
+    .byte <Bank05_Struct_3C    ; Struct $3C
+    .byte <Bank05_Struct_3D    ; Struct $3D
+    .byte <Bank05_Struct_3E    ; Struct $3E
+    .byte <Bank05_Struct_3F    ; Struct $3F
+    .byte <Bank05_Struct_40    ; Struct $40
+    .byte <Bank05_Struct_41    ; Struct $41
+    .byte <Bank05_Struct_42    ; Struct $42
+    .byte <Bank05_Struct_43    ; Struct $43
+    .byte <Bank05_Struct_44    ; Struct $44
+    .byte <Bank05_Struct_45    ; Struct $45
+    .byte <Bank05_Struct_46    ; Struct $46
+    .byte <Bank05_Struct_47    ; Struct $47
+    .byte <Bank05_Struct_48    ; Struct $48
+    .byte <Bank05_Struct_49    ; Struct $49
+    .byte <Bank05_Struct_4A    ; Struct $4A
+    .byte <Bank05_Struct_4B    ; Struct $4B
 ;----------------------------------------------------------------------------------------------------
 
 RESET_Bank05:

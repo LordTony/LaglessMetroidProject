@@ -127,17 +127,10 @@ sbx #$F0
 ### TODOs (Non Bugs)
 * Bank 03
   * Need to somehow make room for the attribute colors for the last couple of rooms
-* Bank 05
-  * Apply the room changes so bank 05 loads with the new protocol
-  * Apply the attribute color changes so bank 05 is colored correctly with the new protocol
-* Make a stress test to prove lag is no longer possible
+* Track down and verify that no more lag frames are possible
 
 ## Definite Bugs
 * Pillar thingies (Zeebitites?) in Mother brain's rooms get overwritten when the second half of the room loads
-* Initial Starting room has a stalagtite in the wrong place.
-* Taking the elevator up from Kraid back to Brinstar loads a corrupted room.
-* Bank 05 currently won't load because it hasn't been updated to fit the new level load protocol
-* Sometimes bumping into monsters that aren't there while climbing
 * Escape sequence timer graphic is mildly corrupted
 * End credits have their graphics corrupted
 * Changed the functionality of the sprite display logic.
@@ -145,7 +138,10 @@ sbx #$F0
   * I don't know if I should even bother fixing this.
   * I could probably make the game run faster by changing it even more.
 
-## Maybe Bugs (Check vs Original Game Behavior)
+## Maybe Fixed Aleady, Keep and eye on it
+* None!
+
+## Maybe Bugs in the Original (Check vs Original Game Behavior)
 * None!
 
 ## Pre Existing Bugs (or quirks; whatever. The original metroid sucks)
@@ -162,3 +158,4 @@ sbx #$F0
 * The pipe enemies don't get initialized properly when the game first loads
   * The 3rd pipe enemy slot isn't cleared even though 1, 2, and 4 are.
   * Turns out it doesn't cause any noticable problems but it's still interesting
+* Bank 05 Room #$0A - The enemies on the bottom of the screen get glitched up when they try to move to the bottom of the screen
