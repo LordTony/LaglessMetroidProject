@@ -259,7 +259,7 @@ Bank03_L95E0:  .byte $00, $00, $00, $10
 
 .advance HandleBankEnemies
 Bank03_L95E5:
-    LDA EnDataIndex,X
+    lda EnDataIndex,X
 
     cmp #$02
     bcc Bank03_LessThan2_Jump	; A == 0 or 1
@@ -276,7 +276,8 @@ Bank03_LessThan2_Jump:
     jmp Bank03_L97F9
 
 Bank03_Is2_Jump:
-    jmp Bank03_L9A27
+	lda #$01
+	jmp StartUpdateEnemyAnimation_2
 
 Bank03_Is4_Jump:
     jmp Bank03_L9A2C
@@ -354,8 +355,6 @@ Bank03_L97D8:  .byte $50, $30, $FF
 
 Bank03_L97DB:  .byte $FF
 
-.advance $97E2
-
 Bank03_L97E2:  LDA $81
 Bank03_L97E4:  CMP #$01
 Bank03_L97E6:  BEQ Bank03_L97F1
@@ -381,7 +380,9 @@ Bank03_L980E:  BMI Bank03_L97E2
 Bank03_L9810:  LDA $6AF4,X
 Bank03_L9813:  CMP #$03
 Bank03_L9815:  BEQ Bank03_L97E2
-Bank03_L9817:  JSR Bank03_L99B7
+Bank03_L9817: 
+	lda Div16Table, X
+	tay 
 Bank03_L981A:  LDA MetroidDataRam + $08,Y
 Bank03_L981D:  BEQ Bank03_L9822
 Bank03_L981F:  JMP Bank03_L9899
@@ -448,7 +449,9 @@ Bank03_L98A6:  STA $6AF4,X
 Bank03_L98A9:  LDA EnHasBeenHit,X
 Bank03_L98AC:  AND #$20
 Bank03_L98AE:  BEQ Bank03_L990F
-Bank03_L98B0:  JSR Bank03_L99B7
+Bank03_L98B0:
+	lda Div16Table, X
+	tay 
 Bank03_L98B3:  LDA MetroidDataRam + $08,Y
 Bank03_L98B6:  BEQ Bank03_L98EF
 Bank03_L98B8:  LDA $040E,X
@@ -486,7 +489,9 @@ Bank03_L9903:  STA $0402,X
 Bank03_L9906:  LDA $6AFF,X
 Bank03_L9909:  JSR Bank03_L9A10
 Bank03_L990C:  STA $0403,X
-Bank03_L990F:  JSR Bank03_L99B7
+Bank03_L990F:  
+	lda Div16Table, X
+	tay 
 Bank03_L9912:  LDA MetroidDataRam + $08,Y
 Bank03_L9915:  BNE Bank03_L9932
 Bank03_L9917:  LDA EnHasBeenHit,X
@@ -497,11 +502,15 @@ Bank03_L9921:  AND #$80
 Bank03_L9923:  ORA #$01
 Bank03_L9925:  TAY 
 Bank03_L9926:  JSR Bank03_L99C3
-Bank03_L9929:  JSR Bank03_L99BD
+
+	lda Div16Table, X
+	TAX 
+
 Bank03_L992C:  TYA 
 Bank03_L992D:  STA MetroidDataRam + $08,X
 Bank03_L9930:  TXA 
 Bank03_L9931:  TAY 
+
 Bank03_L9932:  TYA 
 Bank03_L9933:  TAX 
 Bank03_L9934:  LDA MetroidDataRam + $08,X
@@ -521,16 +530,36 @@ Bank03_L994E:  LDX PageIndex
 Bank03_L9950:  PLP 
 Bank03_L9951:  BMI Bank03_L9956
 Bank03_L9953:  JSR TwosCompliment
-Bank03_L9956:  STA $05
-Bank03_L9958:  JSR Bank03_L99E4
+
+Bank03_L9956:  
+	STA $05
+
+	LDA SamusObjectX
+	STA $09
+
+	LDA SamusObjectY
+	STA $08
+
+	LDA SamusObjectHi
+	STA $0B
+
 Bank03_L995B:  JSR UpdateObjectLocation
 Bank03_L995E:  JSR Bank03_L99F4
 Bank03_L9961:  JMP Bank03_L9967
-Bank03_L9964:  JSR Bank03_L99AE
+
+Bank03_L9964:
+	lda Div16Table, X
+	tay
+	lda #$00
+	sta MetroidDataRam + $08,Y
 Bank03_L9967:  LDA $6AF4,X
 Bank03_L996A:  CMP #$03
 Bank03_L996C:  BNE Bank03_L9971
-Bank03_L996E:  JSR Bank03_L99AE
+Bank03_L996E: 
+	lda Div16Table, X
+	tay
+	lda #$00
+	sta MetroidDataRam + $08,Y
 Bank03_L9971:  LDY #$00
 Bank03_L9973:  LDA MetroidDataRam + $08
 Bank03_L9976:  ORA MetroidDataRam + $09
@@ -549,6 +578,7 @@ Bank03_L9995:  LDY #$04
 Bank03_L9997:  STY HealthLoChange
 Bank03_L9999:  JSR SubtractHealth
 Bank03_L999C:  LDY #$01
+
 Bank03_L999E:  STY MetroidOnSamus
 Bank03_L99A0:  LDA ObjectCntrl
 Bank03_L99A2:  BMI Bank03_L99AB
@@ -556,40 +586,19 @@ Bank03_L99A4:  LDA EnDataIndex,X
 Bank03_L99A7:  ORA #$A2
 Bank03_L99A9:  STA ObjectCntrl
 Bank03_L99AB:  JMP Bank03_L97E2
-Bank03_L99AE:  JSR Bank03_L99B7
-
-Bank03_L99B1:  LDA #$00
-Bank03_L99B3:  STA MetroidDataRam + $08,Y
-Bank03_L99B6:  RTS
-
-Bank03_L99B7:  lda Div16Table, X
-Bank03_L99BB:  TAY 
-Bank03_L99BC:  RTS
-
-Bank03_L99BD:  lda Div16Table, X
-Bank03_L99C1:  TAX 
-Bank03_L99C2:  RTS
 
 Bank03_L99C3:  LDA #$00
 Bank03_L99C5:  STA $0402,X
 Bank03_L99C8:  STA $0403,X
 Bank03_L99CB:  STA $0407,X
 Bank03_L99CE:  STA $0406,X
+
 Bank03_L99D1:  STA $6AFF,X
 Bank03_L99D4:  STA $6AFE,X
 Bank03_L99D7:  RTS
 
 Bank03_L99D8:  .byte $00, $FC, $F9, $F7, $F6, $F6, $F5, $F5, $F5, $F6, $F6, $F8
  
-; TODO: Called from one spot
-Bank03_L99E4:  LDA SamusObjectX
-Bank03_L99E7:  STA $09
-Bank03_L99E9:  LDA SamusObjectY
-Bank03_L99EC:  STA $08
-Bank03_L99EE:  LDA SamusObjectHi
-Bank03_L99F1:  STA $0B
-Bank03_L99F3:  RTS
-
 Bank03_L99F4:  LDA $09
 Bank03_L99F6:  STA $0401,X
 Bank03_L99F9:  LDA $08
@@ -615,10 +624,10 @@ Bank03_L9A18:  RTS
 
 ;TODO: This data is sus. Looks unused. Stick a breakpoint on it for reads or something
 
-Bank03_L9A19:  .byte $F8, $08, $30, $D0, $60, $A0, $02, $04, $00, $00, $00, $00, $00, $00
+;Bank03_L9A19:  .byte $F8, $08, $30, $D0, $60, $A0, $02, $04, $00, $00, $00, $00, $00, $00
 
-Bank03_L9A27:  LDA #$01
-Bank03_L9A29:  JMP StartUpdateEnemyAnimation_2
+;Bank03_L9A27:  LDA #$01
+;Bank03_L9A29:  JMP StartUpdateEnemyAnimation_2
 
 Bank03_L9A2C:  LDY $6AF4,X
 Bank03_L9A2F:  CPY #$02
@@ -642,6 +651,7 @@ Bank03_L9A52:  BCC Bank03_L9A5A
 Bank03_L9A54:  LDA #$00
 Bank03_L9A56:  SBC $01
 Bank03_L9A58:  STA $01
+
 Bank03_L9A5A:  LDA SamusObjectY
 Bank03_L9A5D:  SEC 
 Bank03_L9A5E:  SBC $0400,X
@@ -814,16 +824,16 @@ Bank03_L9BAE:  RTS
 Bank03_L9BAF:  PHA 
 Bank03_L9BB0:  LDA MthrBrainStatus
 Bank03_L9BB2:  CMP #$04
-Bank03_L9BB4:  BCS Bank03_L9BC6
+Bank03_L9BB4:  BCS Bank03_L9BC6		; PLA + END
 Bank03_L9BB6:  LDY #$60
-Bank03_L9BB8:  LDA $6AF4,Y
+Bank03_L9BB8:  LDA $6AF4,Y			; Loop 1
 Bank03_L9BBB:  BEQ Bank03_L9BC8
 Bank03_L9BBD:  TYA 
 Bank03_L9BBE:  CLC 
 Bank03_L9BBF:  ADC #$10
 Bank03_L9BC1:  TAY 
 Bank03_L9BC2:  CMP #$A0
-Bank03_L9BC4:  BNE Bank03_L9BB8
+Bank03_L9BC4:  BNE Bank03_L9BB8		; To Loop 1
 Bank03_L9BC6:  PLA 
 Bank03_L9BC7:  RTS
 
@@ -904,7 +914,7 @@ Bank03_L9C6E:  RTS
 TourianRoomCleanup:
 Bank03_L9C6F:  STY $02
 Bank03_L9C71:  LDY #$00
-Bank03_L9C73:  LDA $6BF7,Y
+Bank03_L9C73:  LDA $6BF7,Y			; Loop Bank03_L9C73
 Bank03_L9C76:  EOR $02
 Bank03_L9C78:  LSR 
 Bank03_L9C79:  BCS Bank03_L9C80
@@ -914,9 +924,10 @@ Bank03_L9C80:  TYA
 Bank03_L9C81:  CLC 
 Bank03_L9C82:  ADC #$08
 Bank03_L9C84:  TAY 
-Bank03_L9C85:  BPL Bank03_L9C73
+Bank03_L9C85:  BPL Bank03_L9C73		; To Loop Bank03_L9C73
+
 Bank03_L9C87:  LDX #$00
-Bank03_L9C89:  LDA $0758,X
+Bank03_L9C89:  LDA $0758,X			; Loop Bank03_L9C89
 Bank03_L9C8C:  BEQ Bank03_L9C99
 
 	JSR GetNameTable
@@ -932,11 +943,13 @@ Bank03_L9C9A:  CLC
 Bank03_L9C9B:  ADC #$08
 Bank03_L9C9D:  TAX 
 Bank03_L9C9E:  CMP #$28
-Bank03_L9CA0:  BNE Bank03_L9C89
+Bank03_L9CA0:  BNE Bank03_L9C89		; To Loop Bank03_L9C89
+
 Bank03_L9CA2:  LDX #$00
-Bank03_L9CA4:  JSR Bank03_L9CD6
+Bank03_L9CA4:  JSR SpawnRinka
 Bank03_L9CA7:  LDX #$03
-Bank03_L9CA9:  JSR Bank03_L9CD6
+Bank03_L9CA9:  JSR SpawnRinka
+
 Bank03_L9CAC:  LDA MthrBrainStatus
 Bank03_L9CAE:  BEQ Bank03_L9CC3
 Bank03_L9CB0:  CMP #$07
@@ -960,6 +973,7 @@ Bank03_L9CD0:  LDA #$00
 Bank03_L9CD2:  STA EscapeTimerVisible
 Bank03_L9CD5:  RTS
 
+SpawnRinka:
 Bank03_L9CD6:  LDA RinkaSpawnerType,X
 Bank03_L9CD8:  BMI Bank03_L9CE5
 Bank03_L9CDA:  LDA RinkaSpawnerNameTable,X
@@ -1066,6 +1080,7 @@ Bank03_L9DD4:
     beq Bank03_Exit
     jsr ChooseRoutine
 
+; Mother Brain Handler Jump Table
 Bank03_L9DDB:
     .word Bank03_Exit
     .word Bank03_L9E22
@@ -1078,9 +1093,6 @@ Bank03_L9DDB:
     .word Bank03_L9F02
     .word Bank03_L9FDA
     .word Bank03_Exit
-
-Bank03_Exit:
-Bank03_L9DF1:   RTS 
 
 Bank03_L9DF2:  LDA SamusObjectHi
 ;Bank03_L9DF5:  EOR $9D
@@ -1096,7 +1108,7 @@ Bank03_L9E07:  SBC #$80
 Bank03_L9E09:  BPL Bank03_L9E0E
 Bank03_L9E0B:  JSR TwosCompliment
 Bank03_L9E0E:  CMP #$20
-Bank03_L9E10:  BCS Bank03_L9DF1
+Bank03_L9E10:  BCS Bank03_L9E35
 Bank03_L9E12:  LDA #$00
 Bank03_L9E14:  STA HealthLoChange
 Bank03_L9E16:  LDA #$02
@@ -1112,6 +1124,7 @@ Bank03_L9E2B:  JSR Bank03_LA02E
 Bank03_L9E2E:  JSR Bank03_LA041
 Bank03_L9E31:  LDA #$00
 Bank03_L9E33:  STA $9E
+Bank03_Exit:
 Bank03_L9E35:  RTS
 
 Bank03_L9E36:  JSR Bank03_L9E43
@@ -1337,7 +1350,6 @@ Bank03_L9FE9:  DEY
 Bank03_L9FEA:  STY MthrBrainStatus
 Bank03_L9FEC:  RTS
 
-.advance $9FED
 Bank03_L9FED:  LDA $9E
 Bank03_L9FEF:  BEQ Bank03_LA01A
 Bank03_L9FF1:  LDA MultiSFXFlag
@@ -1740,20 +1752,23 @@ Bank03_LA30F:  RTS
 
 Bank03_LA310:  .byte $0C, $0D, $0E, $0F, $07
 
-Bank03_LA315:  LDY #$05
-Bank03_LA317:  JSR Bank03_L99B1
-Bank03_LA31A:  DEY 
-Bank03_LA31B:  BPL Bank03_LA317
-Bank03_LA31D:  STA MetroidOnSamus
-Bank03_LA31F:  RTS
+;Bank03_LA315:  LDY #$05
+;Bank03_LA317:
+;	LDA #$00
+;	STA MetroidDataRam + $08,Y
+;Bank03_LA31A:  DEY 
+;Bank03_LA31B:  BPL Bank03_LA317
+;Bank03_LA31D:  STA MetroidOnSamus
+;Bank03_LA31F:  RTS
 
-Bank03_LA320:  lda Div16Table, X
-Bank03_LA324:  TAY 
-Bank03_LA325:  JSR Bank03_L99B1
-Bank03_LA328:  STA MetroidOnSamus
-Bank03_LA32A:  RTS
+;Bank03_LA320:  lda Div16Table, X
+;Bank03_LA324:  TAY 
+;Bank03_LA325:  
+;	LDA #$00
+;	STA MetroidDataRam + $08,Y
+;Bank03_LA328:  STA MetroidOnSamus
+;Bank03_LA32A:  RTS
 
-.advance $A32B
 Bank03_LA32B:  .byte $22, $FF, $FF, $FF, $FF
 
 Bank03_LA330:  .byte $32, $FF, $FF, $FF, $FF, $FF, $FF
@@ -2654,7 +2669,7 @@ Bank03_Room_0F_Top_Right:
 	.byte $4C, $1B
 	.byte $5F, $03
 	.byte $FD
-	.byte $A2
+	.byte $02, $A2
 	.byte $FF
 
 Bank03_Room_0F_Bottom_Left:

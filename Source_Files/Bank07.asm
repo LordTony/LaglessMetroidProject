@@ -1323,7 +1323,13 @@ LC8BB:
     sta MetroidOnSamus      ;Samus had no Metroid stuck to her.
     lda InTourianBank
     beq Exit106
-        JMP Bank03_LA315    ;Tourian Only
+        ; Previously Bank03_LA315
+        ldy #$05
+	    lda #$00
+	*   sta MetroidDataRam + $08,Y
+        dey 
+        bpl -
+    
     Exit106:
         rts
 
@@ -3471,7 +3477,13 @@ CheckDoorDelay:
 ClearDoorTorianStuff:
     lda InTourianBank
     beq CheckDoorAfterTourian
-        jsr Bank03_LA315            ; Tourian Only
+        ; Previously Bank03_LA315
+        ldy #$05
+        lda #$00
+	*   sta MetroidDataRam + $08,Y
+        dey 
+        bpl -
+        sta MetroidOnSamus
 
 CheckDoorAfterTourian:
     lda ItemRmMusicSts
@@ -10225,11 +10237,18 @@ EnemyReactToBeingHit:
     ; asl20          
     and #$10
     beq Exit30
-    lda #$05
-    sta EnHitPoints,x
-    lda InTourianBank
-    beq Exit30
-        jmp Bank03_LA320           ; Only tourian
+
+        lda #$05
+        sta EnHitPoints,x
+
+        lda InTourianBank
+        beq Exit30
+        ; Previously Bank03_LA320
+            lda Div16Table, X
+            tay 
+	        lda #$00
+	        sta MetroidDataRam + $08,Y
+            sta MetroidOnSamus 
 Exit30:
 *   rts
 
