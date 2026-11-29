@@ -2277,7 +2277,7 @@ Bank03_Room_02_Right:
 
 ;Room #$03
 Bank03_LA8FA:
-	.byte $FF
+	.byte $C3
 	.word Bank03_Room_03_Left
 	.word Bank03_Room_03_Right
 	.word FFLabel
@@ -2298,8 +2298,8 @@ Bank03_Room_03_Right:
 	.byte $5A, $13
 	.byte $8D, $12
 	.byte $C8, $0F
-	.byte $DB, $0A
-	.byte $EA, $0A
+	.byte $DB, $2E
+	.byte $E8, $0A
 	.byte $FF
 
 ;Room #$04
@@ -2315,7 +2315,7 @@ Bank03_Room_04_Left:
 	.byte $01, $0A
 	.byte $03, $11
 	.byte $52, $07
-	.byte $80, $09
+	.byte $80, $2C
 	.byte $91, $0B
 	.byte $E0, $0A
 	.byte $FF
@@ -2328,7 +2328,7 @@ Bank03_Room_04_Right:
 	.byte $CB, $1C
 	.byte $CC, $1C
 	.byte $D8, $0D
-	.byte $DB, $00
+	.byte $DB, $2F
 	.byte $FF
 
 ;Room #$05
@@ -2688,7 +2688,7 @@ Bank03_LAB4A:
 
 Bank03_Room_10_Bottom_Right:
 	.byte $8A, $05
-	.byte $8F, $19
+	.byte $8F, $20
 	.byte $AE, $1A
 	.byte $CA, $05
 	.byte $FF
@@ -2708,7 +2708,7 @@ Bank03_Room_10_Top_Right:
 	.byte $FF
 
 Bank03_Room_10_Bottom_Left:
-	.byte $80, $19
+	.byte $80, $20
 	.byte $95, $05
 	.byte $A1, $1A
 	.byte $E7, $05
@@ -3130,6 +3130,15 @@ Bank03_Struct_24:
 	.byte $04, $0E, $10, $0E, $0E
 	.byte $FF
 
+Bank03_Struct_2E:		; Structure $0A clipped to five macros wide
+    .byte $45, $0B
+    .byte $FF
+
+Bank03_Struct_2F:       ; Structure $00 clipped to five macros wide
+    .byte $45, $01
+    .byte $45, $00
+    .byte $FF
+
 ;Structure #$25			(Defined above, combo between 1F + 1E since it's so common)
 
 ; OUT OF ROOM Continued somewhere else
@@ -3211,6 +3220,70 @@ Tourian_Room_14_Attrs:
 	.byte $F9, $99
 	.byte $00
 
+Tourian_Room_15_Attrs:
+    .byte $C1, $5F
+    .byte $C2, $DF
+    .byte $D3, $DF
+    .byte $03, $F5
+        .byte $CC, $D6, $E6
+    .byte $CD, $FD
+    .byte $E2, $FD
+    .byte $D2, $7F
+    .byte $D7, $BF
+    .byte $DF, $BB
+    .byte $E1, $F7
+    .byte $E5, $F7
+    .byte $00
+
+Tourian_Room_03_Attrs:
+    .byte $04, $3F
+        .byte $CB, $CF, $D1, $D5
+    .byte $D0, $FF
+    .byte $D4, $FF
+    .byte $06, $22
+        .byte $D9, $DD, $E1, $E5, $E9, $ED
+    .byte $E2, $04
+    .byte $E6, $04
+    .byte $E3, $05
+    .byte $E7, $05
+    .byte $F0, $A0
+    .byte $F1, $E2
+    .byte $F5, $E2
+    .byte $F2, $F3
+    .byte $F4, $F3
+    .byte $F8, $0A
+    .byte $07, $0F
+        .byte $F9, $FA, $FB, $FC, $FD, $FE, $FF
+    .byte $00
+
+Tourian_Room_04_Attrs:
+    .byte $D1, $9F
+    .byte $04, $AF
+        .byte $D2, $F4, $F6, $F7
+    .byte $D3, $DF
+    .byte $D9, $99
+    .byte $DA, $AA
+    .byte $DB, $DD
+    .byte $03, $EE
+        .byte $DD, $E5, $ED
+    .byte $E1, $F9
+    .byte $05, $FA
+        .byte $E2, $FC, $FD, $FE, $FF
+    .byte $E3, $FD
+    .byte $E6, $F7
+    .byte $E7, $F5
+    .byte $F5, $AE
+    .byte $00
+
+Tourian_Room_10_Attrs:
+    .byte $C5, $DF
+    .byte $D6, $F7
+    .byte $FB, $F7
+    .byte $E2, $7F
+    .byte $E5, $FD
+    .byte $F5, $FD
+    .byte $00
+
 ; OUT OF ROOM
 ;-----------------------------------[ Enemy animation data tables ]----------------------------------
 
@@ -3218,8 +3291,8 @@ Tourian_Room_14_Attrs:
     .byte >Tourian_DefaultAttrs         ;Room #$00
     .byte >Tourian_DefaultAttrs         ;Room #$01
     .byte >Tourian_Room_02_Attrs        ;Room #$02
-    .byte >Tourian_Room_02_Attrs        ;Room #$03
-    .byte >Tourian_Room_02_Attrs        ;Room #$04
+    .byte >Tourian_Room_03_Attrs        ;Room #$03
+    .byte >Tourian_Room_04_Attrs        ;Room #$04
     .byte >Tourian_Room_Left_Door_Attrs ;Room #$05
     .byte >Tourian_DefaultAttrs         ;Room #$06
     .byte >Tourian_DefaultAttrs         ;Room #$07
@@ -3231,18 +3304,19 @@ Tourian_Room_14_Attrs:
     .byte >Tourian_Room_Left_Door_Attrs ;Room #$0D
     .byte >Tourian_Room_0E_Attrs        ;Room #$0E
     .byte >Tourian_Room_0F_Attrs        ;Room #$0F
-    .byte >Tourian_DefaultAttrs         ;Room #$10
+    .byte >Tourian_Room_10_Attrs        ;Room #$10
     .byte >Tourian_Room_11_Attrs        ;Room #$11
     .byte >Tourian_Room_12_Attrs        ;Room #$12
     .byte >Tourian_Room_13_Attrs        ;Room #$13
     .byte >Tourian_Room_14_Attrs        ;Room #$14
+	.byte >Tourian_Room_15_Attrs		;Room #$15
 
 .advance RoomAttrTbl_Lo
     .byte <Tourian_DefaultAttrs         ;Room #$00
     .byte <Tourian_DefaultAttrs         ;Room #$01
     .byte <Tourian_Room_02_Attrs        ;Room #$02
-    .byte <Tourian_Room_02_Attrs        ;Room #$03
-    .byte <Tourian_Room_02_Attrs        ;Room #$04
+    .byte <Tourian_Room_03_Attrs        ;Room #$03
+    .byte <Tourian_Room_04_Attrs        ;Room #$04
     .byte <Tourian_Room_Left_Door_Attrs ;Room #$05
     .byte <Tourian_DefaultAttrs         ;Room #$06
     .byte <Tourian_DefaultAttrs         ;Room #$07
@@ -3254,12 +3328,13 @@ Tourian_Room_14_Attrs:
     .byte <Tourian_Room_Left_Door_Attrs ;Room #$0D
     .byte <Tourian_Room_0E_Attrs        ;Room #$0E
     .byte <Tourian_Room_0F_Attrs        ;Room #$0F
-    .byte <Tourian_DefaultAttrs         ;Room #$10
+    .byte <Tourian_Room_10_Attrs        ;Room #$10
     .byte <Tourian_Room_11_Attrs        ;Room #$11
     .byte <Tourian_Room_12_Attrs        ;Room #$12
     .byte <Tourian_Room_13_Attrs        ;Room #$13
     .byte <Tourian_Room_14_Attrs        ;Room #$14
-
+	.byte <Tourian_Room_15_Attrs		;Room #$15
+	
 Tourian_DefaultAttrs:
     ; Will read a $00 and not change anything
 
@@ -3978,8 +4053,7 @@ MetroidData:
     .byte >Bank03_LAD3F,        >Bank03_LAD48, 		>Bank03_LAD61, 		>Bank03_LAD66, 		>Bank03_LAD6B, 		>Bank03_LAD99, 		>Bank03_LADAC, 		>Bank03_LADC8
     .byte >Bank03_LADDD,        >Bank03_LADFE, 		>Bank03_LAE0F, 		>Bank03_LAE1A, 		>Bank03_LAE1E, 		>Bank03_LAE21, 		>Bank03_LAE2C, 		>Bank03_LAE36
 	.byte >Bank03_Struct_20,	>Bank03_Struct_21,	>Bank03_Struct_22,	>Bank03_Struct_23,	>Bank03_Struct_24,	>Bank03_Struct_25,	>Bank03_Struct_26,	>Bank03_Struct_27
-	.byte >Bank03_Struct_28,	>Bank03_Struct_29,	>Bank03_Struct_2A,	>Bank03_Struct_2B,	>Bank03_Struct_2C,	>Bank03_Struct_2D 
-
+	.byte >Bank03_Struct_28,	>Bank03_Struct_29,	>Bank03_Struct_2A,	>Bank03_Struct_2B,	>Bank03_Struct_2C,	>Bank03_Struct_2D, 	>Bank03_Struct_2E,	>Bank03_Struct_2F
 .advance StructPointerTable_Lo
 
     .byte <Common_Struct_00,	<Bank03_LAC29, 		<Bank03_LAC50, 		<Bank03_LAC69, 		<Bank03_LAC70, 		<Bank03_LAC77, 		<Bank03_LAC7A, 		<Bank03_LAC8B
@@ -3987,7 +4061,7 @@ MetroidData:
     .byte <Bank03_LAD3F,    	<Bank03_LAD48, 		<Bank03_LAD61, 		<Bank03_LAD66, 		<Bank03_LAD6B, 		<Bank03_LAD99, 		<Bank03_LADAC, 		<Bank03_LADC8
     .byte <Bank03_LADDD,    	<Bank03_LADFE, 		<Bank03_LAE0F, 		<Bank03_LAE1A, 		<Bank03_LAE1E, 		<Bank03_LAE21, 		<Bank03_LAE2C, 		<Bank03_LAE36
 	.byte <Bank03_Struct_20,	<Bank03_Struct_21,	<Bank03_Struct_22,	<Bank03_Struct_23,	<Bank03_Struct_24,	<Bank03_Struct_25,	<Bank03_Struct_26,	<Bank03_Struct_27
-	.byte <Bank03_Struct_28,	<Bank03_Struct_29,	<Bank03_Struct_2A,	<Bank03_Struct_2B,	<Bank03_Struct_2C,	<Bank03_Struct_2D 
+	.byte <Bank03_Struct_28,	<Bank03_Struct_29,	<Bank03_Struct_2A,	<Bank03_Struct_2B,	<Bank03_Struct_2C,	<Bank03_Struct_2D, 	<Bank03_Struct_2E,	<Bank03_Struct_2F
 
 ;------------------------------------------------------------------------------------------------------
 
