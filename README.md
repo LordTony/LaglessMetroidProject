@@ -125,14 +125,10 @@ sbx #$F0
 * BenchmarkNMI.lua shows how long it takes to reach NMI, min and max, over a second. This can be used to find painful spots
 
 ### TODOs (Non Bugs)
-* Bank 03
-  * Need to somehow make room for the attribute colors for the last couple of rooms
-* Track down and verify that no more lag frames are possible
+* Found a few possible lag frames in Tourian due to all the Rinka + Cannon + Metroid chaos.
 
 ## Definite Bugs
 * Pillar thingies (Zeebitites?) in Mother brain's rooms get overwritten when the second half of the room loads
-* Escape sequence timer graphic is mildly corrupted
-* End credits have their graphics corrupted
 * Changed the functionality of the sprite display logic.
   * This could cause issues or make different sprites becomes invisible when there are more than 64 trying to be rendered
   * I don't know if I should even bother fixing this.
@@ -142,7 +138,8 @@ sbx #$F0
 * None!
 
 ## Maybe Bugs in the Original (Check vs Original Game Behavior)
-* None!
+* After killing mother brain, during the final ascent. I can go back into the Mother brain room. Is that a bug?
+  * If the original game lets you do that, The text in that room is cut off and that is a bug.
 
 ## Pre Existing Bugs (or quirks; whatever. The original metroid sucks)
 * Killing a metroid without a Missile Tank will crash or lock the game

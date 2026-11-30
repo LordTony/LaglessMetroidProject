@@ -3535,10 +3535,10 @@ L9D0E:  .byte $9B, $48, $01, $80
 ;and the bottom two pointers are for when she is in the bikini.
 
 WavePntrTable:
-L9D12:  .word $9D1A             ;Jumpsuit Samus hand up.
-L9D14:  .word $9D2A             ;Jumpsuit Samus hand down.
-L9D16:  .word $9D3A             ;Bikini Samus hand up.
-L9D18:  .word $9D4A             ;Bikini Samus hand down.
+L9D12:  .word JsHandUpTable     ;Jumpsuit Samus hand up.
+L9D14:  .word JsHandDownTable   ;Jumpsuit Samus hand down.
+L9D16:  .word BkHandUpTable     ;Bikini Samus hand up.
+L9D18:  .word BkHandDownTable   ;Bikini Samus hand down.
 
 ;Sprite data table used when Samus is in jumpsuit and her waving hand is up.
 JsHandUpTable:
@@ -4010,7 +4010,7 @@ LA25F:  .byte $00               ;End PPU string write.
 ;It is used to locate the start of the PPU strings below.
 
 EndMsgStrngTbl1:
-LA265:  .word $A26D, $A276, $A27F, $A288
+LA265:  .word LA26D, LA276, LA27F, LA288 
 
 ;Erases end message on name table 0 in row $2060 (4th row from top).
 LA26D:  .byte $20, $6D, $48     ;PPU address and string length.
@@ -4052,10 +4052,10 @@ LA290:  .byte $00               ;End PPU string write
 ;The following table is used by the LoadCredits routine to load the end credits on the screen.
 
 CreditsPntrTbl:
-LA291:  .word $A2E9, $A2FB, $A31A, $A31B, $A32D, $A339, $A34F, $A362, $A375, $A384, $A39F, $A3AA
-LA2A9:  .word $A3C8, $A3D8, $A3F1, $A412, $A417, $A426, $A442, $A46B, $A470, $A493, $A49C, $A4AD
-LA2C1:  .word $A4BD, $A4CD, $A4D2, $A4D7, $A4DC, $A4E1, $A4E6, $A4EB, $A4EF, $A4F0, $A508, $A51A
-LA2D9:  .word $A51F, $A524, $A51F, $A524, $A538, $A53D, $A538, $A53D
+LA291:  .word LA2E9, LA2FB, LA31A, LA31B, LA32D, LA339, LA34F, LA362, LA375, LA384, LA39F, LA3AA 
+LA2A9:  .word LA3C8, LA3D8, LA3F1, LA412, LA417, LA426, LA442, LA46B, LA470, LA493, LA49C, LA4AD 
+LA2C1:  .word LA4BD, LA4CD, LA4D2, LA4D7, LA4DC, LA4E1, LA4E6, LA4EB, LA4EF, LA4F0, LA508, LA51A 
+LA2D9:  .word LA51F, LA524, LA51F, LA524, LA538, LA53D, LA538, LA53D 
 
 ;Writes credits on name table 0 in row $2020 (2nd row from top).
 LA2E9:  .byte $20, $2C, $0A     ;PPU address and string length.

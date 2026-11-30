@@ -3225,6 +3225,7 @@ Bank01_Room_2B_Right:
 	.byte $06					; Statues
 	.byte $FF
 
+; Elevator to tourian
 ;Room #$2C
 Bank01_LAC24:
 	.byte $00
@@ -3247,7 +3248,8 @@ Bank01_Room_2C_Top_Left:
 
 Bank01_Room_2C_Top_Right:
 	.byte $07, $16
-	.byte $0E, $16
+	.byte $0E, $0C
+	.byte $1E, $0C
 	.byte $1F, $15
 	.byte $5F, $04
 	.byte $FD

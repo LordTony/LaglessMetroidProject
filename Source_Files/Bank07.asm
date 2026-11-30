@@ -3598,26 +3598,41 @@ SamusElevatorEnd:
     sty SamusVertSpeed
 
     cmp #$05
-    beq +
+    beq DrawSamusOnElevator
         cmp #$07
-        beq +
+        beq DrawSamusOnElevator
 
 LD47E:  
     lda FrameCount
     lsr
     bcc EXIT_33
 
-    ; I think I mangled the mirror bit somehow
-    ; As a happy accident, removing some code here fixes it on the elevators at least. 
+    DrawSamusOnElevator:
+        lda #$01
+        jsr UpdateSamusObjAnim      ; A = $01 from the caller
 
-    ;*   lda SamusDir            ;Facing left=#$01, facing right=#$00.
-    ;    beq + 
-    ;        lda #$10 
-    ;        ora ObjectCntrl 
-    ;        sta ObjectCntrl     ;Use SamusDir bit to set mirror bit.
-    
-    *   lda #$01
-        jmp AnimDrawObject
+        lda $032F
+        cmp #$8F                    ; Elevator to the ending
+        bne DrawElevatorRider
+            lda ScrollDir
+            and #$02
+            bne DrawElevatorRider       ; During horizontal alignment, draw normally
+
+                lda SamusObjectY
+                sec
+                sbc ScrollY
+                sta $10                     ; Vertical visibility core expects Y delta here
+
+                lda SamusObjectHi
+                ldy #$04                    ; X radius from Samus's front-facing frame
+                jsr IsObjectVisible_VertCore
+                bne DrawElevatorRider
+
+                    sta ObjectCntrl             ; A = $00 when invisible
+                    rts
+
+DrawElevatorRider:
+    jmp DrawSamusFrame
 
 DoOneProjectile:
     stx PageIndex
@@ -3652,25 +3667,20 @@ DoOneProjectile:
         .byte <LayBomb3and6
         .byte <UpdateBullet
 
-; UpdateIceBullet
-; ===============
-
-
 ; BulletExplode
 ; =============
 ; bullet/missile explode
 
 BulletExplode:
-    lda #$01
-    sta UpdtngPrjctl
-
     lda AnimFrame,x
-    sec
-    sbc #$F7
-    bne DrawBullet
-        sta ObjAction,x     ; kill bullet
-    beq DrawBullet          ; branch always
-    ; safe
+    eor #$F7
+    bne +
+        sta ObjAction,x     ; A = $00 only on the terminal frame
+*   lda #$01
+    jmp AnimDrawObject
+
+; UpdateIceBullet
+; ===============
 
 UpdateIceBullet:
     lda #$81
@@ -3679,12 +3689,14 @@ UpdateIceBullet:
 UpdateBullet:
     lda #$01
     sta UpdtngPrjctl
+
     lda ObjectOnScreen, x
     bne + 
         sta ObjAction,x
 *   jsr LD5DA
     jsr CheckBulletHitBackground
 CheckBulletStat:
+    dec UpdtngPrjctl
     ldx PageIndex
     bcc +
         lda SamusGear
@@ -3701,12 +3713,10 @@ CheckBulletStat:
     beq +
         jsr LD5E4
 
-    DrawBullet:
-        lda #$01
-        jsr AnimDrawObject
-
-*   dec UpdtngPrjctl
-    rts
+        DrawBullet:
+            lda #$01
+            jmp AnimDrawObject
+*   rts
 
 *   inc $0500,x
 LD522:
@@ -3911,12 +3921,11 @@ LayBomb3and6:
 AfterBombLogic:
     ldx PageIndex
     lda AnimFrame,x
-    sec
-    sbc #$F7
+    eor #$F7
     bne DrawBomb
         sta ObjAction,x     ; kill bomb
-*   beq DrawBomb
-    ; safe
+        beq DrawBomb
+        ; safe
 
 ComplexBombLayingLogic:
     ;GetObjCoords:
@@ -4169,7 +4178,6 @@ LD80E:
         jmp ShowElevator
 
 *   jsr ScrollRight
-ShowElevator_Trampoline:
     jmp ShowElevator
     ;safe
 
@@ -4200,39 +4208,6 @@ ElevatorMove:
     bne +      ; move until Y coord = $83
         inc ObjAction + $20
 *   jmp ShowElevator
-
-ElevatorScroll:
-    lda ScrollY
-    bne ElevScrollRoom  ; scroll until ScrollY = 0
-
-        inc ObjAction + $20     ; Set to #$05
-
-        lda #$4E
-        sta SamusAnimResetIndex
-
-        ldy #$41
-        sty SamusAnimIndex
-
-        dey         ; Y = #$40
-        sty Timer1
-
-        lda #$5D
-        sta AnimResetIndex + $20
-
-        lda #$50
-        sta AnimIndex + $20
-
-        bne ShowElevator_Trampoline    ; branch always
-        ; safe
-
-ElevScrollRoom:
-    lda $030F + $20
-    bpl +      ; branch if elevator going down
-        jsr ScrollUp
-        jmp ShowElevator
-
-*   jsr ScrollDown
-    jmp ShowElevator
 
 ;Elevator Move
 LD8A3:
@@ -4340,9 +4315,33 @@ StartMusic:
     sta MusicInitFlag       ;Store music flag info.
     rts 
 
+ElevatorScroll:
+    lda ScrollY
+    bne ElevScrollRoom  ; scroll until ScrollY = 0
+
+        inc ObjAction + $20     ; Set to #$05
+
+        lda #$4E
+        sta SamusAnimResetIndex
+
+        ldy #$41
+        sty SamusAnimIndex
+
+        dey         ; Y = #$40
+        sty Timer1
+
+        lda #$5D
+        sta AnimResetIndex + $20
+
+        lda #$50
+        sta AnimIndex + $20
+
+        bne ShowElevator_Trampoline    ; branch always
+        ; safe
+
 ElevatorStop:
     lda ScrollY
-    bne ++    ; scroll until ScrollY = 0
+    bne ElevScrollRoom    ; scroll until ScrollY = 0
         ;lda #sa_Stand          ; A == 0 == #sa_Stand here
         sta SamusObjAction
         jsr StopHorzMovement
@@ -4354,11 +4353,20 @@ ElevatorStop:
         eor #$80    ; switch elevator direction
         sta $030F + $20
         
-        bmi +
+        bmi ShowElevator_Trampoline
             jsr ToggleScroll
             sta MirrorCntrl
+ShowElevator_Trampoline:
     *   jmp ShowElevator
-*   jmp ElevScrollRoom
+
+ElevScrollRoom:
+    lda $030F + $20
+    bpl +      ; branch if elevator going down
+        jsr ScrollUp
+        jmp ShowElevator
+
+*   jsr ScrollDown
+    jmp ShowElevator
 
 SamusOnElevatorOrEnemy:
     ldy #$00                ;
@@ -4428,6 +4436,7 @@ LD9BA:
         iny
         cpy $04
         beq Exit8
+
 *   lda SamusHit
     and #$38
     ora $10
@@ -4440,8 +4449,8 @@ Exit8:
 ; =============
 
 UpdateStatues:
-    lda #$60
-    sta PageIndex
+    ;lda #$60
+    ;sta PageIndex
 
     dey
     bne +
@@ -4449,22 +4458,23 @@ UpdateStatues:
         ldy #$01
         jsr LDAB0
         bcs +
-            inc $0360
-*   ldy $0360
+            inc ObjAction + $60
+*   ldy ObjAction + $60
     cpy #$02
     bne +++
-    lda KraidStatueStat
-    bpl +
-    ldy #$02
-    jsr LDAB0
-*   lda RidleyStatueStat
-    bpl +
-    ldy #$03
-    jsr LDAB0
-*   bcs +
-        inc $0360
+        lda KraidStatueStat
+        bpl +
+            ldy #$02
+            jsr LDAB0
+    *   lda RidleyStatueStat
+        bpl +
+            ldy #$03
+            jsr LDAB0
+    *   bcs +
+            inc ObjAction + $60
 
 *   ldx #$60
+    stx PageIndex
     jsr LDA1A
 
     ldx #$61
@@ -4477,18 +4487,20 @@ UpdateStatues:
             lda KraidStatueStat
             and RidleyStatueStat
             bpl Exit0
+
+            MakeTheBridgeToTourianAppear:
             .scope
                 sta $54
                 ldx #$70
                 ldy #$08
                 _loop:
 
+                    lda #$03
+                    sta $0500,x
+
                     tya 
                     asl 
                     sta $0507,x
-
-                    lda #$03
-                    sta $0500,x
 
                     adc #$08
                     sta TileWRAMLo,x
@@ -5628,7 +5640,8 @@ _Skip2:
 .scend
 
 WriteSpriteRAM:
-LDEE6: ldy $0F             ;Load index for placement data.
+    sta SpriteRAM+1,x
+    ldy $0F             ;Load index for placement data.
 
 .scope
 YDisplacement:
@@ -5663,26 +5676,21 @@ _ClearAndExit:
 .scend
 
 AfterYDisplacement:
-        sbc #$00
-LDEE9:  clc
-LDEEB:  adc $10             ;Add initial Y position.
+LDEEB:  adc $10                 ;Add initial Y position.
         sec 
-        sbc #$01 
-LDEED:  sta SpriteRAM,x       ;Store sprite Y coord.
-LDEF3:  inc $0F             ;Increment index to next byte of placement data.
-LDEF5:  ldy MacroTileIndex             ;Get index to frame data.
-LDEF7:  lda ($00),y         ;Tile value.
-LDEF9:  sta SpriteRAM+1,x     ;Store tile value in sprite RAM.
+        sbc #$02 
+LDEED:  sta SpriteRAM,x         ;Store sprite Y coord.
+LDEF3:  inc $0F                 ;Increment index to next byte of placement data.
 
-LDEFC:  lda ObjectCntrl         ;
+LDEFC:  lda ObjectCntrl 
 LDEFE:  asl                     ;Move horizontal mirror control byte to bit 6 and
 LDEFF:  asl                     ;discard all other bits.
-LDF00:  and #$40                ;
+LDF00:  and #$40 
 LDF02:  eor $05                 ;Use it to override sprite horz mirror bit.
 LDF04:  sta SpriteRAM+2,x       ;Store sprite control byte in sprite RAM.
 
-LDF07:  inc MacroTileIndex    ;Increment to next byte of frame data.
-LDF09:  ldy $0F             ;Load index for placement data.
+LDF07:  inc MacroTileIndex      ;Increment to next byte of frame data.
+LDF09:  ldy $0F                 ;Load index for placement data.
 
 .scope
 XDisplacement:
@@ -5694,16 +5702,16 @@ XDisplacement:
     tya             ;Restore placement data byte to A.
 
 XDisplacementBitCheck:
-    bit $04             ;
+    bit $04 
     bvc _ClearAndExit    ;Branch if bit 6 cleared, else data is negative displacement.
 
-NegativeDisplacementX:
-    eor #$FF            ;
-    sec             ;NOTE:Setting carry makes solution 1 higher than expected.
-    adc #$F8            ;If flip bit is set in $04, this function flips the
+    NegativeDisplacementX:
+        eor #$FF 
+        sec                 ;NOTE:Setting carry makes solution 1 higher than expected.
+        adc #$F8            ;If flip bit is set in $04, this function flips the
 
 _ClearAndExit:
-    clc             ;object by using two compliment minus 8(Each sprite is ;8x8 pixels).
+    clc                 ;object by using two compliment minus 8(Each sprite is ;8x8 pixels).
 
 .scend
 
@@ -5716,7 +5724,7 @@ LDF13:  inc $0F             ;Increment to next placement data byte.
         sbx #$FC            ; Add 4 to X
 
 DrawSpriteObject:
-LDF19:  ldy $11             ;Get index into frame data.
+LDF19:  ldy $11                     ;Get index into frame data.
 
 GetNextFrameByte:
 LDF1B:  lda ($00),y                 ;Get next frame data byte.
@@ -5774,10 +5782,11 @@ GetNewControlByte:
 OffsetObjectPosition:
     iny                         ;Increment index to next byte of frame data.
     lda ($00),y                 ;This data byte is used to offset the object from its current y position
-    adc ScreenYPos              ;
+    clc 
+    adc ScreenYPos 
     sta ScreenYPos              ;Add offset amount to object y screen position.
     
-    iny                         ;
+    iny 
     lda ($00),y                 ;Load x offset data byte.
     adc ScreenXPos              ;Add offset amount to object x screen position.
     sta ScreenXPos 
@@ -6038,32 +6047,38 @@ LE0F1:  beq MissileAndTimerDisplayEnd       ;Don't show missile count if Samus h
 ; Note: When the escape timer is on there should be no way to have too many sprites on the screen
 ; I believe we are safe here
 DisplayEscapeSequenceTimer:
-;Display 3-digit end sequence timer.
-LE11C:* ldy EndTimerHi 
-        lda Div16Table, y
-        ora #$A0                ;#$A0 is index into pattern table for numbers.
-        sta SpriteRAM+9,x       ;Store proper nametable pattern in sprite RAM.
+    txa
+    sbx #$FC                ; Health ones -> timer hundreds
+    dey                     ; Undo the INY that tested EndTimerHi
+    lda Div16Table,y
+    ora #$A0
+    sta SpriteRAM+1,x
 
-LE125:  lda EndTimerHi 
-LE128:  and #$0F                ;Middle timer digit.
-        ora #$A0                ;#$A0 is index into pattern table for numbers.
-        sta SpriteRAM+13,x      ;Store proper nametable pattern in sprite RAM.
+    txa
+    sbx #$FC                ; Timer tens
+    tya                     ; Y still holds EndTimerHi
+    and #$0F
+    ora #$A0
+    sta SpriteRAM+1,x
 
-LE12D:  ldy EndTimerLo 
-        lda Div16Table, y       
-        ora #$A0                ;#$A0 is index into pattern table for numbers.
-        sta SpriteRAM+17,x      ;Store proper nametable pattern in sprite RAM.
+    txa
+    sbx #$FC                ; Timer ones
+    ldy EndTimerLo
+    lda Div16Table,y
+    ora #$A0
+    sta SpriteRAM+1,x
 
-LE136:  lda #$58                ;"TI" sprite(left half of "TIME").
-LE138:  sta SpriteRAM+21,x 
-        lda #$01
-LE13B:  sta SpriteRAM+22,x      ;Change color of sprite to pal 1
+    txa
+    sbx #$FC                ; Left half of missile icon -> TI
+    lda #$58
+    sta SpriteRAM+1,x
+    inc SpriteRAM+2,x       ; HUD template wrote palette 0, use palette 1
 
-LE13E:  cpx #$DC                ;If at last sprite, branch to skip.
-LE140:  bcs MissileAndTimerDisplayEnd
-        sta SpriteRAM+26,x      ;Change color of sprite to pal 1               ;
-LE142:  lda #$59                ;"ME" sprite(right half of "TIME").
-LE144:  sta SpriteRAM+27,x 
+    txa
+    sbx #$FC                ; Right half of missile icon -> ME
+    lda #$59
+    sta SpriteRAM+1,x
+    inc SpriteRAM+2,x       ; Palette 0 -> 1
 
 MissileAndTimerDisplayEnd:
     *   lda TankCount 

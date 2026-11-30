@@ -1414,7 +1414,7 @@ Bank03_LA059:  STA $6BD7
 Bank03_LA05C:  JSR SomethingAboutMovement
 Bank03_LA05F:  LDA $9B
 Bank03_LA061:  BMI Bank03_LA06C
-Bank03_LA063:  LDA $A071			; strange
+Bank03_LA063:  LDA Bank03_LA06D + $04		; strange
 Bank03_LA066:  STA $6BD7
 Bank03_LA069:  JSR SomethingAboutMovement
 Bank03_LA06C:  RTS
@@ -2526,6 +2526,8 @@ Bank03_Room_0B_Top:
 	.byte $FF
 
 Bank03_Room_0B_Bottom:
+	.byte $51, $1A
+	.byte $5E, $1A
 	.byte $80, $20
 	.byte $8F, $20
 	.byte $82, $12
@@ -2658,7 +2660,8 @@ Bank03_Room_0F_Top_Left:
 	.byte $00, $19
 	.byte $01, $1A
 	.byte $12, $12
-	.byte $51, $1A
+    .byte $51, $1C 
+    .byte $61, $30 
 	.byte $55, $1B
 	.byte $FF
 
@@ -2669,11 +2672,12 @@ Bank03_Room_0F_Top_Right:
 	.byte $4C, $1B
 	.byte $5F, $03
 	.byte $FD
-	.byte $02, $A2
+	.byte $02, $A2				; 10 missile door
 	.byte $FF
 
 Bank03_Room_0F_Bottom_Left:
 	.byte $80, $20
+	.byte $81, $30 
 	.byte $83, $1B
 	.byte $A1, $1A
 	.byte $B1, $18
@@ -2687,6 +2691,7 @@ Bank03_LAB4A:
 	.word Bank03_Room_10_Bottom_Left
 
 Bank03_Room_10_Bottom_Right:
+	.byte $5E, $1A
 	.byte $8A, $05
 	.byte $8F, $20
 	.byte $AE, $1A
@@ -2708,6 +2713,7 @@ Bank03_Room_10_Top_Right:
 	.byte $FF
 
 Bank03_Room_10_Bottom_Left:
+	.byte $51, $1A
 	.byte $80, $20
 	.byte $95, $05
 	.byte $A1, $1A
@@ -2833,7 +2839,7 @@ Bank03_Room_14_Right:
 Bank03_Room_15:		; Clone of Room $0F except the door
 	.byte $FF
 	.word Bank03_Room_0F_Top_Left		; Ptr to Room $0F Quad
-	.word Bank03_Room_15_Top_Right
+	.word Bank03_Room_15_Top_Right 
 	.word Bank03_Room_0F_Bottom_Left	; Ptr to Room $0F Quad
 
 Bank03_Room_15_Bottom_Right:
@@ -2850,7 +2856,7 @@ Bank03_Room_15_Top_Right:
 	.byte $4C, $1B
 	.byte $5F, $03
 	.byte $FD
-	.byte $A3			; Door
+	.byte $02, $A3			; Unbreakable Door
 	.byte $FF
 
 ;---------------------------------------[ Structure definitions ]------------------------------------
@@ -2946,7 +2952,6 @@ Bank03_LACD0:
 	.byte $07, $1F, $0D, $20, $10, $1F, $0D, $20
 	.byte $FF
 
-; TODO: JUMANJI
 ; Only used in rooms 02, 03 and 04
 ; 1C is a blank tile so this is doing some needless overdraw
 ; Could break this up to be less wasteful.
@@ -3064,9 +3069,10 @@ Bank03_LAE0F:
 	.byte $01, $0D
 	.byte $01, $18
 	.byte $01, $18
-	.byte $01, $18
-	.byte $01, $18
-	.byte $FF
+Bank03_Struct_30:
+    .byte $01, $18
+    .byte $01, $18
+    .byte $FF
 
 ;Structure #$1B
 Bank03_LAE1A:
@@ -3334,7 +3340,7 @@ Tourian_Room_10_Attrs:
     .byte <Tourian_Room_13_Attrs        ;Room #$13
     .byte <Tourian_Room_14_Attrs        ;Room #$14
 	.byte <Tourian_Room_15_Attrs		;Room #$15
-	
+
 Tourian_DefaultAttrs:
     ; Will read a $00 and not change anything
 
@@ -4054,6 +4060,7 @@ MetroidData:
     .byte >Bank03_LADDD,        >Bank03_LADFE, 		>Bank03_LAE0F, 		>Bank03_LAE1A, 		>Bank03_LAE1E, 		>Bank03_LAE21, 		>Bank03_LAE2C, 		>Bank03_LAE36
 	.byte >Bank03_Struct_20,	>Bank03_Struct_21,	>Bank03_Struct_22,	>Bank03_Struct_23,	>Bank03_Struct_24,	>Bank03_Struct_25,	>Bank03_Struct_26,	>Bank03_Struct_27
 	.byte >Bank03_Struct_28,	>Bank03_Struct_29,	>Bank03_Struct_2A,	>Bank03_Struct_2B,	>Bank03_Struct_2C,	>Bank03_Struct_2D, 	>Bank03_Struct_2E,	>Bank03_Struct_2F
+	.byte >Bank03_Struct_30 
 .advance StructPointerTable_Lo
 
     .byte <Common_Struct_00,	<Bank03_LAC29, 		<Bank03_LAC50, 		<Bank03_LAC69, 		<Bank03_LAC70, 		<Bank03_LAC77, 		<Bank03_LAC7A, 		<Bank03_LAC8B
@@ -4062,7 +4069,7 @@ MetroidData:
     .byte <Bank03_LADDD,    	<Bank03_LADFE, 		<Bank03_LAE0F, 		<Bank03_LAE1A, 		<Bank03_LAE1E, 		<Bank03_LAE21, 		<Bank03_LAE2C, 		<Bank03_LAE36
 	.byte <Bank03_Struct_20,	<Bank03_Struct_21,	<Bank03_Struct_22,	<Bank03_Struct_23,	<Bank03_Struct_24,	<Bank03_Struct_25,	<Bank03_Struct_26,	<Bank03_Struct_27
 	.byte <Bank03_Struct_28,	<Bank03_Struct_29,	<Bank03_Struct_2A,	<Bank03_Struct_2B,	<Bank03_Struct_2C,	<Bank03_Struct_2D, 	<Bank03_Struct_2E,	<Bank03_Struct_2F
-
+	.byte <Bank03_Struct_30 
 ;------------------------------------------------------------------------------------------------------
 
 ; Code Cave - 3 * 16 - As long as we don't end up with too many structs, we should have some room here.
