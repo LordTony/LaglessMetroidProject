@@ -767,10 +767,8 @@ Bank03_L9B34:  JMP RinkaAreaRoutineHandler
 
 Bank03_L9B37:  LDX #$78
 Bank03_L9B39:  JSR Bank03_L9B44
-Bank03_L9B3C:  LDA $97
-Bank03_L9B3E:  SEC 
-Bank03_L9B3F:  SBC #$08
-Bank03_L9B41:  TAX 
+	LAX $97
+	SBX #$08
 Bank03_L9B42:  BNE Bank03_L9B39
 Bank03_L9B44:  STX $97
 Bank03_L9B46:  LDY $6BF4,X
@@ -912,115 +910,133 @@ Bank03_L9C6D:  INY
 Bank03_L9C6E:  RTS
 
 TourianRoomCleanup:
-Bank03_L9C6F:  STY $02
-Bank03_L9C71:  LDY #$00
-Bank03_L9C73:  LDA $6BF7,Y			; Loop Bank03_L9C73
-Bank03_L9C76:  EOR $02
-Bank03_L9C78:  LSR 
-Bank03_L9C79:  BCS Bank03_L9C80
-Bank03_L9C7B:  LDA #$00
-Bank03_L9C7D:  STA $6BF4,Y
-Bank03_L9C80:  TYA 
-Bank03_L9C81:  CLC 
-Bank03_L9C82:  ADC #$08
-Bank03_L9C84:  TAY 
-Bank03_L9C85:  BPL Bank03_L9C73		; To Loop Bank03_L9C73
+    sty $02
 
-Bank03_L9C87:  LDX #$00
-Bank03_L9C89:  LDA $0758,X			; Loop Bank03_L9C89
-Bank03_L9C8C:  BEQ Bank03_L9C99
+CannonCleanupLoop:
+    tya
+    eor $6BF7,x
+    asr #$01                ; C = parity difference, A = $00
+    bcs _NextCannon
+    	sta $6BF4,x             ; matching slot gets zero
 
-	JSR GetNameTable
-	ASL 
-	ASL 
-	ORA #$61
+_NextCannon:
+    txa
+    sbx #$F8                ; X += 8, sets N when X reaches $80
+    bpl CannonCleanupLoop
+	
+TourianCleanup_Zeeb:
+	lda TourianCleanup_ZeebPages,y
+    cmp $075A + $00
+    bne TourianCleanup_Zeeb08
+    	stx $0758 + $00
+TourianCleanup_Zeeb08:
+    cmp $075A + $08
+    bne TourianCleanup_Zeeb10
+    	stx $0758 + $08
+TourianCleanup_Zeeb10:
+    cmp $075A + $10
+    bne TourianCleanup_Zeeb18
+    	stx $0758 + $10
+TourianCleanup_Zeeb18:
+    cmp $075A + $18
+    bne TourianCleanup_Zeeb20
+    	stx $0758 + $18
+TourianCleanup_Zeeb20:
+    cmp $075A + $20
+    bne TourianCleanup_Rinka1
+    	stx $0758 + $20
+	
+TourianCleanup_Rinka1:
+    lda RinkaSpawnerType
+    bmi TourianCleanup_Rinka2
+		tya
+		eor RinkaSpawnerNameTable
+		lsr
+		bcs TourianCleanup_Rinka2
+			lda #$FF
+			sta RinkaSpawnerType
 
-Bank03_L9C91:  EOR $075A,X
-Bank03_L9C94:  BNE Bank03_L9C99
-Bank03_L9C96:  STA $0758,X
-Bank03_L9C99:  TXA 
-Bank03_L9C9A:  CLC 
-Bank03_L9C9B:  ADC #$08
-Bank03_L9C9D:  TAX 
-Bank03_L9C9E:  CMP #$28
-Bank03_L9CA0:  BNE Bank03_L9C89		; To Loop Bank03_L9C89
+TourianCleanup_Rinka2:
+    lda RinkaSpawnerType_2
+    bmi TourianCleanup_Brain
+		tya
+		eor RinkaSpawnerNameTable_2
+		lsr
+		bcs TourianCleanup_Brain
+			lda #$FF
+			sta RinkaSpawnerType_2
 
-Bank03_L9CA2:  LDX #$00
-Bank03_L9CA4:  JSR SpawnRinka
-Bank03_L9CA7:  LDX #$03
-Bank03_L9CA9:  JSR SpawnRinka
+TourianCleanup_Brain:
+    lda MthrBrainStatus
+    beq TourianCleanup_Timer
+		cmp #$07
+		beq TourianCleanup_Timer
+			cmp #$0A
+			beq TourianCleanup_Timer
+				tya
+				eor $9D
+				lsr
+				bcs TourianCleanup_Timer
+					stx MthrBrainStatus
 
-Bank03_L9CAC:  LDA MthrBrainStatus
-Bank03_L9CAE:  BEQ Bank03_L9CC3
-Bank03_L9CB0:  CMP #$07
-Bank03_L9CB2:  BEQ Bank03_L9CC3
-Bank03_L9CB4:  CMP #$0A
-Bank03_L9CB6:  BEQ Bank03_L9CC3
-Bank03_L9CB8:  LDA $9D
-Bank03_L9CBA:  EOR $02
-Bank03_L9CBC:  LSR 
-Bank03_L9CBD:  BCS Bank03_L9CC3
-Bank03_L9CBF:  LDA #$00
-Bank03_L9CC1:  STA MthrBrainStatus
+TourianCleanup_Timer:
+    lda EscapeTimerVisible
+    beq TourianCleanup_Done
+		tya
+		eor EscapeTimerNameTable
+		lsr
+		bcs TourianCleanup_Done
+			stx EscapeTimerVisible
 
-Bank03_L9CC3:  LDA EscapeTimerVisible
-Bank03_L9CC6:  BEQ Bank03_L9CD5
-Bank03_L9CC8:  LDA EscapeTimerNameTable
-Bank03_L9CCB:  EOR $02
-Bank03_L9CCD:  LSR 
-Bank03_L9CCE:  BCS Bank03_L9CD5
-Bank03_L9CD0:  LDA #$00
-Bank03_L9CD2:  STA EscapeTimerVisible
-Bank03_L9CD5:  RTS
+TourianCleanup_Done:
+    rts
 
-SpawnRinka:
-Bank03_L9CD6:  LDA RinkaSpawnerType,X
-Bank03_L9CD8:  BMI Bank03_L9CE5
-Bank03_L9CDA:  LDA RinkaSpawnerNameTable,X
-Bank03_L9CDC:  EOR $02
-Bank03_L9CDE:  LSR 
-Bank03_L9CDF:  BCS Bank03_L9CE5
-Bank03_L9CE1:  LDA #$FF
-Bank03_L9CE3:  STA RinkaSpawnerType,X
-Bank03_L9CE5:  RTS
+TourianCleanup_ZeebPages:
+    .byte $61, $65
 
 Bank03_Cannon_Handler:
-Bank03_L9CE6:  LDX #$00
-Bank03_L9CE8:  LDA $6BF4,X
-Bank03_L9CEB:  BEQ Bank03_L9CF6
-Bank03_L9CED:  TXA 
-Bank03_L9CEE:  CLC 
-Bank03_L9CEF:  ADC #$08
-Bank03_L9CF1:  TAX 
-Bank03_L9CF2:  BPL Bank03_L9CE8
-Bank03_L9CF4:  BMI Bank03_L9D20
-Bank03_L9CF6:  LDA ($00),Y
-Bank03_L9CF8:  
+	ldx #$00
+Bank03_L9CE8:
+	lda $6BF4,X
+	beq Bank03_L9CF6
+		txa 
+		sbx #$F8 		; Add 8 to X
+		bpl Bank03_L9CE8
+		bmi Bank03_L9D20
+
+Bank03_L9CF6:
+	lda ($00),Y
 	lsr 
 	lsr 
 	lsr 
 	lsr 
-Bank03_L9CFB:  STA $6BF8,X
-Bank03_L9CFE:  LDA #$01
-Bank03_L9D00:  STA $6BF4,X
-Bank03_L9D03:  STA $6BFB,X
-Bank03_L9D06:  INY 
-Bank03_L9D07:  LDA ($00),Y
-Bank03_L9D09:  PHA 
-Bank03_L9D0A:  AND #$F0
-Bank03_L9D0C:  ORA #$07
-Bank03_L9D0E:  STA $6BF5,X
-Bank03_L9D11:  PLA 
-Bank03_L9D12:
+	sta $6BF8,X
+
+	lda #$01
+	sta $6BF4,X
+	sta $6BFB,X
+
+	iny 
+	lda ($00),Y
+
+	tay 
+		and #$F0
+		ora #$07
+		sta $6BF5,X
+	tya  
 	asl 
 	asl 
 	asl 
 	asl 
-Bank03_L9D15:  ORA #$07
-Bank03_L9D17:  STA $6BF6,X
-Bank03_L9D1A:  JSR GetNameTable
-Bank03_L9D1D:  STA $6BF7,X
-Bank03_L9D20:  RTS
+	ora #$07
+	sta $6BF6,X
+
+	lda PPUCNT0ZP 
+	eor ScrollDir 
+	and #$01 
+	sta $6BF7,X
+Bank03_L9D20:
+	rts 
 
 Bank03_ZeebititeHandler:
 Bank03_L9D3D:  LDA ($00),Y
@@ -2170,20 +2186,17 @@ Bank03_LA86C:  .byte $0A, $FF
 
 Bank03_LA870:  .byte $0B
 Bank03_LA871:  .word $FFFF
-Bank03_LA873:  .byte $02, $0C
+Bank03_LA873:  .byte $02, $0B
 
 	.byte $06 			; Mother Brain
-	.byte $47 			; Zeebetite 4
 	.byte $18 			; Rinkas 1
 	.byte $05, $49 		; Cannon 0
 	.byte $15, $4B 		; Cannon 1
 	.byte $25, $3E		; Cannon 2
 	.byte $00
 
-Bank03_LA87F:  .byte $03, $12
+Bank03_LA87F:  .byte $03, $10
 
-	.byte $37	 		; Zeebetite 3
-	.byte $27	 		; Zeebetite 2
 	.byte $08			; Rinkas 0 
 	.byte $05, $41 		; Cannon 0
 	.byte $15, $43 		; Cannon 1
@@ -2195,8 +2208,6 @@ Bank03_LA87F:  .byte $03, $12
 
 Bank03_LA891:  .byte $04, $FF
 
-	.byte $17			; Zeebetite 1
-	.byte $07 			; Zeebetite 0
 	.byte $08			; Rinkas 0 
 	.byte $05, $41 		; Cannon 0
 	.byte $15, $43		; Cannon 1 
@@ -2258,6 +2269,8 @@ Bank03_Room_02_Left:
 	.byte $C4, $0F
 	.byte $D3, $10
 	.byte $E0, $0A
+	.byte $FD
+	.byte $14			; Zeebitite
 	.byte $FF
 
 Bank03_Room_02_Right:
@@ -2272,7 +2285,8 @@ Bank03_Room_02_Right:
 	.byte $DB, $2D
 	.byte $E8, $0A
 	.byte $FD
-	.byte $02, $A3				; Door
+	.byte $02, $A3		; Door
+	.byte $04			; Zeebitite
 	.byte $FF
 
 ;Room #$03
@@ -2291,6 +2305,8 @@ Bank03_Room_03_Left:
 	.byte $D0, $0D
 	.byte $D3, $10
 	.byte $E2, $0A
+	.byte $FD
+	.byte $34
 	.byte $FF
 
 Bank03_Room_03_Right:
@@ -2300,6 +2316,8 @@ Bank03_Room_03_Right:
 	.byte $C8, $0F
 	.byte $DB, $2E
 	.byte $E8, $0A
+	.byte $FD
+	.byte $24
 	.byte $FF
 
 ;Room #$04
@@ -2329,6 +2347,8 @@ Bank03_Room_04_Right:
 	.byte $CC, $1C
 	.byte $D8, $0D
 	.byte $DB, $2F
+	.byte $FD
+	.byte $44
 	.byte $FF
 
 ;Room #$05

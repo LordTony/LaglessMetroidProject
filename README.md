@@ -126,20 +126,17 @@ sbx #$F0
 
 ### TODOs (Non Bugs)
 * Found a few possible lag frames in Tourian due to all the Rinka + Cannon + Metroid chaos.
+  * Looks like it can be as bad as 256 scanlines due to all of the loading, unloading, and hitbox handling all over the place
+* Consider looking back at the HUD code. It changes behavior.
 
 ## Definite Bugs
-* Pillar thingies (Zeebitites?) in Mother brain's rooms get overwritten when the second half of the room loads
-* Changed the functionality of the sprite display logic.
-  * This could cause issues or make different sprites becomes invisible when there are more than 64 trying to be rendered
-  * I don't know if I should even bother fixing this.
-  * I could probably make the game run faster by changing it even more.
+* Cannons in the final hallway stop shooting if you backtrack.
 
 ## Maybe Fixed Aleady, Keep and eye on it
 * None!
 
 ## Maybe Bugs in the Original (Check vs Original Game Behavior)
-* After killing mother brain, during the final ascent. I can go back into the Mother brain room. Is that a bug?
-  * If the original game lets you do that, The text in that room is cut off and that is a bug.
+* None!
 
 ## Pre Existing Bugs (or quirks; whatever. The original metroid sucks)
 * Killing a metroid without a Missile Tank will crash or lock the game

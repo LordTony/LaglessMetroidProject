@@ -8079,9 +8079,11 @@ LoadRoomFeatureRoutine:
         bcc LoadEnemy               ; A <= 1 (0 should be impossible, but will likely cause a nasty bug if it happens)
         beq LoadDoor_Trampoline     ; A == 2
 
-        lsr                         ; 3, 4, 5 and 8+ doesn't exist so just checking the low bit at this point is enough to 
+        lsr
         bcs LoadZebHole_Trampoline  ; A >= 7
-                                    ; A == 6 fall through to LoadStatues
+        cmp #$02                    ; Room feature $04 after LSR
+        bne LoadStatues             ; Room feature $06
+        jmp LoadRoomZebetite        ; A == 4
 
 LoadStatues:
     lda #$40
@@ -8696,7 +8698,7 @@ ChooseHandlerRoutineTable_HiBytes:
     .byte >ElevatorHandler          ;($EEA1)Elevators.
     .byte >CannonHandler            ;($EEA6)Mother brain room cannons.
     .byte >MotherBrainHandler       ;($EEAE)Mother brain.
-    .byte >ZeebetiteHandler         ;($EECA)Zeebetites.
+    .byte $FF                       ; UNUSED: Previously ($EECA)Zeebetites.
     .byte >RinkaHandler             ;($EEEE)Rinkas.
     .byte >ExitSub                  ;Previously Door Handling, but it's been removed
     .byte >PaletteHandler           ;($EEFA)Background palette change.
@@ -8708,7 +8710,7 @@ ChooseHandlerRoutineTable_LoBytes:
     .byte <ElevatorHandler 
     .byte <CannonHandler 
     .byte <MotherBrainHandler 
-    .byte <ZeebetiteHandler 
+    .byte $FF 
     .byte <RinkaHandler 
     .byte <ExitSub 
     .byte <PaletteHandler 
@@ -8964,28 +8966,44 @@ SetATo1AndJumpToHandlerRoutine:
     bne ChooseHandlerRoutine_Trampoline
 
 ; Tourian Only
-ZeebetiteHandler:
-LEECA:
-    jsr Bank03_ZeebititeHandler 
+LoadRoomZebetite:
+    jsr Bank03_ZeebititeHandler     ; X = $00, $08, $10, $18, or $20
+
     txa
-    lsr
-    adc #$3C
+    lsr                             ; Slot offsets are even, so C = 0
+    adc #$3C                        ; Existing Zebetite history ID
     sta $07
 
     lda #$00
     sta $06
 
     jsr CheckForItem
-    bcc +
-        lda #$81
-        sta $0758,x
+    bcc RoomZebetiteDone            ; Intact. Structure $13 drew the barrier.
 
-        lda #$01
-        sta $075D,x
+        lda #$00
+        sta $0758,x                 ; Destroyed. Disable its collision slot.
 
-        lda #$07
-        sta $075B,x
-*   bne SetATo1AndJumpToHandlerRoutine
+        lda $0759,x                 ; Barrier address in this room's nametable RAM
+        sta $02
+
+        lda $075A,x
+        sta $03
+
+        ldy #$61                    ; Bottom-right tile of the 2-by-4 barrier
+    RoomZebetiteClearRow:
+        lda #$FF
+        sta ($02),y
+        dey
+        sta ($02),y
+        tya
+        sec
+        sbc #$1F                     ; Right tile of the preceding row
+        tay
+        bcs RoomZebetiteClearRow
+
+RoomZebetiteDone:
+    lda #$01                        ; This room feature consumed one byte
+    jmp SetupNextRoomFeature
 
 ; Tourian Only
 RinkaHandler:
