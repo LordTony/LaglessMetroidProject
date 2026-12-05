@@ -247,6 +247,31 @@ Bank03_L95D8:  .byte $04           	;Samus start y coord on world map.
 Bank03_L95DA:  .byte $06
 Bank03_L95DB:  .byte $00, $03    	; unused ?
 
+
+; Normal Tourian cannon frames $06..$0D each emit one hardware sprite.
+; The caller has already tested the cannon centre against the scrolling nametable.
+TourianDrawCannon:
+    lda ObjectCntrl
+    bne TourianDrawCannonFallback
+    	lda ScrollDir
+    	and #$02
+    	beq TourianDrawCannonFallback
+    		ldy EnAnimFrame + $E0
+    		cpy #$06
+    		bcc TourianDrawCannonFallback
+    			cpy #$0E
+    			bcs TourianDrawCannonFallback
+    				lda EnXRoomPos + $E0
+    				sec
+    				sbc ScrollX
+					cmp #$08
+    				bcc TourianDrawCannonFallback
+    					cmp #$F9
+    					bcs TourianDrawCannonFallback
+    						jmp TourianDrawCannonInterior
+TourianDrawCannonFallback:
+    jmp SomethingAboutMovement
+
 .advance $95DD
 Bank03_L95DD:  .byte $21
 Bank03_L95DE:  .byte $00, $00		; unused ?
@@ -354,6 +379,17 @@ Bank03_L97D5:  .byte $50, $22, $FF
 Bank03_L97D8:  .byte $50, $30, $FF
 
 Bank03_L97DB:  .byte $FF
+
+; Indexed by enemy frame minus $06. Y offsets include the OAM Y minus one.
+TourianCannonTile:
+    .byte $EA, $EB, $EC, $EB, $EA, $EB, $EC, $EB
+TourianCannonAttribute:
+    .byte $22, $22, $22, $A2, $A2, $E2, $62, $62
+TourianCannonOffsetY:
+    .byte $F0, $F2, $FB, $04, $06, $04, $FB, $F2
+TourianCannonOffsetX:
+    .byte $FC, $F3, $F1, $F3, $FC, $05, $07, $05
+
 
 Bank03_L97E2:  LDA $81
 Bank03_L97E4:  CMP #$01
@@ -775,9 +811,9 @@ Bank03_L9B46:  LDY $6BF4,X
 Bank03_L9B49:  BNE Bank03_L9B4C
 Bank03_L9B4B:  RTS
 
-Bank03_L9B4C:  JSR Bank03_L9C4D
-Bank03_L9B4F:  TYA 
-Bank03_L9B50:  BNE Bank03_L9B4B
+Bank03_L9B4C:  JMP Bank03_L9C4D
+	.byte $EA, $EA, $EA  ; FILLER Keep downstream Bank 03 addresses stable.
+
 Bank03_L9B52:  LDY EndTimerHi
 Bank03_L9B55:  INY 
 Bank03_L9B56:  BNE Bank03_L9B65
@@ -879,35 +915,41 @@ Bank03_L9C28:  .byte $0C, $0A, $0E
 
 Bank03_L9C2B:  LDY $6BF9,X
 Bank03_L9C2E:  LDA Bank03_L9DC6,Y
-
+; 2 entry pts
 Bank03_L9C31:  STA $6BD7
+
 Bank03_L9C34:  LDA $6BF5,X
 Bank03_L9C37:  STA $04E0
+
 Bank03_L9C3A:  LDA $6BF6,X
 Bank03_L9C3D:  STA $04E1
+
 Bank03_L9C40:  LDA $6BF7,X
 Bank03_L9C43:  STA $6BDB
+
 Bank03_L9C46:  LDA #$E0
 Bank03_L9C48:  STA PageIndex
-Bank03_L9C4A:  JMP SomethingAboutMovement
 
-Bank03_L9C4D:  LDY #$00
-Bank03_L9C4F:  LDA $6BF6,X
-Bank03_L9C52:  CMP ScrollX
-Bank03_L9C54:  LDA ScrollDir
-Bank03_L9C56:  AND #$02
-Bank03_L9C58:  BNE Bank03_L9C5F
-Bank03_L9C5A:  LDA $6BF5,X
-Bank03_L9C5D:  CMP ScrollY
-Bank03_L9C5F:  LDA $6BF7,X
-Bank03_L9C62:  EOR PPUCNT0ZP
-Bank03_L9C64:  AND #$01
-Bank03_L9C66:  BEQ Bank03_L9C6B
-Bank03_L9C68:  BCS Bank03_L9C6D
-Bank03_L9C6A:  SEC 
-Bank03_L9C6B:  BCS Bank03_L9C6E
-Bank03_L9C6D:  INY 
-Bank03_L9C6E:  RTS
+Bank03_L9C4A:  JMP TourianDrawCannon
+
+Bank03_L9C4D:
+    lda $6BF6,x
+    cmp ScrollX
+    lda ScrollDir
+    and #$02
+    bne TourianCannonCheckParity
+    lda $6BF5,x
+    cmp ScrollY
+TourianCannonCheckParity:
+    lda $6BF7,x
+    eor PPUCNT0ZP
+    adc #$00                    ; Bit 0 = nametable parity XOR coordinate carry.
+    lsr
+    bcc TourianCannonOffscreen
+    jmp Bank03_L9B52
+TourianCannonOffscreen:
+    rts
+    .byte $EA, $EA, $EA, $EA    ; Preserve the original helper footprint.
 
 TourianRoomCleanup:
     sty $02
@@ -1038,9 +1080,10 @@ Bank03_L9CF6:
 Bank03_L9D20:
 	rts 
 
+; Ends with A == 0
 Bank03_ZeebititeHandler:
-Bank03_L9D3D:  LDA ($00),Y
-
+Bank03_L9D3D:  
+	LDA ($00),Y
 	asr #$F0
 
 Bank03_L9D42:  TAX 
@@ -1751,7 +1794,7 @@ Bank03_LA2EB:  LDA #$40
 Bank03_LA2ED:  STA $075C,X
 Bank03_LA2F0:  BNE Bank03_LA30A
 Bank03_LA2F2:  LDY $075B,X
-Bank03_LA2F5:  BEQ Bank03_LA30A
+	BEQ Bank03_LA30F
 Bank03_LA2F7:  DEC $075C,X
 Bank03_LA2FA:  BNE Bank03_LA30A
 Bank03_LA2FC:  LDA #$40
@@ -3171,6 +3214,16 @@ Bank03_Struct_2F:       ; Structure $00 clipped to five macros wide
 
 ;Tourian memory page.
 
+TourianGFXTable:
+    .byte [$1C * 7 + 6] 
+    .byte [$1A * 7 + 6] 
+    .byte [$0E * 7 + 6]
+    ;.byte [$0D * 7 + 6], Getting rid of the Japanese font
+    .byte [$0C * 7 + 6]
+    .byte [$0B * 7 + 6]
+    .byte [$0A * 7 + 6]
+    .byte [$05 * 7 + 6]
+
 Bank03_Init:
         LDA #$00                ;GameMode = play.
         STA GameMode            ;
@@ -3988,6 +4041,7 @@ Bank03_LB19C:  .byte $0E               ;G2     + Repeat 8 times
 Bank03_LB19D:  .byte $0C               ;F#2        +
 Bank03_LB19E:  .byte $FF               ;
 Bank03_LB19F:  .byte $00               ;End mother brain room music.
+
 
 ;Table used by above subroutine and loads the initial data used to describe
 ;metroid's behavior in the Tourian section of the game.

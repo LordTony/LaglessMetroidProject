@@ -840,6 +840,7 @@ Bank01_L99C5:  JSR Bank07_LFB88
 
 Bank01_L99C8:  LDA #$06
 Bank01_L99CA:  STA $00
+
 Bank01_L99A1:  LDA $81
 Bank01_L99A3:  CMP #$01
 Bank01_L99A5:  BEQ Bank01_L99B0
@@ -909,7 +910,14 @@ Bank01_L9A41:  JMP StartUpdateEnemyAnimation
 
 ;.advance $9A4C
 Bank01_HandleBankEnemies5:
-Bank01_L9A4C:  JSR DoSomethingToFrameCount
+
+    txa
+    lsr
+    lsr
+    lsr
+    adc FrameCount
+    lsr
+
 Bank01_L9A4F:  AND #$03
 Bank01_L9A51:  BEQ Bank01_L9A87
 Bank01_L9A53:  LDA $81
@@ -990,10 +998,11 @@ Bank01_DispachBankEnemyHandler:
 	LSR $00
 	lsr 
 	bcs _OddValuesCheck
-	eor $0405,X
-    lsr 
-    bcc _Dispatch_0_And_5 
-    jmp Bank_Enemy_Dispatch_1_And_4 
+
+		eor $0405,X
+    	lsr 
+    	bcc _Dispatch_0_And_5 
+    	jmp Bank_Enemy_Dispatch_1_And_4 
 
 _OddValuesCheck:
     beq _Dispatch_2_And_3 
@@ -1007,45 +1016,29 @@ _Dispatch_2_And_3:
 
 .scend
 
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-nop
-
-.advance $9AF5
-
 Bank01_HandleBankEnemies6:
 Bank01_L9AF5:  LDA $81
 Bank01_L9AF7:  CMP #$01
-Bank01_L9AF9:  BEQ $9B2D
+Bank01_L9AF9:  BEQ Bank01_L9B2D
 Bank01_L9AFB:  CMP #$03
-Bank01_L9AFD:  BEQ $9B2A
+Bank01_L9AFD:  BEQ Bank01_L9B2A
 Bank01_L9AFF:  LDA #$80
 Bank01_L9B01:  STA $6AFE,X
 Bank01_L9B04:  LDA $0402,X
-Bank01_L9B07:  BMI $9B25
+Bank01_L9B07:  BMI Bank01_L9B25
 Bank01_L9B09:  LDA $0405,X
 Bank01_L9B0C:  AND #$10
-Bank01_L9B0E:  BEQ $9B25
+Bank01_L9B0E:  BEQ Bank01_L9B25
 Bank01_L9B10:  LDA EnYRoomPos,X
 Bank01_L9B13:  SEC 
 Bank01_L9B14:  SBC SamusObjectY
-			   nop 
-Bank01_L9B17:  BPL $9B1C
+Bank01_L9B17:  BPL Bank01_L9B1C
 Bank01_L9B19:  JSR TwosCompliment
 Bank01_L9B1C:  CMP #$10
-Bank01_L9B1E:  BCS $9B25
+Bank01_L9B1E:  BCS Bank01_L9B25
 Bank01_L9B20:  LDA #$00
 Bank01_L9B22:  STA $6AFE,X
+
 Bank01_L9B25:  LDA #$03
 Bank01_L9B27:  JMP StartUpdateEnemyAnimation
 Bank01_L9B2A:  JMP Start_Special_Attrs
@@ -1061,7 +1054,6 @@ Bank01_L9B3C:  BNE Bank01_L9B71
 Bank01_L9B3E:  LDA $6AFE,X
 Bank01_L9B41:  BNE Bank01_L9B55
 Bank01_L9B43:  LDA SamusObjectY
-			   nop 
 Bank01_L9B46:  SEC 
 Bank01_L9B47:  SBC EnYRoomPos,X
 Bank01_L9B4A:  CMP #$40
@@ -1078,7 +1070,7 @@ Bank01_L9B62:  STA $6AFE,X
 Bank01_L9B65:  LDA $0405,X
 Bank01_L9B68:  AND #$01
 Bank01_L9B6A:  TAY 
-Bank01_L9B6B:  LDA Bank01_L9BA0,Y
+Bank01_L9B6B:  LDA BulletSpeedTable,Y
 Bank01_L9B6E:  STA $0403,X
 
 Bank01_L9B71:  LDA $0405,X
@@ -1087,7 +1079,7 @@ Bank01_L9B75:  BMI Bank01_L9B95
 Bank01_L9B77:  LDA EnStatus,X
 Bank01_L9B7A:  CMP #$02
 Bank01_L9B7C:  BNE Bank01_L9B95
-Bank01_L9B7E:  JSR $833F
+Bank01_L9B7E:  JSR ComeBackAndNameThisLater_5
 Bank01_L9B81:  PHA 
 Bank01_L9B82:  JSR Common_Collision_Func
 Bank01_L9B85:  STA $05
@@ -1102,9 +1094,6 @@ Bank01_L9B97:  JMP StartUpdateEnemyAnimation_2
 Bank01_L9B9A:  LDA #$00
 Bank01_L9B9C:  STA EnStatus,X
 Bank01_L9B9F:  RTS
-
-; TODO: I think this table exists in bank 07
-Bank01_L9BA0:  .byte $04, $FC
 
 Bank01_HandleBankEnemies8:
 Bank01_L9BA2:  LDA EnStatus,X
@@ -1123,6 +1112,7 @@ Bank01_L9BC0:  BEQ Bank01_L9BCB
 Bank01_L9BC2:  JSR Bank01_L9C1D
 Bank01_L9BC5:  JSR Bank01_L9CCC
 Bank01_L9BC8:  JSR Bank01_L9D05
+
 Bank01_L9BCB:  LDA #$0A
 Bank01_L9BCD:  STA $00
 Bank01_L9BCF:  JMP Bank01_L99A1
@@ -1143,11 +1133,11 @@ Bank01_L9BEB:  BMI Bank01_L9C12
 Bank01_L9BED:  LDA EnStatus,X
 Bank01_L9BF0:  CMP #$02
 Bank01_L9BF2:  BNE Bank01_L9C12
-Bank01_L9BF4:  JSR $8244
+Bank01_L9BF4:  JSR ComeBackAndNameThisLater_2
 Bank01_L9BF7:  LDX PageIndex
 Bank01_L9BF9:  LDA $00
 Bank01_L9BFB:  STA $0402,X
-Bank01_L9BFE:  JSR $8318
+Bank01_L9BFE:  JSR ComeBackAndNameThisLater_3
 Bank01_L9C01:  LDX PageIndex
 Bank01_L9C03:  LDA $00
 Bank01_L9C05:  STA $0403,X
@@ -1259,29 +1249,29 @@ Bank01_L9CBB:  .byte $F6, $FE, $0A, $F6, $0C, $F4, $0E, $F2, $F8, $08, $F4
 Bank01_L9CC6:  .byte $0C, $09, $09, $09, $0A, $0A
  
 Bank01_L9CCC:  LDY $7E
-Bank01_L9CCE:  BNE $9CD2
+Bank01_L9CCE:  BNE Bank01_L9CD2
 Bank01_L9CD0:  LDY #$80
 Bank01_L9CD2:  LDA $2D
 Bank01_L9CD4:  AND #$02
-Bank01_L9CD6:  BNE $9D04
+Bank01_L9CD6:  BNE Bank01_L9D04
 Bank01_L9CD8:  DEY 
 Bank01_L9CD9:  STY $7E
 Bank01_L9CDB:  TYA 
 Bank01_L9CDC:  ASL 
-Bank01_L9CDD:  BMI $9D04
+Bank01_L9CDD:  BMI Bank01_L9D04
 Bank01_L9CDF:  AND #$0F
 Bank01_L9CE1:  CMP #$0A
-Bank01_L9CE3:  BNE $9D04
+Bank01_L9CE3:  BNE Bank01_L9D04
 Bank01_L9CE5:  LDA #$01
 Bank01_L9CE7:  LDX #$10
 Bank01_L9CE9:  CMP EnStatus,X
-Bank01_L9CEC:  BEQ $9CFF
+Bank01_L9CEC:  BEQ Bank01_L9CFF
 Bank01_L9CEE:  LDX #$20
 Bank01_L9CF0:  CMP EnStatus,X
-Bank01_L9CF3:  BEQ $9CFF
+Bank01_L9CF3:  BEQ Bank01_L9CFF
 Bank01_L9CF5:  LDX #$30
 Bank01_L9CF7:  CMP EnStatus,X
-Bank01_L9CFA:  BEQ $9CFF
+Bank01_L9CFA:  BEQ Bank01_L9CFF
 Bank01_L9CFC:  INC $7E
 Bank01_L9CFE:  RTS
 
@@ -1290,31 +1280,32 @@ Bank01_L9D01:  STA EnDelay,X
 Bank01_L9D04:  RTS
 
 Bank01_L9D05:  LDY $7F
-Bank01_L9D07:  BNE $9D0B
+Bank01_L9D07:  BNE Bank01_L9D0B
 Bank01_L9D09:  LDY #$60
+
 Bank01_L9D0B:  LDA $2D
 Bank01_L9D0D:  AND #$02
-Bank01_L9D0F:  BNE $9D34
+Bank01_L9D0F:  BNE Bank01_L9D2E
 Bank01_L9D11:  DEY 
 Bank01_L9D12:  STY $7F
 Bank01_L9D14:  TYA 
 Bank01_L9D15:  ASL 
-Bank01_L9D16:  BMI $9D34
+Bank01_L9D16:  BMI Bank01_L9D2E
 Bank01_L9D18:  AND #$0F
-Bank01_L9D1A:  BNE $9D34
+Bank01_L9D1A:  BNE Bank01_L9D2E
 Bank01_L9D1C:  LDA #$01
 Bank01_L9D1E:  LDX #$40
 Bank01_L9D20:  CMP EnStatus,X
-Bank01_L9D23:  BEQ $9D2F
+Bank01_L9D23:  BEQ Bank01_L9CFF
 Bank01_L9D25:  LDX #$50
 Bank01_L9D27:  CMP EnStatus,X
-Bank01_L9D2A:  BEQ $9D2F
+Bank01_L9D2A:  BEQ Bank01_L9CFF
 Bank01_L9D2C:  INC $7F
 Bank01_L9D2E:  RTS
 
-Bank01_L9D2F:  LDA #$08
-Bank01_L9D31:  STA EnDelay,X
-Bank01_L9D34:  RTS
+;Bank01_L9D2F:  LDA #$08
+;Bank01_L9D31:  STA EnDelay,X
+;Bank01_L9D34:  RTS
 
 ; UNUSED
 Bank01_Area_Routine:  
@@ -1733,7 +1724,7 @@ Bank01_LA403:  .word Bank01_LA40F
 
 	Bank01_LA405:  .byte $0C, $04
 
-		.byte $0A					;Palette change room.
+		.byte $07					;Palette change room.
 		.byte $00
 
 	Bank01_LA409:  .byte $19, $FF

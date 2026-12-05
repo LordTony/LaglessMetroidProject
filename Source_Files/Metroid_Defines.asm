@@ -116,7 +116,6 @@
 .alias SamusHorzSpeed       $46     ;moved from $0309
 .alias SamusObjRadY         $47     ;moved from $0301
 
-;TODO - is SamusObjRadX always #$04? If so we might be able to clean up some code
 ;.alias SamusObjRadX         $48     ;moved from $0302
 
 .alias ScrollDir        $49     ;0=Up, 1=Down, 2=Left, 3=Right.
@@ -974,32 +973,19 @@
 .alias IntroSpr7XDir    $6F1E   ;MSB set=decrease sprite x pos, else increase sprite  x pos.
 .alias IntroSpr7YDir    $6F1F   ;MSB set=decrease sprite y pos, else increase sprite  y pos.
 
-.alias BulletSlotCache      $6F00   
+.alias BulletSlotCache      $6F00
+.alias BulletNTCache        $6F01 
+
 .alias BulletSlot1Cache     $6FD0
+.alias BulletNT1Cache       $6FD1     
+
 .alias BulletSlot2Cache     $6FE0
+.alias BulletNT2Cache       $6FE1   
+
 .alias BulletSlot3Cache     $6FF0
+.alias BulletNT3Cache       $6FF1   
 
 ;---------------------------------- [ Constant Locations in Swap Banks ] -----------------------------
-.alias Common_Struct_00             $8000
-.alias TwosCompliment               $8005
-.alias Common_UpdateEnAttr_05       $800B
-.alias Common_LF74B                 $8012
-.alias GrowRadiusX                  $8019
-.alias ShrinkRadiusX                $8022
-.alias DoSomethingToFrameCount      $8030
-.alias BankEnemyCommonHelper        $8038
-
-.alias Bank_Enemy_Dispatch_Tbl_Hi   $8048
-.alias Bank_Enemy_Dispatch_Tbl_Lo   $8050
-.alias NegateEnemyYAcceleration     $8206
-.alias Common_Collision_Func        $8395
-.alias ObjectAnimIdxTbl             $8572
-.alias FramePtrTable_Hi             $860B
-.alias FramePtrTable_Lo             $8675
-.alias PlacePtrTable_Hi             $86DF
-.alias PlacePtrTable_Lo             $86EE
-.alias SamusEnterDoor               $8B13
-.alias DoorHandler                  $8B70
 
 .alias PalPntrTbl_Hi                $954C
 .alias PalPntrTbl_Lo                $9568

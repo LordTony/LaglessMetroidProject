@@ -402,7 +402,7 @@ Bank02_L9893:  BMI $98B3
 Bank02_L9895:  LDA $6AF4,X
 Bank02_L9898:  CMP #$02
 Bank02_L989A:  BNE $98B3
-Bank02_L989C:  JSR $833F
+Bank02_L989C:  JSR ComeBackAndNameThisLater_5
 Bank02_L989F:  PHA 
 Bank02_L98A0:  JSR Common_Collision_Func
 Bank02_L98A3:  STA $05
@@ -645,7 +645,7 @@ Bank02_L9A91:  CMP #$01
 Bank02_L9A93:  BEQ $9ACA
 Bank02_L9A95:  CMP #$03
 Bank02_L9A97:  BEQ $9ACF
-Bank02_L9A99:  JSR $833F
+Bank02_L9A99:  JSR ComeBackAndNameThisLater_5
 Bank02_L9A9C:  LDX $4B
 Bank02_L9A9E:  LDA #$00
 Bank02_L9AA0:  STA $05
@@ -1254,7 +1254,7 @@ Bank02_LA344:  .byte $11
 Bank02_LA345:  .word Bank02_LA36D
 
 	;Palette change room.
-	Bank02_LA347:  .byte $16, $04, $0A, $00
+	Bank02_LA347:  .byte $16, $04, $07, $00
 
 	;Squeept.
 	Bank02_LA34B:  .byte $18, $09, $31, $0B, $E9, $41, $02, $9A, $00

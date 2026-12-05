@@ -1429,24 +1429,6 @@ UpdateWorld:
 UpdateWorldWithXSetToZero:
 LCB2B:  stx SpritePagePos
 
-; Swap this back in if we need
-; to get some wiggle room for bytes
-;
-;.scope
-;    UpdateEnemies:
-;
-;        ldx #$50
-;        _loop:
-;            stx PageIndex 
-;            ldy EnStatus, x
-;            beq _next   
-;                jsr DoOneEnemy
-;        _next:
-;            lax PageIndex
-;            sbx #$10
-;            bpl _loop
-;.scend 
-
 .scope
     UpdateEnemies:
         ldy EnStatus + $50
@@ -1851,7 +1833,7 @@ UpdatePipeEnemies:
                     bne _next
 
                 ; HCSS - don't do anything you don't need to do.
-                ; These lines should be all that is needed from GetEnemyType for pipe enemies
+                ; Pipe enemies only need the two high bits of their type here.
                 lda PipeEnemyStatus,y
                 and #$C0                ; In practice, this will set EnSpecialAttribs, x to $80 or $00. Should just be zeb color.
                 sta EnSpecialAttribs,x  ; I don't think zebs are actually powered up if they are special
@@ -4403,9 +4385,14 @@ StandingOnFrozenEnemyLoop:
         anc #$01
         sta $0B
 
-        ; Y == 0 here
-        ; carry == 0 here
-        jsr DistFromXEnemyToSamus
+        lda EnRadY,x
+        adc SamusObjRadY
+        sta $04
+
+        lda EnRadX,x
+        adc #$04        ;SamusObjRadX always == 4
+        sta $05
+
         jsr LF1FA
         bcs +
             jsr LD9BA
@@ -5038,18 +5025,18 @@ DC_HXCrossNegative:
 DC_HorizontalHighFail:
     rts
 
-Bank07_LE449:
-    lda #$00
-    sec
-    sbc $00
-    sta $00
-
-    lda #$00
-    sbc $01
-    sta $01
-    inc $10
-Exit17:
-    rts
+;Bank07_LE449:
+;    lda #$00
+;    sec
+;    sbc $00
+;    sta $00
+;
+;    lda #$00
+;    sbc $01
+;    sta $01
+;    inc $10
+;Exit17:
+;    rts
 
 .scend
 
@@ -5446,7 +5433,8 @@ LDE7C:  sta $01             ;
     lda PlacePtrTable_Lo,x 
     sta $02                
 
-    lda PlacePtrTable_Hi,x       ;Store pointer from PlacePtrTbl in $0002.
+    lda #$87
+    ;lda PlacePtrTable_Hi,x       ;Store pointer from PlacePtrTbl in $0002.
     sta $03 
 
     ;Special case for Samus exploding.
@@ -5627,10 +5615,11 @@ _Skip1:
         eor #$FF            ;the negative x direction.
         adc #$01
         pha
-_Skip2: 
-    tya                     ;Load placement data index.
-    clc 
-    adc #$0C                ;Move index forward by 12 bytes. to find x
+_Skip2:
+    lda IdentityTable + $0C, y
+    ;tya                     ;Load placement data index.
+    ;clc 
+    ;adc #$0C                ;Move index forward by 12 bytes. to find x
     tay                     ;placement data.
     pla                     ;Restore A with x displacement data.
     clc 
@@ -5654,6 +5643,7 @@ YDisplacement:
         bit $04 
         bmi NegativeDisplacementY    ;Branch if MSB in $04 is set(Flips object).
         bpl _ClearAndExit
+        ; safe
 
 ExplodeYDisplace:
     tya             ;Transfer placement byte back into A.
@@ -5746,9 +5736,11 @@ SkipPlacementData:
     lda $0F                         ;Skip next y and x placement data bytes.
     adc #$01                        ;Carry == 1 here so this is actually A + 2
     sta $0F
-LDF36:  inc $11                     ;Increment to next data item in frame data.
-LDF38:  bne DrawSpriteObject        ;Branch Always - ($DF19)Draw next sprite.
-        ; safe
+    iny 
+    sty $11                         ;Increment to next data item in frame data.
+    bne GetNextFrameByte            ;Branch Always - ($DF19)Draw next sprite.
+    ; safe
+
 .scope
 
 GetNewControlByte:
@@ -8056,7 +8048,7 @@ SetupNextRoomFeature_Hi_Byte_Inc:
     ; safe
 
 LoadEnemy:
-    jsr GetEnemyData        ;($EB0C)Get enemy data from room data.
+    jsr GetEnemyDataFromHeader      ; X already holds the room feature byte.
     ; fall through
 
 SetupNextRoomFeature:
@@ -8068,7 +8060,7 @@ AfterSetupNextRoomFeature_Hi_Byte_Inc:
     ldy #$00
 
 LoadRoomFeatureRoutine:
-    lda ($00),y                     ; Y == 0 here
+    lax ($00),y                     ; Y == 0 here
 
     cmp #$FF
     beq EndOfRoomLoad               ; A == 255
@@ -8076,14 +8068,55 @@ LoadRoomFeatureRoutine:
         and #$0F
 
         cmp #$02
-        bcc LoadEnemy               ; A <= 1 (0 should be impossible, but will likely cause a nasty bug if it happens)
+        bcc LoadEnemy               ; A <= 1 (0 should be impossible, but will likely cause a nasty bug if it happens.)
         beq LoadDoor_Trampoline     ; A == 2
 
         lsr
         bcs LoadZebHole_Trampoline  ; A >= 7
         cmp #$02                    ; Room feature $04 after LSR
         bne LoadStatues             ; Room feature $06
-        jmp LoadRoomZebetite        ; A == 4
+        ; LoadZebetite              ; A == 4
+
+; Tourian Only
+LoadZebetite:
+    jsr Bank03_ZeebititeHandler     ; X = $00, $08, $10, $18, or $20
+    sta $06
+
+    txa
+    lsr                             ; Slot offsets are even, so C = 0
+    adc #$3C                        ; Existing Zebetite history ID
+    sta $07
+
+    jsr CheckForItem
+    bcc RoomZebetiteDone            ; Intact. Structure $13 drew the barrier.
+
+        lda #$00
+        sta $0758,x                 ; Destroyed. Disable its collision slot.
+
+        lda $0759,x                 ; Barrier address in this room's nametable RAM
+        sta $02
+
+        lda $075A,x
+        sta $03
+
+        ldy #$61                    ; Bottom-right tile of the 2-by-4 barrier
+    RoomZebetiteClearRow:
+
+        lda #$FF
+        sta ($02),y
+        dey
+        sta ($02),y
+
+        tya
+        sec
+        sbc #$1F                     ; Right tile of the preceding row
+        tay
+
+        bcs RoomZebetiteClearRow
+
+RoomZebetiteDone:
+    lda #$01                        ; This room feature consumed one byte
+    jmp SetupNextRoomFeature
 
 LoadStatues:
     lda #$40
@@ -8112,110 +8145,94 @@ LoadStatues:
 
 ;---------------------------------------------------------------------------------------------------
 
+CheckRoomBoss:
+    lda InArea
+    asr #$06
+    tay
+    lda KraidStatueStat-1,y
+    bne EnemyRecordDone     ; Defeated. Leave status, index and position alone.
+        ldy #$01
+        sty KrdRdlyPresent
+        bne SpawnRoomEnemy      ; branch always. Y is back at the type byte.
+        ; safe
+
 GetEnemyData:
-    lda ($00),y         ;Get 1st byte again. Y == 0 here
-    and #$F0            ;Get object slot that enemy will occupy.
-    tax 
+    lax ($00),y             ; Squeept entry. Y == 0, ($00) points to the record.
+GetEnemyDataFromHeader:
+    lda #$F0
+    sbx #$00                ; X = feature byte & $F0 (enemy slot).
 
     lda EnStatus,x
-    beq EnemySlotIsNotTaken
+    beq EnemySlotAvailable
         lda EnAttr_05,x
         and #$02
-        bne Set_A_To_3_and_RTS  ;Exit if object slot taken.
+        bne EnemyRecordDone
 
-        EnemySlotIsNotTaken:
-            sta EnHasBeenHit,x  ; Set enemy hit == 0
+EnemySlotAvailable:
+    sta EnHasBeenHit,x      ; Both paths arrive with A = 0.
+    iny
+    lda ($00),y
+    and #$C0
+    sta EnSpecialAttribs,x  ; A defeated boss still receives both writes above.
+    asl
+    bmi CheckRoomBoss       ; Original bit 6 marks Kraid or Ridley.
 
-            iny                 ; y == 1 here
-            lda ($00),y         ;Get enemy type.
-            ; TODO: inlining GetEnemyType should be possible
-            jsr GetEnemyType    ;($EB28)Load data about enemy.
+SpawnRoomEnemy:
+    lda ($00),y             ; Y = 1 on both the ordinary and live-boss paths.
+    and #$3F
+    sta EnDataIndex,x
+    tya
+    sta EnStatus,x
 
-            lda #$01
-            sta EnStatus,x
+    iny
+    lda ($00),y             ; Packed position %yyyyxxxx.
+    tay
+    and #$F0
+    ora #$08
+    sta EnYRoomPos,x
 
-            ldy #$02 
-            lda ($00),y         ;Get enemy initial position(%yyyyxxxx).
+    tya
+    asl
+    asl
+    asl
+    asl
+    ora #$0C
+    sta EnXRoomPos,x
 
-            tay                 ;Save enemy position data in Y.
-            and #$F0            ;Extract Enemy y position.
-            ora #$08            ;Add 8 pixels to y position so enemy is always on screen. 
-            sta EnYRoomPos,x    ;Store enemy y position.
+    lda PPUCNT0ZP
+    eor ScrollDir
+    and #$01
+    sta EnNameTable,x
 
-            ;lda Mul16Table,y    ;*16 to extract enemy x position.
-            tya
-            asl
-            asl
-            asl
-            asl                 ;*16 to extract enemy x position.
-            ora #$0C            ;Add 12 pixels to x position so enemy is always on screen.
-            sta EnXRoomPos,x        ;Store enemy x position.
-
-            ;jsr GetNameTable        ;($EB85)Get name table to place enemy on.
-            lda PPUCNT0ZP
-            eor ScrollDir
-            and #$01
-            sta EnNameTable,x       ;Store name table.
-
-            jsr SetEnemyInitialHitpoints
-
-Set_A_To_3_and_RTS:
-    lda #$03            ;Number of bytes to add to ptr to find next room item.
-    rts                 ;
-
-; Clobbers Y and A
-; Doesn't touch X
-; sets:     EnSpecialAttribs,x, KrdRdlyPresent, EnDataIndex,x
-GetEnemyType:
-    pha             ;Store enemy type.
-    and #$C0            ;If MSB is set, the "tough" version of the enemy  
-    sta EnSpecialAttribs,x      ;is to be loaded(more hit points, except rippers).
-    asl 
-    bpl EnemyIsNotKraidOrRidley             ;If bit 6 is set, the enemy is either Kraid or Ridley.
-
-    EnemyIsKraidOrRidley:    
-        lda InArea          ;Load current area Samus is in(to check if Kraid or
-        asr #$06            ;Ridley is alive or dead). Use InArea to find status of Kraid/Ridley statue.
-        tay                 ;
-        lda KraidStatueStat-1,y       ;Load status of Kraid/Ridley statue.
-        beq +               ;Branch if Kraid or Ridley needs to be loaded.
-            pla             ;
-            pla             ;Mini boss is dead so pull enemy info and last address off
-            pla 
-            lda #$03
-            rts 
-
-    *   lda #$01            ;Samus is in Kraid or Ridley's room and the
-        sta KrdRdlyPresent      ;mini boss is alive and needs to be loaded.
-
-EnemyIsNotKraidOrRidley:
-*   pla                 ;Restore enemy type data.
-    and #$3F            ;Keep 6 lower bits to use as index for enemy data tables.
-    sta EnDataIndex,x   ;Store index byte.
-    rts             ;
-
-; Clobbers Y and A
-; Does not mess with X
+    ; Room enemies fall through. The pipe caller ignores the returned A = 3.
 
 SetEnemyInitialHitpoints:
-    asl EnAttr_05,x         ;*2
 
-*   ldy EnDataIndex,x
+    ldy EnDataIndex,x
     lda $977B,y
-    asl              
 
-    ror EnAttr_05,x
-    lda EnemyInitDelayTbl,y     ;($96BB)Load initial delay for enemy movement.
-    sta EnDelay,x       ;
+    eor EnAttr_05,x
+    bpl EnemyAttributeReady     ; Already has the table's bit 7.
+
+        lda #$80
+        eor EnAttr_05,x
+        sta EnAttr_05,x
+
+EnemyAttributeReady:
+    lda EnemyInitDelayTbl,y
+    sta EnDelay,x
 
     lda $969B,y
-    sta $040D,x
-    
-    lda EnemyHitPointTbl,y      ;($962B)
+    sta EnAttr_0D,x
+
+    lda EnemyHitPointTbl,y
     ldy EnSpecialAttribs,x
     bpl +
-        asl
+        asl                     ; Tough enemy gets double HP
 *   sta EnHitPoints,x
+
+EnemyRecordDone:
+    lda #$03                ; Both entry points set A to 3
     rts
 
 ;------------------------------------------[ Get name table ]----------------------------------------
@@ -8266,13 +8283,12 @@ LEB8B:  RTS                     ;
 ; LoadDoor
 ; ========
 
-; TODO: This is a mess here
 LoadDoor:
     iny
     lda ($00),y     ; door info byte
     pha
 
-    ; Data Can only be $A0, $A1, $A2, $A3, $B0, $B1, $B2, $B3
+    ; Data can only be $A0, $A1, $A2, $A3, $B0, $B1, $B2, $B3
     cmp #$B0
 
     ; Only the parity of MapPosX + MapPosY matters.
@@ -8302,7 +8318,7 @@ LoadDoor:
 
     DoorHistoryXReady:
         tya 
-        jsr LEE41
+        jsr PrepareDoorId
         jsr CheckForItem
         bcs DoorSetCoordinates      ; Branch if a missile door has already been opened
             lda #$01
@@ -8341,7 +8357,6 @@ LoadDoor:
 
         lda #$02
         jmp SetupNextRoomFeature 
-
 
 LoadZebHole:
 ; loop over (#$18, #$10, #$08, #$00)
@@ -8620,100 +8635,105 @@ Exit11:
 
 ScanForItems:
 LED98:  lda SpecItmsTblPtr       ;Low byte of ptr to 1st item data.
-LED9B:  sta $00             ;
+LED9B:  sta $00 
 LED9D:  lda SpecItmsTblPtr+1     ;High byte of ptr to 1st item data.
 
 ScanOneItem:
-LEDA0:  sta $01             ;
-LEDA2:  ldy #$00            ;Index starts at #$00.
-LEDA4:  lda ($00),y         ;Load map Ypos of item.
-LEDA6:  cmp MapPosY         ;Does it equal Samus' Ypos on map?
-LEDA8:  beq ScanItemYPositionMatch           ;If yes, check Xpos too.
+    sta $01 
+    ldy #$00                    ;Index starts at #$00.
+    lda ($00),y                 ;Load map Ypos of item.
+    cmp MapPosY                 ;Does it equal Samus' Ypos on map?
+    beq ScanItemYPositionMatch  ;If yes, check Xpos too.
+    bcs Exit11                  ;Exit if item Y pos >  Samus Y Pos.
 
-LEDAA:  bcs Exit11          ;Exit if item Y pos >  Samus Y Pos.
-LEDAC:  iny             ;
-LEDAD:  lax ($00),y         ;Low byte of ptr to next item data.         ;
-LEDB0:  iny             ;
-LEDB1:  eor ($00),y     ; HACK: 
-                            ; instead of checking for FFFF I am now
-                            ; checking if the high and low bit are the same 
-                            ; In practice this should be the same result.
+        iny     
+        lax ($00),y             ;Low byte of ptr to next item data. 
 
-;LEDB3:  cmp #$FF           ;if result is FF, then this was the last item
-LEDB5:  beq Exit11          ;(item ptr = FFFF). Branch to exit.
+        iny                     ; HACK:
+        eor ($00),y             ; instead of checking for FFFF I am now
+                                ; checking if the high and low bit are the same 
+                                ; In practice this should be the same result.
 
-LEDB7:  lda ($00),y         ;High byte of ptr to next item data.
-LEDB9:  stx $00             ;Write low byte for next item.
-LEDBB:  jmp ScanOneItem     ;Process next item.
+        beq Exit11              ;(item ptr = FFFF). Branch to exit.
+
+            lda ($00),y         ;High byte of ptr to next item data.
+            stx $00             ;Write low byte for next item.
+            bne ScanOneItem     ;Process next item. ; Branch Always
+            ; safe 
 
 ScanItemYPositionMatch:
-                        ; Carry bit will always be set here
-*   lda #$02            ;Get ready to look at byte containing X pos.
+*   lda #$02                ;Get ready to look at byte containing X pos.
 
-; AddToPtr00:
-    adc $00             ;
-    sta $00             ; A is added to the 16 bit address stored in $0000.
-    bcc ScanItemX           ;
-    inc $01             ;
-
+IncPointerAndScanItemX:         
+    adc $00                                ;Carry bit will always be set here
+    sta $00                                ;A is added to the 16 bit address stored in $0000.
+    bcc ScanItemX 
+        inc $01 
 ScanItemX:
-LEDC3:  ldy #$00            ;
-LEDC5:  lda ($00),y         ;Load map Xpos of object.
-LEDC7:  cmp MapPosX         ;Does it equal Samus' Xpos on map?
-LEDC9:  beq SetATo2AndChooseHandlerRoutine           ;If so, then load object.
-LEDCB:  bcs Exit11          ;Exit if item pos X > Samus Pos X.
+    lda ($00),y                            ;Load map Xpos of object. ; Y == 0
+    cmp MapPosX                            ;Does it equal Samus' Xpos on map?
+    beq SetATo2AndChooseHandlerRoutine     ;If so, then load object.
+    bcs Exit11                             ;Exit if item pos X > Samus Pos X.
 
-LEDCD:  iny                 ;
-LEDCE:  jsr AnotherItem     ;($EF00)Check for another item on same Y pos.
-LEDD1:  jmp ScanItemX       ;Try next X coord.
+        iny 
+        lda ($00),y 
+        dey 
+        cmp #$FF   
+        bne IncPointerAndScanItemX
+            rts 
 
 SetATo2AndChooseHandlerRoutine:
-LEDD4:* lda #$02            ;Move ahead two bytes to find item data.
+LEDD4:* lda #$02                            ;Move ahead two bytes to find item data.
 
 ChooseHandlerRoutine:
     clc                
     adc $00            
     sta $00            
-    bcc LEDD9
+    bcc +
         inc $01                    
-LEDD9:  
-    ldy #$00 
-    lda ($00),y             ;Object type
-    and #$0F                ;Object handling routine index stored in 4 LSBs.
-    beq Exit11
+*   ldy #$00 
+    lda ($00),y                                 ; Object type
+    beq PaletteHandlerExit                      ; A == 0 
 
-        tax
-        lda ChooseHandlerRoutineTable_LoBytes - 1, x
-        sta CodePtr
-        lda ChooseHandlerRoutineTable_HiBytes - 1, x
-        sta CodePtr + 1
-        jmp (CodePtr)
+        and #$0F                                ; Object handling routine index stored in 4 LSBs.
 
-;Handler routines jumped to by above code.
+        cmp #05                                 ; A == 5
+        beq CannonHandler 
+        bcs ChooseHandlerRoutine_GT5
 
-ChooseHandlerRoutineTable_HiBytes:
-    .byte >SqueeptHandler           ;($EDF8)Some squeepts.
-    .byte >PowerUpHandler           ;($EDFE)power-ups.
-    .byte >SpecEnemyHandler         ;($EE63)Special enemies(Mellows, Melias and Memus).
-    .byte >ElevatorHandler          ;($EEA1)Elevators.
-    .byte >CannonHandler            ;($EEA6)Mother brain room cannons.
-    .byte >MotherBrainHandler       ;($EEAE)Mother brain.
-    .byte $FF                       ; UNUSED: Previously ($EECA)Zeebetites.
-    .byte >RinkaHandler             ;($EEEE)Rinkas.
-    .byte >ExitSub                  ;Previously Door Handling, but it's been removed
-    .byte >PaletteHandler           ;($EEFA)Background palette change.
+            cmp #02
+            beq PowerUpHandler                  ; A == 2
+            bcc SqueeptHandler                  ; A == 1
+            jmp ElevatorHandler                 ; A == 3
 
-ChooseHandlerRoutineTable_LoBytes:
-    .byte <SqueeptHandler 
-    .byte <PowerUpHandler 
-    .byte <SpecEnemyHandler 
-    .byte <ElevatorHandler 
-    .byte <CannonHandler 
-    .byte <MotherBrainHandler 
-    .byte $FF 
-    .byte <RinkaHandler 
-    .byte <ExitSub 
-    .byte <PaletteHandler 
+            ChooseHandlerRoutine_GT5:
+
+                cmp #07
+                beq PaletteHandler              ; A == 7
+                bcs RinkaHandler                ; A == 8
+                jmp MotherBrainHandler          ; A == 6
+
+;---------------------------------------[ Rinka Handler ]------------------------------------------
+RinkaHandler:
+    jsr Bank03_Rinka_Handler 
+    jmp SetATo1AndJumpToHandlerRoutine
+
+;---------------------------------------[ Palette Handler ]------------------------------------------
+
+PaletteHandler:
+    lda ScrollDir
+    sta $91
+PaletteHandlerExit:
+    rts             ; In practice, the palette handler is always the last one.
+
+;---------------------------------------[ Cannon handler ]------------------------------------------
+CannonHandler:
+LEEA6:
+    ; The only time we will ever even get here is in bank 3 so no need to guard here
+    jsr Bank03_Cannon_Handler 
+    lda #$02
+    bne ChooseHandlerRoutine          ;Branch always.
+    ;safe 
 
 ;---------------------------------------[ Squeept handler ]------------------------------------------
 
@@ -8762,23 +8782,23 @@ LEE33:  jsr GetNameTable        ;($EB85)Get name table to place item on.
 LEE36:  sta PowerUpNameTable,x      ;Store name table Item is located on.
 
 PowerUpHandlerEnd:
-LEE39:  lda #$03            ;Get next data byte(Always #$00).
-LEE3B:  bne ChooseHandlerRoutine  ;Branch always to exit handler routines.
+LEE39:  lda #$03                    ;Get next data byte(Always #$00).
+LEE3B:  jmp ChooseHandlerRoutine 
         ; safe
 .scope
     CheckForItem:
-        ldy NumUniqueItems              ;
+        ldy NumUniqueItems 
         beq CheckForItemClcAndExit      ;Samus has no unique items. Load item and exit.
         _loop:
-            lda $07                     ;
+            lda $07 
             cmp NumUniqueItems,y        ;Look for lower byte of unique item.
-            bne _next                   ;
+            bne _next 
                 lda $06                 ;Look for upper byte of unique item.
-                cmp DataSlot,y          ;
+                cmp DataSlot,y 
                 beq CheckForItemExit    ;Samus already has item. Branch to exit.
         _next:
-            dey                         ;
-            dey                         ;
+            dey 
+            dey 
             bne _loop                   ;Loop until all Samus' unique items are checked.
 
     CheckForItemClcAndExit:
@@ -8819,7 +8839,7 @@ PrepareItemID:
     sta $09                 ;Store item type.
     lda MapPosX 
 
-LEE41:  
+PrepareDoorId:  
     sta $07                 ;Store item X coordinate.
     lda MapPosY 
     sta $06                 ;item y position before writing to unique item history.
@@ -8899,7 +8919,7 @@ ChooseHandlerRoutine_Trampoline:
 LoadElevator:
 ElevatorHandler:
     lda ElevatorStatus
-    bne SetATo2AndJumpToHandlerRoutine      ; exit if elevator already present
+    bne ElevatorHandlerExit      ; exit if elevator already present
         iny                     ; Set Y == 1
         lda ($00),y
         sta $030F + $20
@@ -8921,17 +8941,8 @@ ElevatorHandler:
         lda #$23
         sta $0303 + $20         ; elevator frame
 
-SetATo2AndJumpToHandlerRoutine:
-    lda #$02
-    bne ChooseHandlerRoutine_Trampoline              ;Branch always.
-
-; Tourian Only
-CannonHandler:
-LEEA6:
-    ; The only time we will ever even get here is in bank 3
-    ; so no need to guard here
-    jsr Bank03_Cannon_Handler 
-*   jmp SetATo2AndJumpToHandlerRoutine                ;($EDD6)Exit handler routines.
+    ElevatorHandlerExit:
+        rts
 
 ; Tourian Only
 MotherBrainHandler:
@@ -8964,75 +8975,6 @@ LEEAE:
 SetATo1AndJumpToHandlerRoutine:  
     lda #$01
     bne ChooseHandlerRoutine_Trampoline
-
-; Tourian Only
-LoadRoomZebetite:
-    jsr Bank03_ZeebititeHandler     ; X = $00, $08, $10, $18, or $20
-
-    txa
-    lsr                             ; Slot offsets are even, so C = 0
-    adc #$3C                        ; Existing Zebetite history ID
-    sta $07
-
-    lda #$00
-    sta $06
-
-    jsr CheckForItem
-    bcc RoomZebetiteDone            ; Intact. Structure $13 drew the barrier.
-
-        lda #$00
-        sta $0758,x                 ; Destroyed. Disable its collision slot.
-
-        lda $0759,x                 ; Barrier address in this room's nametable RAM
-        sta $02
-
-        lda $075A,x
-        sta $03
-
-        ldy #$61                    ; Bottom-right tile of the 2-by-4 barrier
-    RoomZebetiteClearRow:
-        lda #$FF
-        sta ($02),y
-        dey
-        sta ($02),y
-        tya
-        sec
-        sbc #$1F                     ; Right tile of the preceding row
-        tay
-        bcs RoomZebetiteClearRow
-
-RoomZebetiteDone:
-    lda #$01                        ; This room feature consumed one byte
-    jmp SetupNextRoomFeature
-
-; Tourian Only
-RinkaHandler:
-    jsr Bank03_Rinka_Handler 
-    jmp SetATo1AndJumpToHandlerRoutine
-
-PaletteHandler:
-LEEFA:
-    lda ScrollDir
-    sta $91
-    bne SetATo1AndJumpToHandlerRoutine
-
-    ; Probably don't need these, but I don't really know 
-    AnotherItem:
-        lda ($00),y 
-        cmp #$FF    
-        bne LEF09   
-            pla         
-            pla         
-            rts         
-    
-    LEF09:
-        ;clc                
-        adc $00            
-        sta $00            
-        bcc Exit102       
-        inc $01            
-    Exit102:
-        rts
 
 ;----------------------------------[ Draw structure routines ]----------------------------------------
 .scope
@@ -9296,13 +9238,28 @@ CollisionDetection:
     lda BulletActionCacheTable, x
     sta BulletSlotCache + $D0
 
+    lda ObjectHi + $D0
+    eor PPUCNT0ZP
+    and #$01
+    sta BulletNTCache + $D0
+
     ldx ObjAction + $E0
     lda BulletActionCacheTable, x
     sta BulletSlotCache + $E0
 
+    lda ObjectHi + $E0
+    eor PPUCNT0ZP
+    and #$01
+    sta BulletNTCache + $E0
+
     ldx ObjAction + $F0
     lda BulletActionCacheTable, x
     sta BulletSlotCache + $F0
+
+    lda ObjectHi + $F0
+    eor PPUCNT0ZP
+    and #$01
+    sta BulletNTCache + $F0
 
     lda #$FF
     sta SamusHitReaction
@@ -9379,9 +9336,7 @@ MemuCollisionLoop:
         lda ObjectX,y
         sta $08
 
-        lda ObjectHi,y
-        eor PPUCNT0ZP
-        anc #$01
+        lda BulletNTCache, y  
         sta $0A
 
         lda #$04
@@ -9440,9 +9395,9 @@ DoBulletEnemyCollisions:
 
 EnemyCollisionLoop:
     lda EnStatus,x       ; slot active?
-    beq NextEnemy          ; branch if not
-    cmp #$03
-*   beq NextEnemy      ; next slot
+    beq NextEnemy        ; branch if not
+        cmp #$03
+*       beq NextEnemy    ; next slot
     
 ;GetXEnemyRoomPosition_07_09_0B:  
     lda EnYRoomPos,x
@@ -9477,9 +9432,7 @@ EnemyCollisionLoop:
             lda ObjectX,y
             sta $08
 
-            lda ObjectHi,y
-            eor PPUCNT0ZP
-            anc #$01
+            lda BulletNTCache, y 
             sta $0A
 
             lda EnRadY,x
@@ -9506,9 +9459,14 @@ CheckEnemyCollisionWithSamus:
     and #$08
     ora SamusBlinkFrames
     bne NextEnemy
-        ; y == 0 here
-        ; carry == 0 here
-        jsr DistFromXEnemyToSamus
+
+        lda EnRadY,x
+        adc SamusObjRadY
+        sta $04
+
+        lda EnRadX,x
+        adc #$04        ;SamusObjRadX always == 4
+        sta $05
         jsr GetSamusCoordData_06_08_0A
         jsr LF1FA
         bcs NextEnemy
@@ -9611,7 +9569,6 @@ BombKnockbackLoop:
     cpx #$C0
     bne BombKnockbackLoop
 
-; 14 scanlines
 SubtractHealth_Trampoline:
     lda HealthLoChange
     ora HealthHiChange
@@ -9630,22 +9587,6 @@ GetSamusCoordData_06_08_0A:
     eor PPUCNT0ZP
     anc #$01
     sta $0A
-
-    rts
-
-; TODO: Maybe inline
-DistFromXEnemyToSamus:
-    lda EnRadY,x
-    ;clc
-    adc SamusObjRadY
-    sta $04
-
-    lda EnRadX,x
-    ;clc
-    ;adc SamusObjRadX
-    adc #$04        ;SamusObjRadX always == 4
-    sta $05
-
 Exit21:
     rts
 
@@ -9974,7 +9915,7 @@ StartUpdateEnemyAnimation:
         lda EnStatus,X
         cmp #$02
         bne Start_Special_Attrs
-            jsr $8058
+            jsr HandleCommonBankEnemyUpdate
 
 Start_Special_Attrs:
     ldx PageIndex
@@ -10509,7 +10450,7 @@ LF6B9:
         ror
         eor $0403,x
         bpl +
-            jsr $81DA
+            jsr ComeBackAndNameThisLater_7
 
 *   lda #$FB
 
@@ -10547,7 +10488,7 @@ LF6B9:
     ror
     eor $0402,x
     bpl Exit_47
-        jmp $820F
+        jmp ComeBackAndNameThisLater
     ; safe
 
 LF75B:
@@ -10695,7 +10636,7 @@ LF699:
         bmi +
             lsr
             bcc ++
-            jsr $81D1       ; Something in common
+            jsr ComeBackAndNameThisLater_6    ; Something in common
             jmp ++
 
     *   and #$04
@@ -10903,11 +10844,23 @@ EnvEnemyUpdateRoutine_2:
     INY
 
     lda ($0A),y
-    pha
-        jsr $8296           ; Doesn't clobber X
+    pha 
+        asl 
+        php 
+            lsr 
+            lsr 
+            lsr 
+            lsr 
+            lsr 
+        plp 
+        bcc +
+            eor #$FF
+            adc #$00
+    *   sta $00
+
         sta $0402,x 
     pla
-    jsr $832F           ; Doesn't clobber X
+    jsr ComeBackAndNameThisLater_4          ; Doesn't clobber X
 
     STA $0403,x
     TAY
@@ -11571,17 +11524,47 @@ ChooseRoutine:
     STA CodePtr+1
     JMP (CodePtr)
 
-;-----------------------------------------------[ TABLES ]--------------------------------------------
 
-TourianGFXTable:
-    .byte [$1C * 7 + 6] 
-    .byte [$1A * 7 + 6] 
-    .byte [$0E * 7 + 6]
-    ;.byte [$0D * 7 + 6], Getting rid of the Japanese font
-    .byte [$0C * 7 + 6]
-    .byte [$0B * 7 + 6]
-    .byte [$0A * 7 + 6]
-    .byte [$05 * 7 + 6]
+; ---------------------------------------[ Draw Cannon Custom Routine ] -----------------------------------------
+; The general renderer handles the asymmetric radius test at the scroll seam.
+TourianDrawCannonInterior:
+    sta ScreenXPos
+
+    lda #$07
+    sta EnRadY + $E0
+    sta EnRadX + $E0
+    lda EnAttr_05 + $E0
+    ora #$02
+    sta EnAttr_05 + $E0
+
+    ldx SpritePagePos
+    lda EnYRoomPos + $E0
+    sec
+    sbc ScrollY
+    sta ScreenYPos
+
+    clc
+    adc TourianCannonOffsetY - $06,y
+    sta SpriteRAM,x
+    lda TourianCannonTile - $06,y
+    sta SpriteRAM + 1,x
+    lda TourianCannonAttribute - $06,y
+    sta SpriteRAM + 2,x
+    lda ScreenXPos
+    clc
+    adc TourianCannonOffsetX - $06,y
+    sta SpriteRAM + 3,x
+
+    txa
+    sbx #$FC
+    stx SpritePagePos
+    lda #$00
+    rts
+
+TourianCannonAtEdge:
+    jmp SomethingAboutMovement
+
+;-----------------------------------------------[ TABLES ]--------------------------------------------
 
 RidleyGFXTable:
     .byte [$13 * 7 + 6] 
@@ -11920,7 +11903,7 @@ Div16Table:
 ;   If zero, skip checking for bullet collisions
 ;   For all of the bullet ObjActions that matter, it returns that action in case I can find some other place to use it
 BulletActionCacheTable:
-    .byte $00, $01, $02, $03, $00, $00, $00, $07, $08, $00, $0A, $0B
+    .byte $00, $01, $02, $03, $00, $00, $00, $07, $00, $00, $0A, $0B
 
 ; Assumes not zero so should be used with a -1 like "lda HighestSetBitTable - $01, X"
 ; This should make binary searches easier in the sound engine

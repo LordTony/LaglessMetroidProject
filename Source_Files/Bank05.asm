@@ -342,7 +342,7 @@ Bank05_L98AA:  BMI $98CA
 Bank05_L98AC:  LDA $6AF4,X
 Bank05_L98AF:  CMP #$02
 Bank05_L98B1:  BNE $98CA
-Bank05_L98B3:  JSR $833F
+Bank05_L98B3:  JSR ComeBackAndNameThisLater_5
 Bank05_L98B6:  PHA 
 Bank05_L98B7:  JSR Common_Collision_Func
 Bank05_L98BA:  STA $05

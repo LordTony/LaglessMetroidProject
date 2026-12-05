@@ -4,37 +4,25 @@
 .scope
 ; Code Cave  (~ 70 bytes, reachable from Bank 01-05)
 
-.advance Common_Struct_00
+Common_Struct_00:
     .byte $48, $01
     .byte $48, $00
     .byte $FF
 
-.advance TwosCompliment
+TwosCompliment:
     EOR #$FF            ;
     CLC                 ;The following routine returns the twos-->
     ADC #$01            ;compliment of the value stored in A.
     RTS                 ;
 
-; TODO: Called once. Inline
-.advance Common_UpdateEnAttr_05
-    ora EnAttr_05,x
-    sta EnAttr_05,x
-    rts
-
-; TODO: Called once. Inline
-.advance Common_LF74B
-    ldy EnDataIndex,x
-    lda $968B,y
-    rts
-
-.advance GrowRadiusX
+GrowRadiusX:
     ;ldx PageIndex
     lda EnRadX,x
     ;clc                ; We know the carry flag always set here
     adc #$07
     jmp _RadiusXSharedPart
 
-.advance ShrinkRadiusX
+ShrinkRadiusX:
     ;ldx PageIndex
     ;lda #$00       ; The only place this is called sets A to 0 already
     ;sec            ; The only place this is called set the carry flag
@@ -46,7 +34,7 @@ _RadiusXSharedPart:
     jmp Bank07_LE89B
     ; safe
 
-.advance DoSomethingToFrameCount
+DoSomethingToFrameCount:
     txa
     lsr
     lsr
@@ -56,8 +44,7 @@ _RadiusXSharedPart:
 DoSomethingToFrameCountExit:
     rts
 
-; Move to Common?
-.advance BankEnemyCommonHelper
+BankEnemyCommonHelper:
     jsr Bank07_LF844
     lda $965B,y
     cmp EnResetAnimIndex,x
@@ -65,7 +52,7 @@ DoSomethingToFrameCountExit:
         jmp Bank07_LFBB9
     ; safe
 
-.advance Bank_Enemy_Dispatch_Tbl_Hi
+Bank_Enemy_Dispatch_Tbl_Hi:
     .byte >[Bank_Enemy_Dispatch_0_And_5 - 1]      ; 000
     .byte >[Bank_Enemy_Dispatch_1_And_4 - 1]      ; 001
     .byte >[Bank_Enemy_Dispatch_2_And_3 - 1]      ; 010
@@ -75,7 +62,7 @@ DoSomethingToFrameCountExit:
     .byte >[Bank_Enemy_Dispatch_6_And_7 - 1]      ; 110
     .byte >[Bank_Enemy_Dispatch_6_And_7 - 1]      ; 111
 
-.advance Bank_Enemy_Dispatch_Tbl_Lo
+Bank_Enemy_Dispatch_Tbl_Lo:
     .byte <[Bank_Enemy_Dispatch_0_And_5 - 1]
     .byte <[Bank_Enemy_Dispatch_1_And_4 - 1]
     .byte <[Bank_Enemy_Dispatch_2_And_3 - 1]
@@ -85,7 +72,7 @@ DoSomethingToFrameCountExit:
     .byte <[Bank_Enemy_Dispatch_6_And_7 - 1]
     .byte <[Bank_Enemy_Dispatch_6_And_7 - 1]
 
-.advance $8058
+HandleCommonBankEnemyUpdate:
 _L8067:  JSR _L8244
 _L806A:  LDA $00
 _L806C:  BPL ++
@@ -118,19 +105,23 @@ _L80AB:  DEC $66
 _L80AD:  BNE -
 _L80AF:* RTS
 
-_L80B0:  LDY EnDataIndex,X
-_L80B3:  LDA $977B,Y
-_L80B6:  ASL                     ;*2 
-_L80B7:  RTS
+_L80B0:  
+LDY EnDataIndex,X
+LDA $977B,Y
+ASL                     ;*2 
+RTS
 
-; TODO: Called once, inline
+; TODO: Called once, but branchy, attempt to inline
 _L80B8:  LDX PageIndex
 _L80BA:  BCS _L80FA
 _L80BC:  LDA $0405,X
 _L80BF:  BPL _L80C7
 _L80C1:  JSR _L81FC
 _L80C4:  JMP _L80F6
-_L80C7:  JSR _L80B0
+_L80C7:
+LDY EnDataIndex,X
+LDA $977B,Y
+ASL 
 _L80CA:  BPL _L80EA
 _L80CC:  LDA $6B03,X
 _L80CF:  BEQ _L80C1
@@ -164,7 +155,11 @@ _L80FF:  LDA $0405,X
 _L8102:  BPL _L810A
 _L8104:  JSR _L81FC
 _L8107:  JMP _L812F
-_L810A:  JSR _L80B0
+
+_L810A:
+LDY EnDataIndex,X
+LDA $977B,Y
+ASL 
 _L810D:  BPL _L8123
 _L810F:  LDA $6B03,X
 _L8112:  BEQ _L8104
@@ -250,14 +245,16 @@ _L81B0:  RTS
 
 _L81B1: 
     LDA #$20
-    JSR Common_UpdateEnAttr_05
+    ora EnAttr_05,x
+    sta EnAttr_05,x
     LDA #$00
     STA $6AFE,X
     RTS
 
 _L81C0: 
     LDA #$20
-    JSR Common_UpdateEnAttr_05
+    ora EnAttr_05,x
+    sta EnAttr_05,x
     LDA #$00
     STA $6AFF,X
     RTS
@@ -268,15 +265,13 @@ _L81CC:  LDA #$01
 _L81CE:
     EOR $0405,X
     STA $0405,X
-nop
-nop
 
-.advance $81D1                  ; Called in Bank 07 only
+ComeBackAndNameThisLater_6:                 ; Called in Bank 07 only
 _L81D1:  LDA $6AFF,X
 _L81D4:  JSR TwosCompliment
 _L81D7:  STA $6AFF,X
 
-.advance $81DA                  ; Called in Bank 07 only
+ComeBackAndNameThisLater_7:                  ; Called in Bank 07 only
 _L81DA:  JSR _L81F6
 _L81DD:  BNE _L81F5
 _L81DF:  JSR _L80B0
@@ -290,21 +285,24 @@ _L81EF:  SBC $0403,X
 _L81F2:  STA $0403,X
 _L81F5:  RTS
 
-_L81F6:  JSR Common_LF74B
+_L81F6:
+    ldy EnDataIndex,x
+    lda $968B,y
 _L81F9:  AND #$20
 _L81FB:  RTS
 
 _L81FC:  JSR _L81F6
 _L81FF:  BNE _L81F5
 _L8201:  LDA #$04
-_L8203:  JSR _L856B
+_L856B:  EOR $0405,X
+_L856E:  STA $0405,X
 
-.advance NegateEnemyYAcceleration
+NegateEnemyYAcceleration:
 _L8206:  LDA $6AFE,X
 _L8209:  JSR TwosCompliment
 _L820C:  STA $6AFE,X
 
-.advance $820F                  ; Called in Bank 07 only
+ComeBackAndNameThisLater:                  ; Called in Bank 07 only
 _L820F:  JSR _L81F6
 _L8212:  BNE _L822A
 _L8214:  JSR _L80B0
@@ -334,10 +332,11 @@ _L823E:  LDA $96DC,Y
 _L8241:  STA $82
 _L8243:  RTS
 
-.advance $8244          ; called in Bank 01 and Bank 02
+ComeBackAndNameThisLater_2:         ; called in Bank 01 and Bank 02
 _L8244:  JSR _L80B0
 _L8247:  BPL _L824C
 _L8249:  JMP _L833F
+
 _L824C:  LDA $0405,X
 _L824F:  AND #$20
 _L8251:  EOR #$20
@@ -362,7 +361,8 @@ _L8275:  LDA #$00
 _L8277:  STA EnCounter,X
 _L827A:  BEQ _L8258
 _L827C:  JMP _L8312
-
+        ; safe
+        
 _L827F:  SEC 
 _L8280:  SBC EnDelay,X
 _L8283:  BNE _L8290
@@ -376,11 +376,13 @@ _L8290:  INC EnDelay,X
 _L8293:  INY 
 _L8294:  LDA ($81),Y
 
-; Doesn't clobber X or Y
-.advance $8296          ; called in bank 07
 _L8296:  ASL 
 _L8297:  PHP 
-_L8298:  JSR _Adiv32              ;($C2BE)Divide by 32.
+        lsr
+        lsr
+        lsr
+        lsr
+        lsr
 _L829B:  PLP 
 _L829C:  BCC _L82A2
 _L829E:  EOR #$FF
@@ -441,7 +443,7 @@ _L830F:  STA $0405,X
 _L8312:  JSR _L81B1
 _L8315:  BEQ _L82A2     ; branch always
 
-.advance $8318          ; called in Bank01 and Bank04       ; This is off by one now
+ComeBackAndNameThisLater_3:        ; called in Bank01 and Bank04       ; This is off by one now
 _L8318:  JSR _L80B0
 _L831B:  BPL _L8320
 _L831D:  JMP Common_Collision_Func
@@ -454,7 +456,7 @@ _L8329:  LDY EnCounter,X
 _L832C:  INY 
 _L832D:  LDA ($81),Y
 
-.advance $832F  ; Called in Bank 07 - Reworked to not clobber X
+ComeBackAndNameThisLater_4:         ; Called in Bank 07, Fall Through from above - Reworked to not clobber X
 _L832F:
     AND #$0F
     CMP #$08
@@ -465,7 +467,8 @@ _L833C:
     STA $00
     RTS
 
-.advance $833F          ; called in lots of banks. Will need to update the ptrs
+ComeBackAndNameThisLater_5:
+                                        ; called in lots of banks.
 _L833F:  LDY #$0E
 _L8341:  LDA $6AFE,X
 _L8344:  BMI _L835E
@@ -505,57 +508,59 @@ _L8392:  STA $00
 _L8394:  RTS
 
 ; This is that swooper bird thing
-.advance Common_Collision_Func
-_L839B:  LDA #$0E
-_L839D:  STA $01
-_L839F:  STA $03
+Common_Collision_Func:
+    ldy #$00
+    sty $02
+    lda $6AFF,x
+    bpl _AddHorizontalAcceleration
+        dey 
+_AddHorizontalAcceleration:
+    clc
+    adc $0407,x
+    sta $0407,x
+    sta $04
 
-_L83A1:  LDA $0407,X
-_L83A4:  CLC 
-_L83A5:  ADC $6AFF,X
-_L83A8:  STA $0407,X
-_L83AB:  STA $04
+    tya
+    ldy #$0E
+    sty $03
 
-; HCSS - simple before and after
-_L83AD:  LDA #$00
-_L8397:  STA $00
-_L8399:  STA $02
+    adc $0403,x
+    sta $0403,x
+    bpl _HorizontalMagnitude
 
-_L83AF:  LDY $6AFF,X
-_L83B2:  BPL _L83B6
-_L83B4:  LDA #$FF
+        inc $10
+        ldy #$F2 
 
-_L83B6:  ADC $0403,X
-_L83B9:  STA $0403,X
-_L83BC:  TAY 
-_L83BD:  BPL _L83D0
-_L83BF:  LDA #$00
-_L83C1:  SEC 
-_L83C2:  SBC $0407,X
-_L83C5:  STA $04
-_L83C7:  LDA #$00
-_L83C9:  SBC $0403,X
-_L83CC:  TAY 
-_L83CD:  JSR Bank07_LE449
+        lda #$00
+        sec
+        sbc $04
+        sta $04
 
-_L83D0:  LDA $04
-_L83D2:  CMP $02
-_L83D4:  TYA 
-_L83D5:  SBC $03
-_L83D7:  BCC _L83E3
-_L83D9:  LDA $00
-_L83DB:  STA $0407,X
-_L83DE:  LDA $01
-_L83E0:  STA $0403,X
+        lda #$00
+        sbc $0403,x 
 
-_L83E3:  LDA $6AFD,X
-_L83E6:  CLC 
-_L83E7:  ADC $0407,X
-_L83EA:  STA $6AFD,X
-_L83ED:  LDA #$00
-_L83EF:  ADC $0403,X
-_L83F2:  STA $00
-_L83F4:  RTS
+_HorizontalMagnitude:
+    sty $01 
+    tay 
+    cmp #$0E
+    bcc _ApplyHorizontalSpeed
+
+        lda #$00
+        sta $0407,x
+
+        lda $01
+        sta $0403,x
+
+_ApplyHorizontalSpeed:
+    lda $6AFD,x
+    clc
+    adc $0407,x
+    sta $6AFD,x
+
+    lda #$00
+    adc $0403,x
+    sta $00
+    rts
 
 Bank_Enemy_Dispatch_6_And_7:
 ;_L83F5:  LDX PageIndex
@@ -672,6 +677,7 @@ _L84C5:  BNE _L84DA
 _L84C7:  LDA ScrollDir
 _L84C9:  CMP #scrolldir_Left
 _L84CB:  BCC _L84DA
+
 _L84CD:  LDA ScrollX
 _L84CF:  BEQ _L84D4
 _L84D1:  JSR _L8563
@@ -757,16 +763,13 @@ _L8566:  EOR PPUCNT0ZP
 _L8568:  AND #$01
 _L856A:  RTS
 
-_L856B:  EOR $0405,X
-_L856E:  STA $0405,X
-_L8571:  RTS
 ;---------------------------------[ Object animation data tables ]----------------------------------
 
 ;The following tables are indices into the FramePtrTable that correspond to various animations. The
 ;FramePtrTable represents individual frames and the entries in ObjectAnimIdxTbl are the groups of
 ;frames responsible for animaton Samus, her weapons and other objects.
 
-.advance ObjectAnimIdxTbl
+ObjectAnimIdxTbl:
 
 ;Samus run animation.
 _L8572:  .byte $03, $04, $05, $00
@@ -878,7 +881,7 @@ _L8603:  .byte $67, $67, $67, $68, $68, $69, $F7, $00
 ;The above animation pointers provide an index into the following table
 ;for the animation sequences.
 
-.advance FramePtrTable_Hi
+FramePtrTable_Hi:
 
     .byte >_Frame_SamusRun1, >_Frame_SamusRun1, >_Frame_SamusRun1, >_Frame_SamusRun1, >_Frame_SamusRun2, >_Frame_SamusRun3, >_Frame_SamusFacingForward, >_Frame_SamusFacingForward 
     .byte >$8818, >$882C, >$882C, >$882C, >$882C, >$883E, >$8851, >$8863
@@ -895,8 +898,7 @@ _L8603:  .byte $67, $67, $67, $68, $68, $69, $F7, $00
     .byte >$8AC4, >$8AC4, >$8AC4, >$8AC4, >$8AC4, >$8AC4, >$8AD8, >$8AE9
     .byte >$8AF3, >$8B03
 
-
-.advance FramePtrTable_Lo
+FramePtrTable_Lo:
 
     .byte <_Frame_SamusRun1, <_Frame_SamusRun1, <_Frame_SamusRun1, <_Frame_SamusRun1, <_Frame_SamusRun2, <_Frame_SamusRun3, <_Frame_SamusFacingForward, <_Frame_SamusFacingForward 
     .byte <$8818, <$882C, <$882C, <$882C, <$882C, <$883E, <$8851, <$8863
@@ -916,16 +918,20 @@ _L8603:  .byte $67, $67, $67, $68, $68, $69, $F7, $00
 ;The following table provides pointers to data used for the placement of the sprites that make up
 ;Samus and other non-enemy objects.
 
-.advance PlacePtrTable_Hi
+;_L8749 => _L8707
 
-    .byte >$8701, >$871F, >$872B, >$8737, >$8747, >$8751, >$86FD, >$875D
-    .byte >$8775, >$878D, >$8791, >$8799, >$87A5, >$8749, >$87B1
+;.advance PlacePtrTable_Hi
+;
+;    .byte >$8701, >$871F, >$872B, >$8737, >$8747, >$8751, >_L86FD, >$875D
+;    .byte >$8775, >$878D, >$8791, >$8799, >$87A5, >$8749, >$87B1
+;
+PlacePtrTable_Lo:
 
-.advance PlacePtrTable_Lo
+    .byte <_L8701, <_L871F, <_L872B, <_L8737, <_L8747, <_L8751, <_L86FD, <_L875D 
+    .byte <_L8775, <_L878D, <_L8791, <_L8799, <_L87A5, <_L8749, <_L87B1
 
-    .byte <$8701, <$871F, <$872B, <$8737, <$8747, <$8751, <$86FD, <$875D
-    .byte <$8775, <$878D, <$8791, <$8799, <$87A5, <$8749, <$87B1
 
+.advance $8700
 ;------------------------------[ Sprite placement data tables ]-------------------------------------
 
 ;Sprite placement data. The placement data is grouped into two byte segments. The first byte is the
@@ -983,8 +989,12 @@ _L86FD:  .byte $E8, $FC, $EA, $FC
 ;          |        |        |        |
 ;          |       8|       9|       A|
 ;          +--------+--------+--------+
-;              +--0--+   +--1--+   +--2--+   +--3--+   +--4--+   +--5--+   +--6--+   +--7--+
-_L8701:  .byte $F0, $F8, $F0, $00, $F8, $F0, $F8, $F8, $F8, $00, $00, $F8, $00, $00, $00, $08
+;              +--0--+   +--1--+   +--2--+
+_L8701:  .byte $F0, $F8, $F0, $00, $F8, $F0
+
+;              +--3--+   +--4--+   +--5--+   +--6--+   +--7--+
+_L8749:  .byte $F8, $F8, $F8, $00, $00, $F8, $00, $00, $00, $08         ; This is an interwoven table
+
 ;              +--8--+   +--9--+   +--A--+   +--B--+   +--C--+   +--D--+   +--E--+
 _L8711:  .byte $08, $F8, $08, $00, $08, $08, $F8, $F4, $F8, $F6, $EC, $F4, $EE, $F4
 
@@ -1053,7 +1063,7 @@ _L8747:  .byte $FC, $FC
 ;          |       2|       3|
 ;          +--------+--------+
 ;              +--0--+   +--1--+   +--2--+   +--3--+
-_L8749:  .byte $F8, $F8, $F8, $00, $00, $F8, $00, $00
+;_L8749:  .byte $F8, $F8, $F8, $00, $00, $F8, $00, $00
 
 ;Door frames.
 ;          +--------+
@@ -1274,6 +1284,7 @@ _L87C1:  .byte $F0, $F8, $F0, $00, $F8, $F0, $F8, $F8, $F8, $00
 ;current frame.  The second byte is saved as the object's y radius and the third byte is saved
 ;as the object's x radius.
 
+.advance $87CB
 ;Samus run.
 _Frame_SamusRun1:
 _L87CB:  .byte $40, $0F, $04, $00, $01, $FD, $20, $FE, $41, $40, $FD, $60, $20, $21, $FE, $FE
@@ -1468,13 +1479,6 @@ _L8A8E:  .byte $0D, $03, $03, $3F, $FD, $40, $3F, $FD, $00, $4F, $FD, $40, $4F, 
 ;Skree burrow.
 _L8A9C:  .byte $34, $04, $04, $F2, $FF
 
-_Adiv32:
-    lsr
-    lsr
-    lsr
-    lsr
-    lsr
-    rts
 .advance $8AC4
 
 ;Kraid statue.
@@ -1498,7 +1502,7 @@ _L8B03:  .byte $0C, $04, $10, $FD, $00, $57, $18, $FD, $40, $18, $57, $FD, $C0, 
 
 ;This function is called once when Samus first enters a door.
 
-.advance SamusEnterDoor
+SamusEnterDoor:
 
 _L8B1B:  STA CrntMslePickups     ;
 _L8B1D:  STA CrntEnrgyPickups    ;Reset current missile and energy power-up counters.
@@ -1522,13 +1526,11 @@ _L8B3D:  LDA ScrollY             ;Is room centered on screen?-->
 _L8B3F:  BEQ +++++               ;If so, branch.
 _L8B41:  LDA $FF                 ;
 _L8B43:  EOR SamusObjectHi            ;Get inverse of Samus' current nametable.
-         nop 
 _L8B46:  LSR                     ;
 _L8B47:  BCC +++                 ;If Samus is on nametable 3, branch.
 _L8B49:  BCS ++                  ;If Samus is on nametable 0, branch to decrement x.
 _L8B4B:* LDX #$02                ;Samus is currently scrolling horizontally.
 _L8B4D:  LDA SamusObjectX             ;Is Samus entering a left hand door?-->
-         nop 
 _L8B50:  BPL ++                  ;If so, branch.
 _L8B52:* DEX                     ;
 _SetDoorEntryInfo:
@@ -1559,8 +1561,7 @@ _L8B78:  RTS                     ;
 
 ;----------------------------------------------------------------------------------------------------
 
-; HCSS - big win here
-.advance DoorHandler
+DoorHandler:
 
     ldy ObjAction + $B0
     beq +
@@ -1661,21 +1662,17 @@ _L8BFB:  SEC
 _L8BFC:  SBC #$03
 _L8BFE:  JMP _L8C7E
 ; Safe
-
-         nop 
          
 _DoorHandlerRoutine3:
 _L8C01:  LDA DoorStatus
 _L8C03:  BEQ _L8C1D
 
 _L8C05:  LDA SamusObjectHi
-         nop 
 _L8C08:  EOR ObjectHi,x
 _L8C0B:  LSR 
 _L8C0C:  BCS _L8C1D
 
 _L8C0E:  LDA SamusObjectX
-         nop 
 _L8C11:  EOR ObjectX, x
 _L8C14:  BMI _L8C1D
 
