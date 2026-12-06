@@ -1573,11 +1573,10 @@ _LoadMusicInitFlags:
 _DispatchMusicFlags:
     sta CurrentSFXFlags
 
-    lda #CHN_NOISE
+    lda #CHN_NOISE          ; CHN_NOISE == $00
     sta ChannelType
 
     bit CurrentSFXFlags
-
     bmi _MusicBit7                    ; Bit 7
     bvs _MusicBit6                    ; Bit 6
 
@@ -1586,31 +1585,25 @@ _DispatchMusicFlags:
     sta MusicInitIndex
 
     cmp #$04
-    beq _MusicDispatch03              ; Bit 3
+    beq _Music03Init                  ; Bit 3
 
     cmp #$05
-    beq _MusicDispatch02              ; Bit 2
+    beq _Music02Init                  ; Bit 2
 
     cmp #$07
-    beq _MusicDispatch03              ; Bit 0
-
-    jmp _Music00Init                  ; Bits 5, 4, 1
+    beq _Music03Init                  ; Bit 0
+    bne _Music00Init                  ; Bits 5, 4, 1
 
 _MusicBit7:
-    lda #$00
-    sta MusicInitIndex
-    jmp _Music04Init
+    ;lda #$00   
+    sta MusicInitIndex    ; A == #$00 here
+    bmi _Music04Init      ; N flag is still set here
 
 _MusicBit6:
     lda #$01
     sta MusicInitIndex
-    jmp _Music00Init
-
-_MusicDispatch03:
-    jmp _Music03Init
-
-_MusicDispatch02:
-    jmp _Music02Init
+    bne _Music00Init      ; Branch always
+    ; safe 
 
 _NoNewMusicFlags:
     lda #$FF

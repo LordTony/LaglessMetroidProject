@@ -121,11 +121,6 @@ Bank01_LACD0:
     .byte $01, $07 
     .byte $FF
 
-;Structure #$05
-Bank01_LACD7:
-    .byte $02, $31, $32
-    .byte $FF
-
 ;Structure #$06
 Bank01_LACDB:
     .byte $01, $08
@@ -183,12 +178,22 @@ Bank01_LAD1E:
     .byte $08, $08, $1C, $08, $35, $08, $35, $1C, $08
     .byte $FF
 
+; $5F, room $25 right wall and floor. Falls through to $0E.
+Bank01_Room25RightFloor:
+    .byte $08, $1E, $1E, $1C, $1C, $1E, $1E, $1E, $1E
+    .byte $48, $2B
+
 ;Structure #$0E
 Bank01_LAD28:
     .byte $08, $1E, $1E, $1C, $1C, $1E, $1E, $1E, $1E
     .byte $08, $1E, $1E, $1E, $1E, $1C, $1E, $1E, $1E
     .byte $08, $1C, $1E, $1E, $1E, $1E, $1E, $1C, $1E
     .byte $08, $1E, $1E, $1E, $1C, $1E, $1C, $1C, $1E
+    .byte $FF
+
+;Structure #$05
+Bank01_LACD7:
+    .byte $02, $31, $32
     .byte $FF
 
 ;Structure #$0F
@@ -309,11 +314,6 @@ Bank01_LAE42:
     .byte $44, $33
     .byte $FF
 
-;Structure #$21
-Bank01_LAE48:
-    .byte $01, $22
-    .byte $FF
-
 ;Structure #$22
 Bank01_LAE4B:
     .byte $03, $28, $0E, $08
@@ -352,30 +352,50 @@ Bank01_LAE8E:
     .byte $02, $3E, $3F
     .byte $FF
 
-Bank01_Struct_5A:
+;Structure #$30
+Bank01_LAEE4:
+    .byte $01, $17
+Bank01_Struct_48:
+    .byte $01, $17
+Bank01_Struct_49:
+    .byte $01, $17
+    .byte $01, $17
+    .byte $FF
+
+;Structure #$31
+Bank01_LAEED:
+    .byte $01, $24
+    .byte $FF
+
+; Room $26 left ceiling and wall, ending with the two rows from $27.
+Bank01_Room26Rock:
+	.byte $08, $1E, $1E, $1C, $1C, $1E, $1E, $1E, $1E
+	.byte $08, $1E, $1E, $1E, $1E, $1C, $1E, $1E, $1E
+	.byte $08, $1C, $1E, $1E, $1E, $1E, $1E, $1C, $1E
+	.byte $08, $1E, $1E, $1E, $1C, $1E, $1C, $1C, $1E
+	.byte $08, $2B, $03, $03, $2B, $03, $03, $03, $2B
+	.byte $08, $1E, $1E, $1C, $1C, $1E, $1E, $33, $33
+	.byte $08, $2B, $03, $03, $2B, $03, $03, $03, $2B
     .byte $08, $1C, $1E, $1E, $1E, $1E, $1E, $1C, $1E
+
 ;Structure #$27
 Bank01_LAE92:
     .byte $48, $1E
     .byte $48, $1E
     .byte $FF
 
+; $29, room $23 left post. The shaft is also structure $28.
+Bank01_Room23TallPost:
+    .byte $01, $3E
 ;Structure #$28
 Bank01_LAEA5:
     .byte $01, $1F
     .byte $01, $1F
     .byte $01, $1F
-;Structure #$33
-Bank01_Struct_33:
     .byte $01, $1F
 ;Structure #$2F
 Bank01_LAEE1:
     .byte $01, $1F
-    .byte $FF
-
-;Structure #$29
-Bank01_LAEB0:
-    .byte $01, $3E
     .byte $FF
 
 ;Structure #$2A
@@ -384,6 +404,9 @@ Bank01_LAEB3:
     .byte $04, $2E, $2E, $2E, $2A
     .byte $FF
 
+; $46, room $25 right ledge. Falls through to $2B.
+Bank01_Room25Ledge:
+    .byte $08, $1E, $1E, $1C, $1C, $1E, $1E, $1E, $1E
 ;Structure #$2B
 Bank01_LAEBE:
     .byte $08, $2B, $03, $03, $2B, $03, $03, $03, $2B
@@ -406,21 +429,6 @@ Bank01_LAEDE:
     .byte $01, $2F
     .byte $FF
 
-;Structure #$30
-Bank01_LAEE4:
-    .byte $01, $17
-Bank01_Struct_48:
-    .byte $01, $17
-Bank01_Struct_49:
-    .byte $01, $17
-    .byte $01, $17
-    .byte $FF
-
-;Structure #$31
-Bank01_LAEED:
-    .byte $01, $24
-    .byte $FF
-
 ; BONUS STRUCTS ;
 
 ;Structure #$32
@@ -436,10 +444,6 @@ Bank01_Struct_35:
 	.byte $42, $1E
 	.byte $42, $1E
 	.byte $FF
-
-Bank01_Struct_37:
-    .byte $06, $1E, $1E, $1C, $1C, $1E, $1E
-    .byte $FF
 
 Bank01_Struct_38:
     .byte $07, $1E, $1E, $1C, $1C, $1E, $1E, $1E
@@ -475,6 +479,11 @@ Bank01_Struct_3C:
     .byte $02, $08, $34
     .byte $FF
 
+;Structure #$1F (4 rows down to 1)
+Bank01_Struct_40:
+    .byte $44, $1D
+    .byte $FF
+
 ; Shortened #$0B (5 rows down to 2)
 Bank01_Struct_3D:
     .byte $42, $36
@@ -495,11 +504,6 @@ Bank01_Struct_3F:
 	.byte $01, $33
     .byte $FF
 
-;Structure #$1F (4 rows down to 1)
-Bank01_Struct_40:
-    .byte $44, $1D
-    .byte $FF
-
 ;Structure #$0E (4 rows down to 3)
 Bank01_Struct_4E:
     .byte $08, $1E, $1E, $1C, $1C, $1E, $1E, $1E, $1E
@@ -507,15 +511,13 @@ Bank01_Struct_4E:
     .byte $08, $1C, $1E, $1E, $1E, $1E, $1E, $1C, $1E
     .byte $FF
 
+; $37, room $23 left cap and floor. Falls through to $45.
+Bank01_Room23LeftFloor:
+    .byte $02, $3E, $3F
 ;Structure #$0E (4 rows down to 2)
 Bank01_Struct_45:
     .byte $08, $1E, $1E, $1C, $1C, $1E, $1E, $1E, $1E
     .byte $08, $1E, $1E, $1E, $1E, $1C, $1E, $1E, $1E
-    .byte $FF
-
-;Structure #$0E (4 rows down to 1)
-Bank01_Struct_46:
-    .byte $08, $1E, $1E, $1C, $1C, $1E, $1E, $1E, $1E
     .byte $FF
 
 ;Structure #$15 (5 rows down to 4)
@@ -544,7 +546,6 @@ Bank01_Struct_4B:
 ;Based on Structure #$1E
 Bank01_Struct_4C:
     .byte $01, $34
-Bank01_Struct_59:
     .byte $01, $08
     .byte $FF
 
@@ -2295,7 +2296,7 @@ Bank01_LA6B1:
 Bank01_Room_0F_Left:
 	.byte $00, $1B
 	.byte $92, $19
-	.byte $C0, $59
+	.byte $C0, $36
 	.byte $D0, $00
 	.byte $FD
 	.byte $51, $85, $84			; Enemy
@@ -2690,7 +2691,7 @@ Bank01_Room_1B_Left:
 	.byte $97, $3F
 	.byte $A6, $15
 	.byte $B4, $3F
-	.byte $C2, $59
+	.byte $C2, $36
 	.byte $D0, $00
 	.byte $A0, $0B				; Order Matters
 	.byte $FD
@@ -2956,21 +2957,16 @@ Bank01_LAA20:
 Bank01_Room_23_Left:
 	.byte $00, $27
 	.byte $63, $29
-	.byte $73, $28
-	.byte $C0, $26
+	.byte $C0, $37
 	.byte $C6, $26
-	.byte $D0, $45
 	.byte $FD
 	.byte $01, $85, $63			; Enemy
 	.byte $FF
 
 Bank01_Room_23_Right:
 	.byte $08, $27
-	.byte $8B, $29
-	.byte $9B, $28
-	.byte $D8, $00
-	.byte $D9, $38
-	.byte $DE, $05
+	.byte $8B, $21
+	.byte $D8, $5A
 	.byte $FD
 	.byte $11, $05, $8B			; Enemy
 	.byte $21, $02, $6E			; Enemy
@@ -3019,22 +3015,18 @@ Bank01_LAAA4:
 
 Bank01_Room_25_Left:
 	.byte $00, $27
-	.byte $23, $24
-	.byte $52, $24
+	.byte $23, $4A
+	.byte $52, $5D
 	.byte $90, $33
-	.byte $94, $3F
-	.byte $B0, $0E
+	.byte $94, $59
 	.byte $FF
 
 Bank01_Room_25_Right:
-	.byte $08, $35 
-	.byte $0A, $5B 
+	.byte $08, $5B
+	.byte $2A, $5E
 	.byte $59, $34
 	.byte $79, $46
-	.byte $89, $2B
-	.byte $98, $46
-	.byte $A8, $13
-	.byte $B8, $0E
+	.byte $98, $5F
 	.byte $FD
 	.byte $51, $05, $4F			; Enemy
 	.byte $41, $05, $6E			; Enemy
@@ -3051,12 +3043,7 @@ Bank01_LAAE6:
 	.byte $FF
 
 Bank01_Room_26_Left:
-	.byte $00, $0E
-	.byte $40, $2B
-	.byte $50, $37
-	.byte $56, $55
-	.byte $60, $2B
-	.byte $70, $5A
+	.byte $00, $5C
 	.byte $D0, $00
 	.byte $FD
 	.byte $51, $05, $67			; Enemy
@@ -3422,15 +3409,58 @@ Brinstar_Chozo_Attrs:
     .byte $DF, $AA
     .byte $00
 
-;Structure #$5B
-Bank01_Struct_5B:
-    .byte $06, $1E, $1E, $1C, $1C, $1E, $1E
-    .byte $06, $1E, $1E, $1E, $1E, $1C, $1E
+; $33, room $25 left post and floor.
+Bank01_Room25LeftFloor:
+    .byte $01, $1F
+    .byte $01, $1F
+    .byte $08, $1E, $1E, $1C, $1C, $1E, $1E, $1E, $1E
+    .byte $08, $1E, $1E, $1E, $1E, $1C, $1E, $1E, $1E
+    .byte $08, $1C, $1E, $1E, $1E, $1E, $1E, $1C, $1E
+    .byte $08, $1E, $1E, $1E, $1C, $1E, $1C, $1C, $1E
+    .byte $FF
+
+; $5B, room $25 right ceiling.
+Bank01_Room25Ceiling:
+    .byte $08, $1E, $1E, $1E, $1E, $1C, $1C, $1E, $1E
+    .byte $08, $1E, $1E, $1E, $1E, $1E, $1E, $1C, $1E
+    .byte $FF
+
+; $5E, room $25 upper-right rock below the ceiling.
+Bank01_Room25UpperRock:
     .byte $06, $1C, $1E, $1E, $1E, $1E, $1E
     .byte $06, $1E, $1E, $1E, $1C, $1E, $1C
-	.byte $46, $2B
-	.byte $06, $1E, $1E, $1C, $1C, $1E, $1E
-	.byte $06, $2B, $03, $03, $2B, $03, $03
+    .byte $46, $2B
+    .byte $06, $1E, $1E, $1C, $1C, $1E, $1E
+    .byte $06, $2B, $03, $03, $2B, $03, $03
+    .byte $FF
+
+; $21, room $23 right post. Stops above the floor.
+Bank01_Room23ShortPost:
+    .byte $01, $3E
+    .byte $01, $1F
+    .byte $01, $1F
+    .byte $01, $1F
+    .byte $01, $1F
+    .byte $FF
+
+; $5A, room $23 right floor with its end tiles included.
+Bank01_Room23RightFloor:
+    .byte $08, $01, $1E, $1E, $1C, $1C, $1E, $31, $32
+    .byte $08, $00, $1E, $1E, $1E, $1E, $1C, $1E, $1E
+    .byte $FF
+
+; $5D, room $25 left rock. Its top row includes the exposed right edge.
+Bank01_Room25LowerRock:
+    .byte $05, $1E, $1E, $1C, $1E, $1E
+    .byte $44, $1E
+    .byte $04, $1C, $1E, $1E, $1E
+    .byte $04, $1E, $1E, $1C, $1E
+    .byte $FF
+
+; $59, room $25 center post. Stops above the floor.
+Bank01_Room25ShortPost:
+    .byte $01, $08
+    .byte $01, $33
     .byte $FF
 
 ;Intro and end tile patterns.
@@ -4120,33 +4150,34 @@ Bank01_LB134:  .byte $FF           ;
 
 .advance StructPointerTable_Hi
 
-    .byte >Common_Struct_00, 	>Bank01_LAC97,     >Bank01_LACB0,     >Bank01_LACC9,     >Bank01_LACD0,     >Bank01_LACD7,     >Bank01_LACDB,     >Bank01_LACE6 
-    .byte >Bank01_LACF3,     	>Bank01_LACFF,     >Bank01_LAD05,     >Bank01_LAD0A,     >Bank01_LAD1A,     >Bank01_LAD1E,     >Bank01_LAD28,     >Bank01_LAD4D 
-    .byte >Bank01_LAD57,     	>Bank01_LAD6A,     >Bank01_LAD7F,     >Bank01_LAD8E,     >Bank01_LAD98,     >Bank01_LADA2,     >Bank01_LADAD,     >Bank01_LADBE 
-    .byte >Bank01_LADE3,     	>Bank01_LADE6,     >Bank01_LADEC,     >Bank01_LADF9,     >Bank01_LAE09,     >Bank01_LAE13,     >Bank01_LAE18,     >Bank01_LAE2D 
-    .byte >Bank01_LAE42,     	>Bank01_LAE48,     >Bank01_LAE4B,     >Bank01_LAE5F,     >Bank01_LAE70,     >Bank01_LAE85,     >Bank01_LAE8E,     >Bank01_LAE92 
-    .byte >Bank01_LAEA5,     	>Bank01_LAEB0,     >Bank01_LAEB3,     >Bank01_LAEBE,     >Bank01_LAEC8,     >Bank01_LAECB,     >Bank01_LAEDE,     >Bank01_LAEE1 
-    .byte >Bank01_LAEE4,     	>Bank01_LAEED,     >Bank01_Struct_32, >Bank01_Struct_33, >Bank01_Struct_34, >Bank01_Struct_35, >Bank01_Struct_36, >Bank01_Struct_37 
-    .byte >Bank01_Struct_38, 	>Bank01_Struct_39, >Bank01_Struct_3A, >Bank01_Struct_3B, >Bank01_Struct_3C, >Bank01_Struct_3D, >Bank01_Struct_3E, >Bank01_Struct_3F 
-    .byte >Bank01_Struct_40, 	>Bank01_Struct_41, >Bank01_Struct_42, >Bank01_Struct_43, >Bank01_Struct_44, >Bank01_Struct_45, >Bank01_Struct_46, >Bank01_Struct_47 
-    .byte >Bank01_Struct_48, 	>Bank01_Struct_49, >Bank01_Struct_4A, >Bank01_Struct_4B, >Bank01_Struct_4C, >Bank01_Struct_4D, >Bank01_Struct_4E, >Bank01_Struct_4F 
-	.byte >Bank01_Struct_50,	>Bank01_Struct_51, >Bank01_Struct_52, >Bank01_Struct_53, >Bank01_Struct_54, >Bank01_Struct_55, >Bank01_Struct_56, >Bank01_Struct_57
-	.byte >Bank01_Struct_58,	>Bank01_Struct_59, >Bank01_Struct_5A, >Bank01_Struct_5B
+    .byte >Common_Struct_00, 	>Bank01_LAC97,     			>Bank01_LACB0,     			>Bank01_LACC9,     >Bank01_LACD0,     >Bank01_LACD7,     >Bank01_LACDB,     >Bank01_LACE6 
+    .byte >Bank01_LACF3,     	>Bank01_LACFF,     			>Bank01_LAD05,     			>Bank01_LAD0A,     >Bank01_LAD1A,     >Bank01_LAD1E,     >Bank01_LAD28,     >Bank01_LAD4D 
+    .byte >Bank01_LAD57,     	>Bank01_LAD6A,     			>Bank01_LAD7F,     			>Bank01_LAD8E,     >Bank01_LAD98,     >Bank01_LADA2,     >Bank01_LADAD,     >Bank01_LADBE 
+    .byte >Bank01_LADE3,     	>Bank01_LADE6,     			>Bank01_LADEC,     			>Bank01_LADF9,     >Bank01_LAE09,     >Bank01_LAE13,     >Bank01_LAE18,     >Bank01_LAE2D 
+    .byte >Bank01_LAE42,     	>Bank01_Room23ShortPost,    >Bank01_LAE4B,     			>Bank01_LAE5F,     >Bank01_LAE70,     >Bank01_LAE85,     >Bank01_LAE8E,     >Bank01_LAE92
+    .byte >Bank01_LAEA5,     	>Bank01_Room23TallPost,     >Bank01_LAEB3,     			>Bank01_LAEBE,     >Bank01_LAEC8,     >Bank01_LAECB,     >Bank01_LAEDE,     >Bank01_LAEE1
+    .byte >Bank01_LAEE4,     	>Bank01_LAEED,     			>Bank01_Struct_32, 			>Bank01_Room25LeftFloor, >Bank01_Struct_34, >Bank01_Struct_35, >Bank01_Struct_36, >Bank01_Room23LeftFloor
+	.byte >Bank01_Struct_38, 	>Bank01_Struct_39, 			>Bank01_Struct_3A, 			>Bank01_Struct_3B, >Bank01_Struct_3C, >Bank01_Struct_3D, >Bank01_Struct_3E, >Bank01_Struct_3F 
+    .byte >Bank01_Struct_40, 	>Bank01_Struct_41, 			>Bank01_Struct_42, 			>Bank01_Struct_43, >Bank01_Struct_44, >Bank01_Struct_45, >Bank01_Room25Ledge, >Bank01_Struct_47
+    .byte >Bank01_Struct_48, 	>Bank01_Struct_49, 			>Bank01_Struct_4A, 			>Bank01_Struct_4B, >Bank01_Struct_4C, >Bank01_Struct_4D, >Bank01_Struct_4E, >Bank01_Struct_4F 
+	.byte >Bank01_Struct_50,	>Bank01_Struct_51, 			>Bank01_Struct_52, 			>Bank01_Struct_53, >Bank01_Struct_54, >Bank01_Struct_55, >Bank01_Struct_56, >Bank01_Struct_57
+	.byte >Bank01_Struct_58,	>Bank01_Room25ShortPost,	>Bank01_Room23RightFloor, 	>Bank01_Room25Ceiling, >Bank01_Room26Rock, >Bank01_Room25LowerRock, >Bank01_Room25UpperRock, >Bank01_Room25RightFloor
+
 
 .advance StructPointerTable_Lo
 
-    .byte <Common_Struct_00, 	<Bank01_LAC97,     <Bank01_LACB0,     <Bank01_LACC9,     <Bank01_LACD0,     <Bank01_LACD7,     <Bank01_LACDB,     <Bank01_LACE6 
-    .byte <Bank01_LACF3,     	<Bank01_LACFF,     <Bank01_LAD05,     <Bank01_LAD0A,     <Bank01_LAD1A,     <Bank01_LAD1E,     <Bank01_LAD28,     <Bank01_LAD4D 
-    .byte <Bank01_LAD57,     	<Bank01_LAD6A,     <Bank01_LAD7F,     <Bank01_LAD8E,     <Bank01_LAD98,     <Bank01_LADA2,     <Bank01_LADAD,     <Bank01_LADBE 
-    .byte <Bank01_LADE3,     	<Bank01_LADE6,     <Bank01_LADEC,     <Bank01_LADF9,     <Bank01_LAE09,     <Bank01_LAE13,     <Bank01_LAE18,     <Bank01_LAE2D 
-    .byte <Bank01_LAE42,     	<Bank01_LAE48,     <Bank01_LAE4B,     <Bank01_LAE5F,     <Bank01_LAE70,     <Bank01_LAE85,     <Bank01_LAE8E,     <Bank01_LAE92 
-    .byte <Bank01_LAEA5,     	<Bank01_LAEB0,     <Bank01_LAEB3,     <Bank01_LAEBE,     <Bank01_LAEC8,     <Bank01_LAECB,     <Bank01_LAEDE,     <Bank01_LAEE1 
-    .byte <Bank01_LAEE4,     	<Bank01_LAEED,     <Bank01_Struct_32, <Bank01_Struct_33, <Bank01_Struct_34, <Bank01_Struct_35, <Bank01_Struct_36, <Bank01_Struct_37 
-    .byte <Bank01_Struct_38, 	<Bank01_Struct_39, <Bank01_Struct_3A, <Bank01_Struct_3B, <Bank01_Struct_3C, <Bank01_Struct_3D, <Bank01_Struct_3E, <Bank01_Struct_3F 
-    .byte <Bank01_Struct_40, 	<Bank01_Struct_41, <Bank01_Struct_42, <Bank01_Struct_43, <Bank01_Struct_44, <Bank01_Struct_45, <Bank01_Struct_46, <Bank01_Struct_47 
-    .byte <Bank01_Struct_48, 	<Bank01_Struct_49, <Bank01_Struct_4A, <Bank01_Struct_4B, <Bank01_Struct_4C, <Bank01_Struct_4D, <Bank01_Struct_4E, <Bank01_Struct_4F 
-	.byte <Bank01_Struct_50,	<Bank01_Struct_51, <Bank01_Struct_52, <Bank01_Struct_53, <Bank01_Struct_54, <Bank01_Struct_55, <Bank01_Struct_56, <Bank01_Struct_57
-	.byte <Bank01_Struct_58,	<Bank01_Struct_59, <Bank01_Struct_5A, <Bank01_Struct_5B
+    .byte <Common_Struct_00, 	<Bank01_LAC97,     			<Bank01_LACB0,     			<Bank01_LACC9,     <Bank01_LACD0,     <Bank01_LACD7,     <Bank01_LACDB,     <Bank01_LACE6 
+    .byte <Bank01_LACF3,     	<Bank01_LACFF,     			<Bank01_LAD05,     			<Bank01_LAD0A,     <Bank01_LAD1A,     <Bank01_LAD1E,     <Bank01_LAD28,     <Bank01_LAD4D 
+    .byte <Bank01_LAD57,     	<Bank01_LAD6A,     			<Bank01_LAD7F,     			<Bank01_LAD8E,     <Bank01_LAD98,     <Bank01_LADA2,     <Bank01_LADAD,     <Bank01_LADBE 
+    .byte <Bank01_LADE3,     	<Bank01_LADE6,     			<Bank01_LADEC,     			<Bank01_LADF9,     <Bank01_LAE09,     <Bank01_LAE13,     <Bank01_LAE18,     <Bank01_LAE2D 
+    .byte <Bank01_LAE42,     	<Bank01_Room23ShortPost,    <Bank01_LAE4B,     			<Bank01_LAE5F,     <Bank01_LAE70,     <Bank01_LAE85,     <Bank01_LAE8E,     <Bank01_LAE92
+    .byte <Bank01_LAEA5,     	<Bank01_Room23TallPost,     <Bank01_LAEB3,     			<Bank01_LAEBE,     <Bank01_LAEC8,     <Bank01_LAECB,     <Bank01_LAEDE,     <Bank01_LAEE1
+    .byte <Bank01_LAEE4,     	<Bank01_LAEED,     			<Bank01_Struct_32, 			<Bank01_Room25LeftFloor, <Bank01_Struct_34, <Bank01_Struct_35, <Bank01_Struct_36, <Bank01_Room23LeftFloor
+	.byte <Bank01_Struct_38, 	<Bank01_Struct_39, 			<Bank01_Struct_3A, 			<Bank01_Struct_3B, <Bank01_Struct_3C, <Bank01_Struct_3D, <Bank01_Struct_3E, <Bank01_Struct_3F 
+    .byte <Bank01_Struct_40, 	<Bank01_Struct_41, 			<Bank01_Struct_42, 			<Bank01_Struct_43, <Bank01_Struct_44, <Bank01_Struct_45, <Bank01_Room25Ledge, <Bank01_Struct_47
+    .byte <Bank01_Struct_48, 	<Bank01_Struct_49, 			<Bank01_Struct_4A, 			<Bank01_Struct_4B, <Bank01_Struct_4C, <Bank01_Struct_4D, <Bank01_Struct_4E, <Bank01_Struct_4F 
+	.byte <Bank01_Struct_50,	<Bank01_Struct_51, 			<Bank01_Struct_52, 			<Bank01_Struct_53, <Bank01_Struct_54, <Bank01_Struct_55, <Bank01_Struct_56, <Bank01_Struct_57
+	.byte <Bank01_Struct_58,	<Bank01_Room25ShortPost, 	<Bank01_Room23RightFloor, 	<Bank01_Room25Ceiling, <Bank01_Room26Rock, <Bank01_Room25LowerRock, <Bank01_Room25UpperRock, <Bank01_Room25RightFloor
 
 ;----------------------------------------------------------------------------------------------------
 

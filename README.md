@@ -25,7 +25,7 @@ The baseline benchmark is Samus standing still in the opening room with 2 of the
   * Lagless Metroid finishes work in **31% to 40%** of the scanlines standard NES Metroid takes
   * The limit might be something like **40** scanlines
     * This goal has been reached. I'm not sure there is much more to shave off
-    * Lag frames are only possible in 2 spots in the game
+    * **I have not been able to generate a lag frame today - 12/06/2026**
 
 ### Code Progress
 * ChooseRoutine has been removed from bank07 and is now only called from outside

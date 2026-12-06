@@ -4,7 +4,7 @@
 
 nmi_addr = 0xC0CB
 return_from_nmi_addr = 0xC20C
-framesToResetOn = 60
+framesToResetOn = 30
 timer = 0
 scanlines = {}
 
