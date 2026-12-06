@@ -152,10 +152,11 @@ Bank03_Struct_2B:
 	.byte $02, $09, $36
 	.byte $FF
 
-;Structure #$0A
-Bank03_Struct_2D:  
-	.byte $44, $0B
-	.byte $FF
+; Ceiling shared by the Tourian hallway half-room definitions.
+
+Bank03_HallCeiling:
+    .byte $08, $22, $22, $0D, $22, $22, $1E, $1C, $1D
+    .byte $FF
 
 ; Code Cave 7 x 16 bytes
 
@@ -812,7 +813,6 @@ Bank03_L9B49:  BNE Bank03_L9B4C
 Bank03_L9B4B:  RTS
 
 Bank03_L9B4C:  JMP Bank03_L9C4D
-	.byte $EA, $EA, $EA  ; FILLER Keep downstream Bank 03 addresses stable.
 
 Bank03_L9B52:  LDY EndTimerHi
 Bank03_L9B55:  INY 
@@ -946,14 +946,11 @@ TourianCannonCheckParity:
     adc #$00                    ; Bit 0 = nametable parity XOR coordinate carry.
     lsr
     bcc TourianCannonOffscreen
-    jmp Bank03_L9B52
+    	jmp Bank03_L9B52
 TourianCannonOffscreen:
     rts
-    .byte $EA, $EA, $EA, $EA    ; Preserve the original helper footprint.
 
 TourianRoomCleanup:
-    sty $02
-
 CannonCleanupLoop:
     tya
     eor $6BF7,x
@@ -967,6 +964,7 @@ _NextCannon:
     bpl CannonCleanupLoop
 	
 TourianCleanup_Zeeb:
+	ldx #$00
 	lda TourianCleanup_ZeebPages,y
     cmp $075A + $00
     bne TourianCleanup_Zeeb08
@@ -2306,27 +2304,23 @@ Bank03_LA8C5:
 	.byte $FF
 
 Bank03_Room_02_Left:
-	.byte $00, $0C
-	.byte $52, $13
-	.byte $85, $12
-	.byte $C4, $0F
-	.byte $D3, $10
-	.byte $E0, $0A
+	.byte $00, $0C		; HallCeiling
+	.byte $12, $2C		; HallwayColumn
+	.byte $C2, $13		; Room02LeftBase
+	.byte $15, $0E		; HallCeilingBracket
+	.byte $41, $08		; HallFixture
+	.byte $E0, $0A		; Floor
 	.byte $FD
 	.byte $14			; Zeebitite
 	.byte $FF
 
 Bank03_Room_02_Right:
-	.byte $08, $0C
-	.byte $0F, $2C
-	.byte $5F, $04
-	.byte $5A, $13
-	.byte $8D, $12
-	.byte $8F, $2C
-	.byte $C8, $0F
-	.byte $D3, $10
-	.byte $DB, $2D
-	.byte $E8, $0A
+	.byte $08, $09		; Room02RightCeiling
+	.byte $1A, $0B		; Room02RightColumn
+	.byte $1D, $0F		; Room02RightBracket
+	.byte $49, $08		; HallFixture
+	.byte $4F, $04		; Room02RightWall
+	.byte $C8, $2D		; HallRightFloor
 	.byte $FD
 	.byte $02, $A3		; Door
 	.byte $04			; Zeebitite
@@ -2341,24 +2335,22 @@ Bank03_LA8FA:
 	.byte $FF
 
 Bank03_Room_03_Left:
-	.byte $00, $0C
-	.byte $52, $13
-	.byte $85, $12
-	.byte $C4, $0F
-	.byte $D0, $0D
-	.byte $D3, $10
-	.byte $E2, $0A
+	.byte $00, $0C		; HallCeiling
+	.byte $12, $2C		; HallwayColumn
+	.byte $C2, $10		; Room03LeftBase
+	.byte $15, $0E		; HallCeilingBracket
+	.byte $41, $08		; HallFixture
+	.byte $D0, $0D		; Room03LeftFloor
 	.byte $FD
 	.byte $34
 	.byte $FF
 
 Bank03_Room_03_Right:
-	.byte $08, $0C
-	.byte $5A, $13
-	.byte $8D, $12
-	.byte $C8, $0F
-	.byte $DB, $2E
-	.byte $E8, $0A
+	.byte $08, $0C		; HallCeiling
+	.byte $1A, $2C		; HallwayColumn
+	.byte $1D, $0E		; HallCeilingBracket
+	.byte $49, $08		; HallFixture
+	.byte $C8, $2D		; HallRightFloor
 	.byte $FD
 	.byte $24
 	.byte $FF
@@ -2372,24 +2364,14 @@ Bank03_LA929:
 	.byte $FF
 
 Bank03_Room_04_Left:
-	.byte $00, $09
-	.byte $01, $0A
-	.byte $03, $11
-	.byte $52, $07
-	.byte $80, $2C
-	.byte $91, $0B
-	.byte $E0, $0A
+	.byte $00, $07		; MotherBrainLeft
 	.byte $FF
 
 Bank03_Room_04_Right:
-	.byte $08, $0C
-	.byte $0E, $1C
-	.byte $5A, $13
-	.byte $8D, $12
-	.byte $CB, $1C
-	.byte $CC, $1C
-	.byte $D8, $0D
-	.byte $DB, $2F
+	.byte $08, $2E		; MotherBrainCeiling
+	.byte $2A, $11		; MotherBrainColumn
+	.byte $49, $08		; HallFixture
+	.byte $C8, $2F		; MotherBrainFloor
 	.byte $FD
 	.byte $44
 	.byte $FF
@@ -2957,13 +2939,6 @@ Bank03_LAC69:
 	.byte $01, $08
 	.byte $FF
 
-;Structure #$04
-Bank03_LAC70:  
-	.byte $01, $09
-	.byte $01, $09
-	.byte $01, $09
-	.byte $FF
-
 ;Structure #$05
 Bank03_LAC77:  
 	.byte $01, $13 
@@ -2977,54 +2952,9 @@ Bank03_LAC7A:
 	.byte $03, $1F, $17, $20
 	.byte $FF
 
-;Structure #$07
-Bank03_LAC8B:  
-	.byte $05, $25, $28, $29, $2A, $31
-	.byte $05, $26, $2B, $2C, $2D, $32
-	.byte $05, $26, $2E, $2F, $30, $32
-	.byte $05, $27, $06, $12, $35, $33
-	.byte $FF
-
-;Structure #$08
-; merged together with structure 07 to avoid overdraw
-
-;Structure #$09
-Bank03_LACB5:
-	.byte $01, $0B
-Bank03_Struct_2C:
-	.byte $01, $0B
-	.byte $01, $0B
-	.byte $01, $0B
-	.byte $01, $0B
-	.byte $01, $0B
-	.byte $01, $0B
-	.byte $01, $0B
-	.byte $FF
-
 ;Structure #$0A
 Bank03_LACC6:  
 	.byte $48, $0B
-	.byte $FF
-
-;Structure #$0B
-Bank03_LACD0:  
-	.byte $07, $1D, $0D, $16, $16, $16, $0D, $1E
-	.byte $07, $21, $1D, $0D, $0D, $0D, $1E, $21
-	.byte $07, $21, $21, $15, $14, $15, $21, $21
-	.byte $07, $0D, $21, $16, $10, $16, $21, $0D
-	.byte $07, $1F, $0D, $20, $10, $1F, $0D, $20
-	.byte $FF
-
-; Only used in rooms 02, 03 and 04
-; 1C is a blank tile so this is doing some needless overdraw
-; Could break this up to be less wasteful.
-;Structure #$0C
-Bank03_LACF9:  
-	.byte $08, $22, $22, $0D, $22, $22, $1E, $1C, $1D
-	.byte $08, $1C, $1C, $21, $1C, $1C, $21, $1C, $21
-	.byte $08, $1C, $1C, $0C, $1C, $1C, $1F, $0D, $20
-	.byte $07, $1C, $1C, $21, $1C, $1C, $1C, $14
-	.byte $04, $1C, $14, $0D, $14
 	.byte $FF
 
 ;Structure #$0D
@@ -3033,47 +2963,9 @@ Bank03_LAD26:
 	.byte $42, $00
 	.byte $FF
 
-;Structure #$0E
-; Moved to link up with structure 13 because they are only used together
-
-;Structure #$0F
-Bank03_LAD3C:
-	.byte $01, $0C
-	.byte $FF
-
-;Structure #$10
-Bank03_LAD3F:
-	.byte $47, $22
-	.byte $FF
-
-;Structure #$11
-Bank03_LAD48:  
-	.byte $05, $0B, $1D, $22, $0D, $22
-	.byte $04, $11, $21, $11, $21
-	.byte $04, $11, $21, $11, $0D
-	.byte $03, $11, $21, $11
-	.byte $43, $23
-	.byte $FF
-
 ;Structure #$12
 Bank03_LAD61:
 	.byte $03, $19, $1B, $1A
-	.byte $FF
-
-; JUMANJI
-; Zebitite Column - only used in rooms 02, 03, and 04
-;Structure #$13
-Bank03_LAD66:
-	.byte $01, $15
-	.byte $01, $34
-	.byte $01, $34
-	.byte $01, $16
-	.byte $01, $21
-	.byte $01, $21
-	.byte $01, $0C
-	.byte $01, $21
-	.byte $01, $0D
-	.byte $01, $21
 	.byte $FF
 
 ;Structure #$14
@@ -3084,6 +2976,7 @@ Bank03_LAD6B:
 	.byte $08, $21, $1F, $17, $0D, $22, $0D, $1E, $11
 	.byte $08, $0D, $14, $10, $1F, $22, $22, $20, $11
 	.byte $FF
+
 
 ;Structure #$15
 Bank03_LAD99: 
@@ -3168,6 +3061,106 @@ Bank03_LAE36:
 	.byte $08, $0E, $10, $0E, $0E, $10, $10, $0E, $10
 	.byte $FF
 
+Bank03_HallwayColumn:
+    .byte $01, $21
+    .byte $01, $0C
+    .byte $01, $21
+    .byte $02, $0D, $14
+    .byte $01, $15
+    .byte $01, $34
+    .byte $01, $34
+    .byte $06, $16, $1C, $1C, $19, $1B, $1A
+    .byte $01, $21
+    .byte $01, $21
+    .byte $01, $0C
+    .byte $FF
+
+Bank03_Room02RightColumn:
+    .byte $01, $21
+    .byte $01, $0C
+    .byte $01, $21
+    .byte $02, $0D, $14
+    .byte $01, $15
+    .byte $01, $34
+    .byte $01, $34
+    .byte $05, $16, $1C, $1C, $19, $1B
+    .byte $01, $21
+    .byte $01, $21
+    .byte $01, $0C
+    .byte $FF
+
+Bank03_MotherBrainColumn:
+    .byte $06, $0C, $1C, $1C, $1F, $0D, $20
+    .byte $05, $21, $1C, $1C, $1C, $14
+    .byte $02, $0D, $14
+    .byte $01, $15
+    .byte $01, $34
+    .byte $01, $34
+    .byte $06, $16, $1C, $1C, $19, $1B, $1A
+    .byte $01, $21
+    .byte $01, $21
+    .byte $01, $0C
+    .byte $03, $21, $0D, $0D
+    .byte $FF
+
+Bank03_MotherBrainCeiling:
+    .byte $08, $22, $22, $0D, $22, $22, $1E, $0D, $1D
+    .byte $08, $1C, $1C, $21, $1C, $1C, $21, $1C, $21
+    .byte $FF
+
+Bank03_Room02LeftBase:
+    .byte $03, $21, $1C, $0C
+    .byte $06, $0D, $22, $22, $22, $22, $22
+    .byte $FF
+
+Bank03_HallCeilingBracket:
+    .byte $03, $21, $1C, $21
+    .byte $03, $1F, $0D, $20
+    .byte $02, $1C, $14
+    .byte $FF
+
+Bank03_HallFixture:
+    .byte $01, $14
+    .byte $FF
+
+Bank03_Room02RightCeiling:
+    .byte $08, $22, $22, $0D, $22, $22, $1E, $1C, $0B
+    .byte $FF
+
+Bank03_Room02RightBracket:
+    .byte $03, $21, $1C, $0B
+    .byte $03, $1F, $0D, $0B
+    .byte $03, $1C, $14, $0B
+    .byte $FF
+
+Bank03_Room02RightWall:
+    .byte $01, $0B
+    .byte $01, $09
+    .byte $01, $09
+    .byte $01, $09
+    .byte $01, $0B
+    .byte $01, $0B
+    .byte $01, $0B
+    .byte $01, $0B
+    .byte $01, $0B
+    .byte $FF
+
+Bank03_HallRightFloor:
+    .byte $03, $0C, $1C, $21
+    .byte $08, $22, $22, $0D, $0B, $0B, $0B, $0B, $0B
+    .byte $48, $0B
+    .byte $FF
+
+Bank03_Room03LeftBase:
+    .byte $03, $21, $1C, $0C
+    .byte $FF
+
+Bank03_Room03LeftFloor:
+    .byte $08, $01, $01, $0D, $22, $22, $22, $22, $22
+    .byte $08, $00, $00, $0B, $0B, $0B, $0B, $0B, $0B
+    .byte $FF
+
+
 ; EXTRA Structures
 
 ;Structure #$20 	(Interleaved with Structure #$19)
@@ -3198,15 +3191,6 @@ Bank03_Struct_24:
 	.byte $44, $0E
 	.byte $04, $0E, $10, $0E, $0E
 	.byte $FF
-
-Bank03_Struct_2E:		; Structure $0A clipped to five macros wide
-    .byte $45, $0B
-    .byte $FF
-
-Bank03_Struct_2F:       ; Structure $00 clipped to five macros wide
-    .byte $45, $01
-    .byte $45, $00
-    .byte $FF
 
 ;Structure #$25			(Defined above, combo between 1F + 1E since it's so common)
 
@@ -4124,25 +4108,52 @@ MetroidData:
     .include "Sound_Engine_Common_2.asm"
 .scend
 
+; Mother Brain room graphics
+
+Bank03_MotherBrainLeft:
+    .byte $08, $0B, $0B, $0B, $0B, $1D, $22, $0D, $22
+    .byte $08, $0B, $1C, $1C, $11, $21, $11, $21, $1C
+    .byte $08, $0B, $1C, $1C, $11, $21, $11, $0D, $1C
+    .byte $07, $0B, $1C, $1C, $11, $21, $11, $1C
+    .byte $06, $0B, $1C, $1C, $23, $23, $23
+    .byte $07, $0B, $1C, $25, $28, $29, $2A, $31
+    .byte $07, $0B, $1C, $26, $2B, $2C, $2D, $32
+    .byte $07, $0B, $1C, $26, $2E, $2F, $30, $32
+    .byte $08, $0B, $1C, $27, $06, $12, $35, $33, $1C
+    .byte $08, $0B, $1D, $0D, $16, $16, $16, $0D, $1E
+    .byte $08, $0B, $21, $1D, $0D, $0D, $0D, $1E, $21
+    .byte $08, $0B, $21, $21, $15, $14, $15, $21, $21
+    .byte $08, $0B, $0D, $21, $16, $10, $16, $21, $0D
+    .byte $08, $0B, $1F, $0D, $20, $10, $1F, $0D, $20
+    .byte $48, $0B
+    .byte $FF
+
+Bank03_MotherBrainFloor:
+	.byte $01, $1C
+    .byte $08, $01, $01, $0D, $01, $01, $01, $01, $01
+    .byte $08, $00, $00, $21, $00, $00, $00, $00, $00
+    .byte $FF
+
 ;----------------------------------- Struct Pointer Table -----------------------------------------------
 
 .advance StructPointerTable_Hi
 
-    .byte >Common_Struct_00,    >Bank03_LAC29, 		>Bank03_LAC50, 		>Bank03_LAC69, 		>Bank03_LAC70, 		>Bank03_LAC77, 		>Bank03_LAC7A, 		>Bank03_LAC8B
-    .byte >$FF,        			>Bank03_LACB5, 		>Bank03_LACC6, 		>Bank03_LACD0, 		>Bank03_LACF9, 		>Bank03_LAD26, 		$FF, 		 		>Bank03_LAD3C
-    .byte >Bank03_LAD3F,        >Bank03_LAD48, 		>Bank03_LAD61, 		>Bank03_LAD66, 		>Bank03_LAD6B, 		>Bank03_LAD99, 		>Bank03_LADAC, 		>Bank03_LADC8
-    .byte >Bank03_LADDD,        >Bank03_LADFE, 		>Bank03_LAE0F, 		>Bank03_LAE1A, 		>Bank03_LAE1E, 		>Bank03_LAE21, 		>Bank03_LAE2C, 		>Bank03_LAE36
-	.byte >Bank03_Struct_20,	>Bank03_Struct_21,	>Bank03_Struct_22,	>Bank03_Struct_23,	>Bank03_Struct_24,	>Bank03_Struct_25,	>Bank03_Struct_26,	>Bank03_Struct_27
-	.byte >Bank03_Struct_28,	>Bank03_Struct_29,	>Bank03_Struct_2A,	>Bank03_Struct_2B,	>Bank03_Struct_2C,	>Bank03_Struct_2D, 	>Bank03_Struct_2E,	>Bank03_Struct_2F
+    .byte >Common_Struct_00, 		>Bank03_LAC29, 				>Bank03_LAC50, 		>Bank03_LAC69, 				>Bank03_Room02RightWall, 	>Bank03_LAC77, 				>Bank03_LAC7A, 				>Bank03_MotherBrainLeft
+    .byte >Bank03_HallFixture, 		>Bank03_Room02RightCeiling, >Bank03_LACC6, 		>Bank03_Room02RightColumn, 	>Bank03_HallCeiling, 		>Bank03_Room03LeftFloor, 	>Bank03_HallCeilingBracket, >Bank03_Room02RightBracket
+    .byte >Bank03_Room03LeftBase, 	>Bank03_MotherBrainColumn, 	>Bank03_LAD61, 		>Bank03_Room02LeftBase, 	>Bank03_LAD6B, 				>Bank03_LAD99, 				>Bank03_LADAC, 				>Bank03_LADC8
+    .byte >Bank03_LADDD,        	>Bank03_LADFE, 				>Bank03_LAE0F, 		>Bank03_LAE1A, 				>Bank03_LAE1E, 				>Bank03_LAE21, 				>Bank03_LAE2C, 				>Bank03_LAE36
+	.byte >Bank03_Struct_20,		>Bank03_Struct_21,			>Bank03_Struct_22,	>Bank03_Struct_23,			>Bank03_Struct_24,			>Bank03_Struct_25,			>Bank03_Struct_26,			>Bank03_Struct_27
+    .byte >Bank03_Struct_28, 		>Bank03_Struct_29, 			>Bank03_Struct_2A, 	>Bank03_Struct_2B, 			>Bank03_HallwayColumn, 		>Bank03_HallRightFloor, 	>Bank03_MotherBrainCeiling, >Bank03_MotherBrainFloor
 	.byte >Bank03_Struct_30 
+	
 .advance StructPointerTable_Lo
 
-    .byte <Common_Struct_00,	<Bank03_LAC29, 		<Bank03_LAC50, 		<Bank03_LAC69, 		<Bank03_LAC70, 		<Bank03_LAC77, 		<Bank03_LAC7A, 		<Bank03_LAC8B
-    .byte <$FF,    				<Bank03_LACB5, 		<Bank03_LACC6, 		<Bank03_LACD0, 		<Bank03_LACF9, 		<Bank03_LAD26, 		$FF, 		  		<Bank03_LAD3C
-    .byte <Bank03_LAD3F,    	<Bank03_LAD48, 		<Bank03_LAD61, 		<Bank03_LAD66, 		<Bank03_LAD6B, 		<Bank03_LAD99, 		<Bank03_LADAC, 		<Bank03_LADC8
-    .byte <Bank03_LADDD,    	<Bank03_LADFE, 		<Bank03_LAE0F, 		<Bank03_LAE1A, 		<Bank03_LAE1E, 		<Bank03_LAE21, 		<Bank03_LAE2C, 		<Bank03_LAE36
-	.byte <Bank03_Struct_20,	<Bank03_Struct_21,	<Bank03_Struct_22,	<Bank03_Struct_23,	<Bank03_Struct_24,	<Bank03_Struct_25,	<Bank03_Struct_26,	<Bank03_Struct_27
-	.byte <Bank03_Struct_28,	<Bank03_Struct_29,	<Bank03_Struct_2A,	<Bank03_Struct_2B,	<Bank03_Struct_2C,	<Bank03_Struct_2D, 	<Bank03_Struct_2E,	<Bank03_Struct_2F
+    .byte <Common_Struct_00, 		<Bank03_LAC29, 				<Bank03_LAC50, 		<Bank03_LAC69, 				<Bank03_Room02RightWall, 	<Bank03_LAC77, 				<Bank03_LAC7A, 				<Bank03_MotherBrainLeft
+    .byte <Bank03_HallFixture, 		<Bank03_Room02RightCeiling, <Bank03_LACC6, 		<Bank03_Room02RightColumn, 	<Bank03_HallCeiling, 		<Bank03_Room03LeftFloor, 	<Bank03_HallCeilingBracket, <Bank03_Room02RightBracket
+    .byte <Bank03_Room03LeftBase, 	<Bank03_MotherBrainColumn, 	<Bank03_LAD61, 		<Bank03_Room02LeftBase,		<Bank03_LAD6B, 				<Bank03_LAD99, 				<Bank03_LADAC, 				<Bank03_LADC8
+    .byte <Bank03_LADDD,    		<Bank03_LADFE, 				<Bank03_LAE0F, 		<Bank03_LAE1A, 				<Bank03_LAE1E, 				<Bank03_LAE21, 				<Bank03_LAE2C, 				<Bank03_LAE36
+	.byte <Bank03_Struct_20,		<Bank03_Struct_21,			<Bank03_Struct_22,	<Bank03_Struct_23,			<Bank03_Struct_24,			<Bank03_Struct_25,			<Bank03_Struct_26,			<Bank03_Struct_27
+    .byte <Bank03_Struct_28, 		<Bank03_Struct_29,			<Bank03_Struct_2A, 	<Bank03_Struct_2B, 			<Bank03_HallwayColumn, 		<Bank03_HallRightFloor, 	<Bank03_MotherBrainCeiling, <Bank03_MotherBrainFloor
 	.byte <Bank03_Struct_30 
 ;------------------------------------------------------------------------------------------------------
 
