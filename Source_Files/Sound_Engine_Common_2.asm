@@ -331,9 +331,7 @@ _InitializeMusic:
   LDA CurrentSFXFlags       ;Load current SFX flags and store CurrentMusic address.
   STA CurrentMusic 
   
-  LDA MusicInitIndex        ;Get the index for the music data to start.
-  TAY 
-
+  LDY MusicInitIndex        ;Get the index for the music data to start.
   LDA _InitMusicIndexTbl,Y  ;($BBFA)Find index for music in InitMusicInitIndexTbl.
   TAY 
 

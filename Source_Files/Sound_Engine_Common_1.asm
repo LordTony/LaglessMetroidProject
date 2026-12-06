@@ -345,7 +345,7 @@ _MultiInitFlagsDirect:
     sta MusicInitIndex
 
     cmp #$0C
-    beq _NoSound                      ; Bit 3
+    beq SoundEngineExit_8             ; Bit 3
 
     bcc _MultiMusicLow                ; Bits 5 or 4
 
@@ -379,9 +379,6 @@ _MultiBossHit:
 
 _MultiBadPassword:
     jmp _BadPswrdSFXStart
-
-  _NoSound:
-    rts
     
     ;-----------------------------------[ SFX Handling Routines ]---------------------------------------
 
@@ -427,9 +424,11 @@ _NseInitFlagsDirect:
 _ScrwAtkSFXStart:
   LDA #$05                ;Number of frames to play sound before a change.
   LDY #$11                ;Lower byte of sound data start address(base=$B200).
-  JSR _SelectSFXRoutine   ;($B452)Setup registers for SFX.
-  LDA #$00                ;#$00.
-  STA NoiseSFXData        ;Clear NoiseSFXData.
+  JMP _SelectSFXRoutine   ;The noise initializer already clears NoiseSFXData.
+  ;JSR _SelectSFXRoutine   ;($B452)Setup registers for SFX.
+  ;LDA #$00                ;#$00.
+  ;STA NoiseSFXData        ;Clear NoiseSFXData.
+
 SoundEngineExit_10:
 * RTS                     ;
 
@@ -483,7 +482,8 @@ _IncPeriodIndex:
 _MslLnchSFXStart:
   LDA #$18                ;Number of frames to play sound before a change.
   LDY #$15                ;Lower byte of sound data start address(base=$B200).
-  JSR _GotoSelSFXRoutine   ;($B587)Prepare to setup registers for SFX.
+
+  JSR _SelectSFXRoutine   ;($B587)Prepare to setup registers for SFX.
   LDA #$0A                ;
   STA NoiseSFXData        ;Start increment index for noise channel at #$0A.
   RTS                     ;
@@ -645,22 +645,21 @@ _SamusHitSFXContinue:
 
 _SmsHitSFXStart:
   LDY #$25                ;Low byte of SQ1 sound data start address(base=$B200).
-  JSR _LoadSQ1ChannelSFX   ;($B368)Set SQ1 SFX data.
-  LDA RandomNumber1       ;
-  AND #$0F                ;Randomly set last four bits of SQ1 period low.
-  STA SQ1Cntrl2           ;
-  CLC                     ;
+  JSR _LoadSQ1ChannelSFX  ;($B368)Set SQ1 SFX data.
+  LDA RandomNumber1 
+  ANC #$0F                ;Randomly set last four bits of SQ1 period low.
+  STA SQ1Cntrl2 
   LDA RandomNumber1       ;Randomly set last three bits of SQ2 period low+1.
-  AND #$03                ;
+  AND #$03 
   ADC #$01                ;Number of frames to play sound before a change.
   LDY #$25                ;Low byte of SQ2 sound data start address(base=$B200).
-  JSR _MultiSFXInit        ;($B5A5)Initiate multi channel SFX.
-  LDA RandomNumber1       ;
+  JSR _MultiSFXInit       ;($B5A5)Initiate multi channel SFX.
+  LDA RandomNumber1 
   LSR                     ;Multiply random number by 4.
-  LSR                     ;
-  AND #$0F                ;
+  LSR 
+  AND #$0F 
   STA SQ2Cntrl2           ;Randomly set bits 2 and 3 of SQ2 period low.
-* RTS                     ;
+* RTS 
 
 _BadPswrdSFXStart:
   LDY #$31                ;Low byte of SQ1 sound data start address(base=$B200).
@@ -829,7 +828,8 @@ _BltFireSFXCont:
   BCS _HasIceBeamSFXContinue 
   JSR _IncrementSFXFrame   ;($B4A9)Get next databyte to process in SFX.
   BNE SoundEngineExit_12   ;If more frames to process, branch to exit.
-  JMP _EndSQ1SFX           ;($B6F2)If SFX finished, jump.
+  BEQ _EndSQ1SFX           ;($B6F2)If SFX finished, jump.
+
 SoundEngineExit_12:
 * RTS 
 
@@ -1160,29 +1160,25 @@ _BigEnHitSFXStart:
   JMP _SelectSFXRoutine   ;($B452)Setup registers for SFX.
 
 _StRaiseSFXCont:
-  JSR _IncrementSFXFrame   ;($B4A9)Get next databyte to process in SFX.
-  BNE ++                  ;
+  jsr _IncrementSFXFrame    ;($B4A9)Get next databyte to process in SFX.
+  bne ++ 
 
-    lda #$09              ;Increment TriangleSFXData every 6 frames.
-    sec
-    isb TriangleSFXData   ;When TriangleSFXData = #$09, end SFX.
+    lda #$09                ;Increment TriangleSFXData every 6 frames.
+    sec 
+    isb TriangleSFXData     ;When TriangleSFXData = #$09, end SFX.
 
-  BNE +                   ;
-  JMP _EndTriangleSFX      ;($B896)End SFX.
-* LDA TriChangeLow        ;
-  PHA                     ;Save triangle periods.
-  LDA TriChangeHigh       ;
-  PHA                     ;
-  LDA #$25                ;
-  STA TriChangeLow        ;
-  LDA #$00                ;No change in triangle period high.
-  STA TriChangeHigh       ;
-  JSR _IncreaseTriPeriods  ;($B978)Increase periods.
-  PLA                     ;
-  STA TriChangeHigh       ;Restore triangle periods.
-  PLA                     ;
-  STA TriChangeLow        ;
-  JMP _WriteTriPeriods     ;($B869)Save new periods.
+  bne + 
+    jmp _EndTriangleSFX     ;($B896)End SFX.
+
+* clc 
+  lda TriPeriodLow
+  adc #$25
+  sta TriPeriodLow
+  bcc _StatueWritePeriods
+    inc TriPeriodHigh
+_StatueWritePeriods:
+  jmp _WriteTriPeriods
+
 * JSR _DecreaseTriPeriods  ;($B98C)Decrease periods.
   JMP _WriteTriPeriods     ;($B869)Save new periods.
 
@@ -1212,51 +1208,52 @@ _DecreaseTriPeriods:
   RTS                     ;
 
 _DivideTriePeriods:
-  LDA TriPeriodLow        ;
+  LDA TriPeriodLow 
   PHA                     ;Store TriPeriodLow and TriPeriodHigh.
-  LDA TriPeriodHigh       ;
-  PHA                     ;
-  LDA #$00                ;
-  STA DivideData          ;
-  LDX #$10                ;
-  ROL TriPeriodLow        ;
-  ROL TriPeriodHigh       ;
-*   LDA #$FF              ;The following routine takes the triangle period
-    RLA DivideData        ;high and triangle period low values and reduces
+  LDA TriPeriodHigh 
+  PHA 
+  LDA #$00 
+  LDX #$10 
+  ROL TriPeriodLow 
+  ROL TriPeriodHigh 
+*   rol 
     CMP PercentDiff       ;them by a certain percent.  The percent is
     BCC +                 ;determined by the value stored in
-      SBC PercentDiff     ;PercentDiff.  If PercentDiff=#$05,
-      STA DivideData      ;then the values will be reduced by 20%(1/5).
+      SBC PercentDiff     ;PercentDiff.  If PercentDiff=#$05, then the values will be reduced by 20%(1/5).
 *   ROL TriPeriodLow      ;If PercentDiff=#$0A,Then the value will
     ROL TriPeriodHigh     ;be reduced by 10%(1/10), etc. This function is
     DEX                   ;basically a software emulation of a sweep function.
-  BNE --                  ;
-  LDA TriPeriodLow        ;
-  STA TriLoPercentage     ;
-  LDA TriPeriodHigh       ;
-  STA TriHiPercentage     ;
-  PLA                     ;
-  STA TriPeriodHigh       ;Restore TrianglePerodLow and TriPeriodHigh.
-  PLA                     ;
-  STA TriPeriodLow        ;
+  BNE -- 
+
+  sta DivideData          ;Publish the final remainder.
+
+  lda TriPeriodLow 
+  sta TriLoPercentage 
+
+  lda TriPeriodHigh 
+  sta TriHiPercentage 
+
+  pla 
+  sta TriPeriodHigh       ;Restore TrianglePerodLow and TriPeriodHigh.
+
+  pla 
+  sta TriPeriodLow 
 SoundEngineExit_3:
-  RTS                     ;
+  RTS 
 
 ;--------------------------------------[ End SFX routines ]-------------------------------------
 
 _LoadSQ1SQ2Channels:
   LDX #$00                  ;Load SQ1 channel data.
-  LDA SQ1VolumeCntrl + 0    ;Load SQ channel volume data. If zero, branch to exit.
+  ldy SQ1VolumeCntrl + 0    ;Load SQ channel volume data. If zero, branch to exit.
   BEQ _LoadSQ1SQ2Channel2   ;
     JSR _WriteSQCntrl0      ;($BA41)Write Cntrl0 data.
 _LoadSQ1SQ2Channel2:
   INX                       ;Load SQ2 channel data.
-  LDA SQ1VolumeCntrl + 1
+  ldy SQ1VolumeCntrl + 1
   BEQ SoundEngineExit_3
 
 _WriteSQCntrl0:
-  tay 
-
 ;  JSR _LoadSQ1SQ2Periods       ;($BA08)Load SQ1 and SQ2 control information.
   LDA WrtMultiChnDat            ;If a Multi channel data does not need to be
   BEQ _After_LoadSQ1SQ2Periods  ;loaded, branch to exit.
@@ -1287,9 +1284,9 @@ _After_LoadSQ1SQ2Periods:
   BEQ _SkipVolumeChannel    ;playing sound, branch.
 
   lda _VolCntrlOffsetTbl-1,y
-  clc
+  clc 
   adc SQ1VolumeIndex,x
-  tay
+  tay 
   lda _VolumeDataTbl_0,y
 
   STA Cntrl0Data              ;Cntrl0Data.
@@ -1307,13 +1304,13 @@ _After_LoadSQ1SQ2Periods:
       TXA 
       BEQ ++                  ;If currently on SQ1, branch to write SQ1 data.
 
-_WriteSQ2Cntrl0:                 ;
+_WriteSQ2Cntrl0: 
   STY SQ2Cntrl0           ;Write SQ2Cntrl0 data.
-* RTS                     ;
+* RTS 
 
-_WriteSQ1Cntrl0:                 ;
+_WriteSQ1Cntrl0: 
 * STY SQ1Cntrl0           ;Write SQ1Cntrl0 data.
-  RTS                     ;
+  RTS 
 
 _MusicBranch05:
   LDY SQ1DutyEnvelope,X   ;Restore original volume of sound channel.
@@ -1362,15 +1359,18 @@ _IncToNextChannel:
     sta ThisSoundChannel
 
 _LoadBaseBytes:
-  lda SQ1LowBaseByte,y
-  sta $E6                       ;Load sound channel info base address into $E6
 
-  lda SQ1HighBaseByte,y         ;and $E7. ($E6=low byte, $E7=high byte).
-  sta $E7 
+  lda SQ1HighBaseByte,y
   beq _IncToNextChannel
 
     dec SQ1MusicFrameCnt,x
     bne _IncToNextChannel
+
+      sta $E7                   ;DEC preserves A. Only a due channel needs its pointer.
+
+      lda SQ1LowBaseByte,y
+      sta $E6                   ;Load sound channel info base address into $E6
+                                ;and $E7. ($E6=low byte, $E7=high byte).
 
 _LdNextChnlIndexDat:
   ldy SQ1MusicIdxIdx,x          ;Load current channel index to music data index.
@@ -1386,13 +1386,13 @@ _LdNextChnlIndexDat:
       ; safe
 
 _RepeatMusicLoop:
-  lda SQ1RepeatCounter,x                ;If loop counter has reached zero, branch to exit.
-  beq _LdNextChnlIndexDat_Trampoline 
-    dec SQ1RepeatCounter,x              ;Decrement loop counter.
+  lda SQ1RepeatCounter,x        ;If loop counter has reached zero, branch to exit.
+  beq _LdNextChnlIndexDat 
+    dec SQ1RepeatCounter,x      ;Decrement loop counter.
 
-    lda SQ1LoopIndex,x                  ;Load loop index for proper channel and store it in
-    sta SQ1MusicIdxIdx,x                ;music index index address.
-    bne _LdNextChnlIndexDat_Trampoline  ;Branch unless music has reached the end.
+    lda SQ1LoopIndex,x          ;Load loop index for proper channel and store it in
+    sta SQ1MusicIdxIdx,x        ;music index index address.
+    bne _LdNextChnlIndexDat     ;Branch unless music has reached the end.
 
 _StartNewMusicLoop:
 * TYA 
@@ -1413,11 +1413,8 @@ _LoadTriangleCntrl0_Trampoline:
 * JMP _LoadTriangleCntrl0  ;($BBB7)Load Cntrl0 byte of triangle channel.
 
 _LoadMusicChannel:
-  TYA 
-  ;AND #$B0 
   CMP #$B0                      ;Is data byte music note length data?  If not, branch.
   BCC + 
-    TYA 
     anc #$0F                    ;Separate note length data.
     ADC NoteLenTblOffset        ;Find proper note lengths table for current music.
     TAY
@@ -1433,22 +1430,23 @@ _LdSndDatIndexIndex:
   INC SQ1MusicIdxIdx,X              ;Increment music index index address.
   LDA ($E6),Y                       ;Load index to sound channel music data.
   TAY 
-* TXA 
-  CMP #$03                          ;If loading Noise channel data, branch.
-  BEQ _LdNseChannelMusic_Trampoline 
-    PHA                               ;Push music channel number on stack(0, 1 or 2).
+
+* CPX #$03                            ;If loading Noise channel data, branch.
+  BEQ _LdNseChannelMusic_Trampoline
     LDA _MusicNotesTbl-1,Y            ;(Base=$BE78)Load A with music channel period low data.
-    BEQ +                             ;If data is #$00, skip period high and low loading.
+    BEQ _NoPeriodInformation          ;If data is #$00, skip period high and low loading.
+      STX Cntrl0Data                  ;Save the channel index until the period stores finish.
+
       LDX ThisSoundChannel 
       STA MusicSQ1PrdLow,X            ;Store period low data in proper period low address.
+
       LDA _MusicNotesTbl-2,Y          ;(Base=$BE77)Load A with music channel period high data.
       STA MusicSQ1PrdHi,X             ;Store period high data in proper period high address.
-  * TAY 
-    PLA                               ;Pull stack and restore channel number to X.
-    TAX 
-    TYA 
-    BNE _PeriodInformationFound       ;If period information was present, branch.
-                
+
+      LDX Cntrl0Data
+      CMP #$00                        ;A still holds the high period byte.
+      BNE _PeriodInformationFound
+
 _NoPeriodInformation:
   STA Cntrl0Data          ;Turn off channel volume since no period data present.
   CPX #$02                ;If loading triangle channel data, branch.
@@ -1461,17 +1459,19 @@ _PeriodInformationFound:
 * LDA SQ1DutyEnvelope,X   ;Store channel duty cycle and volume info in $EA.
   STA Cntrl0Data 
 
-* TXA 
-  ;DEC SQ1InUse,X  
-  ;CMP SQ1InUse,X          ;If SQ1 or SQ2 are being used by SFX routines, branch.
-  DCP SQ1InUse,X          ; Illigal opcode dropin replacement for the two lines above this
-  BEQ +++ 
-  INC SQ1InUse,X          ;Restore not in use status of SQ1 or SQ2.
-  LDY ThisSoundChannel 
-  CPX #$02                ;If loading triangle channel data, branch.
-  BEQ + 
-    LDA SQ1VolumeCntrl,X    ;If $062E or $062F has volume data, skip writing
-    BNE ++                  ;Cntrl0Data to SQ1 or SQ2.
+;* TXA 
+;  ;DEC SQ1InUse,X  
+;  ;CMP SQ1InUse,X          ;If SQ1 or SQ2 are being used by SFX routines, branch.
+;  DCP SQ1InUse,X           ;Illigal opcode dropin replacement for the two lines above this
+;  BEQ +++ 
+;  INC SQ1InUse,X           ;Restore not in use status of SQ1 or SQ2.
+* LDA SQ1InUse,X            ;Each slot is zero or its own channel ID.
+  BNE _LdNewMusFrameCount
+    LDY ThisSoundChannel 
+    CPX #$02                  ;If loading triangle channel data, branch.
+    BEQ + 
+      LDA SQ1VolumeCntrl,X    ;If $062E or $062F has volume data, skip writing
+      BNE ++                  ;Cntrl0Data to SQ1 or SQ2.
 
 * LDA Cntrl0Data          ;
   STA SQ1Cntrl0,Y         ;Write Cntrl0Data.
@@ -1493,39 +1493,42 @@ _LdNewMusFrameCount:
   STA SQ1MusicFrameCnt,X    ;frame count address.
   JMP _IncToNextChannel     ;($BAB3)Move to next sound channel.
 
-_SQ1SQ2InUse:
-* INC SQ1InUse,X            ;Restore in use status of SQ1 or SQ1.
-  JMP _LdNewMusFrameCount   ;($BBA8)Load new music frame count.
+;_SQ1SQ2InUse:
+;* INC SQ1InUse,X            ;Restore in use status of SQ1 or SQ1.
+;  JMP _LdNewMusFrameCount   ;($BBA8)Load new music frame count.
 
 _LoadTriangleCntrl0:
-  LDA TriCounterCntrl 
-  AND #$0F                ;If lower bits set, branch to play shorter note. 
-  BNE ++ 
-  LDA TriCounterCntrl 
-  AND #$F0                ;If upper bits are set, branch to play longer note.
-  BNE + 
-    TYA 
-    JMP _AddTriangleLength  ;($BBCD)Calculate length to play note.
+  lda TriCounterCntrl 
+  and #$0F                    ;If lower bits set, branch to play shorter note. 
+  bne _StoreTriLinearCount 
+    lda TriCounterCntrl 
+    and #$F0                  ;If upper bits are set, branch to play longer note.
+    bne _TriSustain 
+      cpy #$10
+      bcs _TriangleMaxLength 
+        dey 
+        tya 
+        asl 
+        asl 
 
-* LDA #$FF                ;Disable length cntr(play until triangle data changes).
-  BNE +                   ;Branch always.
+_StoreTriLinearCount:
+  sta TriLinearCount 
+  jmp _LdSndDatIndexIndex 
 
-_AddTriangleLength:
-  CLC 
-  ADC #$FF                  ;Add #$FF(Effectively subtracts 1 from A).
-  ASL 
-  ASL 
-  CMP #$3C 
-  BCC +                     ;If result is greater than #$3C, store #$3C(highest
-    LDA #$3C                ;triangle linear count allowed).
+_TriangleMaxLength:         ;If result is greater than #$3C, store #$3C(highest
+  lda #$3C                  ;triangle linear count allowed).
+  bne _StoreTriLinearCount  ;Branch always.
+  ; safe
 
-* STA TriLinearCount 
-* JMP _LdSndDatIndexIndex   ;($BB37)Load index to sound data index.
+_TriSustain:
+  lda #$FF                  ;Disable length cntr(play until triangle data changes).
+  bne _StoreTriLinearCount  ;Branch always.
+  ; safe
 
 _LdNseChannelMusic:
   LDA NoiseContSFX 
   AND #$FC                  ;If playing any Noise SFX, branch to exit.
-  BNE + 
+  BNE _LdNewMusFrameCount 
 
     LDA _SFXDatTbl,Y 
     STA NoiseCntrl0         ;Load noise channel with drum beat SFX starting
@@ -1536,7 +1539,7 @@ _LdNseChannelMusic:
     LDA _SFXDatTbl+2,Y 
     STA NoiseCntrl3 
 
-* JMP _LdNewMusFrameCount  ;($BBA8)Load new music frame count.
+  JMP _LdNewMusFrameCount  ;($BBA8)Load new music frame count.
 
 ;----------------------------------------------------------------------------------------------------
 
@@ -1613,17 +1616,15 @@ _NoNewMusicFlags:
     lda #$FF
     sta MusicInitIndex
 
-    lda #CHN_NOISE
-    sta CurrentSFXFlags
-    sta ChannelType
+    ;ldx #CHN_NOISE       ; CHN_NOISE == $00
+    stx CurrentSFXFlags   ;X is zero from LAX MusicInitFlag.
+    stx ChannelType
 
 _ContinueMusic:
     lda CurrentMusic
     beq _SoundEngineExit
       jmp _LoadCurMusFrameData
 
-_SoundEngineExit:
-  RTS
 ;----------------------------------------------------------------------------------------------------
 
 _Music04Init:
@@ -1672,6 +1673,7 @@ _ClrCrntSFXFlags:
 
   LDX ChannelType         ;Loads X register with sound channel just changed.
   STA NoiseContSFX,X      ;Save results.
+_SoundEngineExit:
   rts 
 
 ;----------------------------------------------------------------------------------------------------

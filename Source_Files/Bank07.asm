@@ -9230,7 +9230,6 @@ DoorCollision_Trampoline:
 AfterMemuCollisionCheck_Trampoline:
     jmp AfterMemuCollisionCheck
 
-; HUGBEES #4 - %8 of all frame time is spent here.
 CollisionDetection:
 
     ; Setup bulletStateCacheZP

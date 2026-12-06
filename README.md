@@ -21,12 +21,11 @@ The idea here is to attempt to take the Metroid lag as low as possible without a
 The baseline benchmark is Samus standing still in the opening room with 2 of the spikey bois both alive and crawing on the walls.
 
   * Metroid finishes all work for the benchmark frames in **137 to 149** scanlines
-  * Lagless Metroid finishes work in **45 to 63** scanlines
-  * Lagless Metroid finishes work in **33% to 42%** of the scanlines standard NES Metroid takes
-  * The limit might be something like **45** scanlines
+  * Lagless Metroid finishes work in **43 to 60** scanlines
+  * Lagless Metroid finishes work in **31% to 40%** of the scanlines standard NES Metroid takes
+  * The limit might be something like **40** scanlines
     * This goal has been reached. I'm not sure there is much more to shave off
-    * I believe lag is frames are no longer possible!
-      * Need to make a stress test
+    * Lag frames are only possible in 2 spots in the game
 
 ### Code Progress
 * ChooseRoutine has been removed from bank07 and is now only called from outside
@@ -42,6 +41,8 @@ The baseline benchmark is Samus standing still in the opening room with 2 of the
   * It looks like sometimes we have prevented dropped frames though, so there are pseudo noticable improvements
 * One function in the sound engine was heavily hammered and I think it ended up dropping like 18-22 scanlines from every frame
   * So far this was the biggest win of the project
+  * I came back and continued to hammer the sound engine. It's the gift that keeps on giving
+    * Probably around 25 scanlines worth of lag has been shaved off from the Sound Engine alone
 * Realized months in that some of the easy wins are just from switching over to ZP
   * Replacing some 0300, and 0600 ram variables with ZP
 * Timer2 was never actually used, but it wasted cycles counting down every frame
