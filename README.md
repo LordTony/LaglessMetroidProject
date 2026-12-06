@@ -125,12 +125,10 @@ sbx #$F0
 * BenchmarkNMI.lua shows how long it takes to reach NMI, min and max, over a second. This can be used to find painful spots
 
 ### TODOs (Non Bugs)
-* Found a few possible lag frames in Tourian due to all the Rinka + Cannon + Metroid chaos.
-  * Looks like it can be as bad as 256 scanlines due to all of the loading, unloading, and hitbox handling all over the place
 * Consider looking back at the HUD code. It changes behavior.
 
 ## Definite Bugs
-* Cannons in the final hallway stop shooting if you backtrack.
+* None!
 
 ## Maybe Fixed Aleady, Keep and eye on it
 * None!
