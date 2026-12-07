@@ -45,11 +45,16 @@ DoSomethingToFrameCountExit:
     rts
 
 BankEnemyCommonHelper:
-    jsr Bank07_LF844
+    jsr GetEnemyDirectionalAnimIndex 
     lda $965B,y
     cmp EnResetAnimIndex,x
-    beq DoSomethingToFrameCountExit
-        jmp Bank07_LFBB9
+    beq BankEnemyCommonHelperExit 
+        sta EnResetAnimIndex,x
+        lda #$00
+        sta EnAnimDelay,x
+    
+BankEnemyCommonHelperExit:
+    rts 
     ; safe
 
 Bank_Enemy_Dispatch_Tbl_Hi:
@@ -511,6 +516,7 @@ _L8394:  RTS
 Common_Collision_Func:
     ldy #$00
     sty $02
+
     lda $6AFF,x
     bpl _AddHorizontalAcceleration
         dey 

@@ -62,6 +62,7 @@ The baseline benchmark is Samus standing still in the opening room with 2 of the
 * Original_Source_Files - These are the original dissassembly source files that I haven't messed with. They are useful for reference.
 * Ophis - The Ophis assembler. Looks like it is only the Windows exe. Mad respect for the linux boiz out there, but it looks like this one is for Windows only for now.
 * Source_Files - This is where all of the optimization changes are being done.
+* flips - Contains flips.exe, used to create the BPS patches
 
 ## Source File Notes
 
@@ -95,6 +96,33 @@ For debugging I have a gravity hack that gives the high jump boots a much higher
 
 ```
 ./build_debug && ./mesen assembled_metroid.nes
+```
+
+I don't want to risk catching any heat for providing the original NES roms here in this repo, but I am happy to provide links:
+
+* iNes Header version - https://www.romspedia.com/roms/nintendo/metroid-original
+* NES 2.0 Header version - https://www.planetemu.net/en/rom/nintendo-nintendo-entertainment-system/metroid-usa
+
+```
+[Metroid (USA) iNes]
+  SHA1: ecf39ec5a33e6a6f832f03e8ffc61c5d53f4f90b
+
+[Metroid (USA) NES 2.0]
+  SHA1: 2080059bea4563ffff7535e6c0a0f3bc2f34b194
+```
+
+To create the patch files both roms must be at the base of the repo and they must be named **Metroid (USA) iNes** and **Metroid (USA) NES 2.0**. It's a little clunky for now, but I haven't thought of a better way to deal with that yet. Then run this command:
+
+```
+./build_patch_from_source.ps1
+```
+
+To apply the patches just be sure you know which one is which and run call flips directly.
+
+```
+./flips/flips.exe --apply lagless_metroid_project_1.bps "Metroid (USA) iNes.nes" "Metroid (USA) Lagless iNes.nes" 
+
+./flips/flips.exe --apply lagless_metroid_project_2.bps "Metroid (USA) NES 2.0" "Metroid (USA) Lagless NES 2.0.nes" 
 ```
 
 ## General Notes
@@ -137,8 +165,6 @@ sbx #$F0
 
 ### TODOs (Non Bugs)
 * Consider looking back at the HUD code. It changes behavior.
-* Create the .bps and/or .ips rom file
-* Create some kind of build script flag that handles the gravity patch
 
 ## Definite Bugs
 * None!

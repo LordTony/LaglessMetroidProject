@@ -2280,7 +2280,7 @@ LCCC2:
         lda Joy1Change
         bmi LCD40       ; branch if JUMP pressed
 *   jsr ApplyLeftRightGravity
-    jsr LD09C
+    jsr HandleAirborneFire
     jsr SetSamusHorzAccl
 ;SetSamusDataTo2:
     lda #$02
@@ -2298,7 +2298,7 @@ AfterHandleGravity:
 *   cmp SamusAnimResetIndex
     beq +
         jsr SetSamusAnim 
-        jmp SetSamusDataTo3
+        beq SetSamusDataTo3     ; branch always
         ; safe
 
 *   dec WalkSoundDelay  ; time to play walk sound?
@@ -2473,7 +2473,9 @@ CheckHealthStatus:
             bcs +
                 ldy SamusHorzAccel
                 bne +++
-                    jsr LCF4E
+                    ; y == 0 here 
+                    sty SamusHorzSpeed      ;Set Samus Horizontal speed and horizontal
+                    sty HorzCntrLinear      ;linear counter to #$00.
         *   dex
             bne +
                 eor #$FF
@@ -2517,56 +2519,60 @@ LCE83:  rts
 ; Previously checked if there was health to remove
 
 SubtractHealth:
-        lda SamusObjAction             ;($CE84)Check if Samus is already dead.
-        and #$08
-LCE9B:  bne ClearPendingDamage         ;Samus is dead. Branch to clear damage values.
+    lda SamusObjAction                  ;($CE84)Check if Samus is already dead.
+    and #$08
+    bne ClearPendingDamage              ;Samus is dead. Branch to clear damage values.
 
-LCE9D:  ldy EndTimerHi          ;If end escape timer is running, Samus cannot be hurt.
-LCEA0:  iny                     ;
-LCEA1:  bne ClearPendingDamage         ;Branch if end escape timer not active.
+        ldy EndTimerHi                  ;If end escape timer is running, Samus cannot be hurt.
+        iny 
+        bne ClearPendingDamage          ;Branch if end escape timer not active.
 
-LCEA6:* lda MthrBrainStatus     ;If mother brain is in the process of dying, receive
-LCEA8:  cmp #$03                ;no damage.
-LCEAA:  bcs ClearPendingDamage  ;
+            lda MthrBrainStatus         ;If mother brain is in the process of dying, receive
+            cmp #$03                    ;no damage.
+            bcs ClearPendingDamage 
 
-LCEAC:  lda SamusGear           ;
-LCEAF:  and #gr_VARIA           ;Check is Samus has Varia.
-LCEB1:  beq DoHealthSubtration                   ;
-LCEB3:  lsr HealthLoChange      ;If Samus has Varia, divide damage by 2.
-LCEB5:  lsr HealthHiChange      ;
-LCEB7:  bcc DoHealthSubtration               ;If HealthHi moved a bit into the carry flag while
-LCEB9:  lda #$4F                ;dividing, add #$4F to HealthLo for proper
-LCEBB:  adc HealthLoChange      ;division results.
-LCEBD:  sta HealthLoChange      ;
+                lda SamusGear 
+                and #gr_VARIA               ;Check is Samus has Varia.
+                beq DoHealthSubtration 
+
+                    lsr HealthLoChange      ;If Samus has Varia, divide damage by 2.
+                    lsr HealthHiChange 
+                    bcc DoHealthSubtration  ;If HealthHi moved a bit into the carry flag while
+
+                        lda #$4F            ;dividing, add #$4F to HealthLo for proper
+                        adc HealthLoChange  ;division results.
+                        sta HealthLoChange 
 
 DoHealthSubtration:
-LCEBF:* lda HealthLo            ;Prepare to subtract from HealthLo.
-LCEC2:  sta $03             ;
-LCEC4:  lda HealthLoChange      ;Amount to subtract from HealthLo.
-LCEC6:  sec             ;
-LCEC7:  jsr Base10Subtract      ;($C3FB)Perform base 10 subtraction.
-LCECA:  sta HealthLo            ;Save results.
+    lda HealthLo            ;Prepare to subtract from HealthLo.
+    sta $03 
 
-LCECD:  lda HealthHi           ;Prepare to subtract from HealthHi.
-LCED0:  sta $03             ;
-LCED2:  lda HealthHiChange      ;Amount to subtract from HealthHi.
-LCED4:  jsr Base10Subtract      ;($C3FB)Perform base 10 subtraction.
-LCED7:  sta HealthHi            ;Save Results.
+    lda HealthLoChange      ;Amount to subtract from HealthLo.
+    sec 
+    jsr Base10Subtract      ;($C3FB)Perform base 10 subtraction.
+    sta HealthLo            ;Save results.
 
-LCEDA:  lda HealthLo            ;
-LCEDD:  and #$F0                ;Is Samus health at 0?  If so, branch to
-LCEDF:  ora HealthHi            ;begin death routine.
-LCEE2:  beq SamusWasKilled      ;
-        bcc SamusWasKilled      ;
+    lda HealthHi            ;Prepare to subtract from HealthHi.
+    sta $03 
 
-ClearPendingDamage:
-    lda #$00
-    sta HealthLoChange
-    sta HealthHiChange
-    rts
+    lda HealthHiChange      ;Amount to subtract from HealthHi.
+    jsr Base10Subtract      ;($C3FB)Perform base 10 subtraction.
+    sta HealthHi            ;Save Results.
+
+    lda HealthLo 
+    and #$F0                ;Is Samus health at 0?  If so, branch to
+    ora HealthHi            ;begin death routine.
+    beq SamusWasKilled 
+    bcc SamusWasKilled 
+
+    ClearPendingDamage:
+        lda #$00
+        sta HealthLoChange
+        sta HealthHiChange
+        rts
 
 SamusWasKilled:
-    lda #sa_Dead            ; #sa_Dead == 7
+    lda #sa_Dead            ; #sa_Dead == 7 
     sta SamusObjAction      ;Death handler.
 
 ;SFX_SamusDie_Inline:
@@ -2589,65 +2595,64 @@ SamusWasKilled:
 ;----------------------------------------------------------------------------------------------------
 
 SetSamusHorzAccl:  
-    LDA SamusHit
+    lda SamusHit
     asr #$05
-    BEQ EXIT_46
-    BCS +
-    LDA SamusHorzAccel
-    BMI EXIT_46
-    BPL ++
-*   LDA SamusHorzAccel
-    BMI +
-    BNE EXIT_46
+    beq EXIT_46
+    bcs +
+        lda SamusHorzAccel
+        bmi EXIT_46
+        bpl ++
+
+*   lda SamusHorzAccel
+    bmi +
+        bne EXIT_46
 *   eor #$FF
     adc #$00                ;Carry is always set here
-    STA SamusHorzAccel
+    sta SamusHorzAccel
 
 ClearHorzMvmntData:
-LCF4C:  LDY #$00                ;
-LCF4E:  STY SamusHorzSpeed      ;Set Samus Horizontal speed and horizontal
-        STY HorzCntrLinear      ;linear counter to #$00.
+    ldy #$00 
+    sty SamusHorzSpeed      ;Set Samus Horizontal speed and horizontal
+    sty HorzCntrLinear      ;linear counter to #$00.
 EXIT_46:
-*       RTS                     ;
+*   rts     
 
 StopHorzMovement:
-LCF55:  LDA SamusHorzAccel      ;Is Samus moving horizontally?
-        BNE ClearHrztAnimData   ;If so, branch to stop movement.
+    lda SamusHorzAccel      ;Is Samus moving horizontally?
+    bne ClearHrztAnimData   ;If so, branch to stop movement.
 
-SFXSamusWalk_Inline2:
-        LDA #SFX_SMS_WLK
-        ORA NoiseSFXFlag
-        STA NoiseSFXFlag
+    SFXSamusWalk_Inline2:
+        lda #SFX_SMS_WLK 
+        ora NoiseSFXFlag 
+        sta NoiseSFXFlag 
 
 ClearHrztAnimData:
-LCF5D:  JSR NoHorzMoveNoDelay   ;($CF81)Clear horizontal movement and animation delay data.
-        STY SamusObjAction      ;Samus is standing.
-        LDA Joy1Status          ;
-        AND #BTN_UP             ;Is The up button being pressed? ; BTN_UP == $08
-        BNE SetSamusPntUp       ;If so, branch.
-        LDA #an_SamusStand      ;Set Samus animation for standing. ; an_SamusStand == $07
+    jsr NoHorzMoveNoDelay   ;($CF81)Clear horizontal movement and animation delay data.
+    sty SamusObjAction      ;Samus is standing.
+    lda Joy1Status 
+    and #BTN_UP             ;Is The up button being pressed?    ; BTN_UP == $08
+    bne SetSamusPntUp       ;If so, branch.
+        lda #an_SamusStand  ;Set Samus animation for standing.  ; an_SamusStand == $07
 
-; Will set A to 0 as a side effect
+; Ends with A == 0 and zero flag set
 SetSamusAnim:
-LCF6B:  STA SamusAnimResetIndex ;Set new animation reset index.
-
-SetSamusNextAnim:
-        STA SamusAnimIndex      ;Set new animation data index.
-        LDA #$00                ;
-        STA SamusAnimDelay      ;New animation to take effect immediately.
-        RTS                     ;
+    sta SamusAnimResetIndex ;Set new animation reset index.
+    sta SamusAnimIndex      ;Set new animation data index.
+    lda #$00 
+    sta SamusAnimDelay      ;New animation to take effect immediately.
+    rts 
 
 SetSamusPntUp:
-LCF77:* LDA #sa_PntUp           ;an_SamusPntUp == $04
-        STA SamusObjAction      ;Samus is pointing up.
+*   lda #sa_PntUp           ;an_SamusPntUp == $04
+    sta SamusObjAction      ;Samus is pointing up.
 
-        LDA #an_SamusPntUp      ;an_SamusPntUp == $27
-        JSR SetSamusAnim        ;($CF6B)Set new animation values.
+    lda #an_SamusPntUp      ;an_SamusPntUp == $27
+    jsr SetSamusAnim        ;($CF6B)Set new animation values.
 
 NoHorzMoveNoDelay:
-LCF81:  JSR ClearHorzData       ;($CFB7)Clear all horizontal movement data.
-        STY SamusAnimDelay      ;Clear animation delay data.
-        RTS                     ;
+    jsr ClearHorzData       ;($CFB7)Clear all horizontal movement data.
+    sty SamusAnimDelay      ;Clear animation delay data.
+    rts 
 
 ApplyLeftRightGravity:
     lda Joy1Status
@@ -2675,46 +2680,48 @@ ApplyGravity:
     beq ClearHorzDataExit
 
         lda SamusAnimResetIndex
-        cmp #an_SamusJump       ; an_SamusJump == $0C
+        cmp #an_SamusJump           ; an_SamusJump == $0C
         bne ClearHorzDataExit
 
         ClearHorzData:
-            jsr ClearHorzMvmntData  ;($CF4C)Clear horizontal speed and linear counter.
+            ldy #$00 
+            sty SamusHorzSpeed      ;Set Samus Horizontal speed and horizontal
+            sty HorzCntrLinear      ;linear counter to #$00.
             sty SamusHorzAccel      ;Clear horizontal acceleration data.
         ClearHorzDataExit:
             rts 
 
 SetSamusJump:
-LCFC3:  ldy #an_SamusJump       ; an_SamusJump == $0C
+LCFC3:  ldy #an_SamusJump           ; an_SamusJump == $0C
 
 AfterSamusJumpSet:
-      * sty SamusAnimResetIndex
+*   sty SamusAnimResetIndex
 
-        dey 
-        sty SamusAnimIndex
+    dey 
+    sty SamusAnimIndex
 
-        lda #$04
-        sta SamusAnimDelay
+    lda #$04
+    sta SamusAnimDelay
 
-        lda #$00
-        sta SamusJmpDsplcmnt
+    lda #$00
+    sta SamusJmpDsplcmnt
 
-        lda #$FC
-        sta SamusVertSpeed
+    lda #$FC
+    sta SamusVertSpeed
 
-        ldx SamusObjAction
-        dex 
-        bne SFX_SamusJump_Inline2           ; branch if Samus is standing still
-            lda SamusGear
-            and #gr_SCREWATTACK             ; SFX_SCRW_ATK == $08
-            beq SFX_SamusJump_Inline2       ; branch if Samus doesn't have Screw Attack
+    ldx SamusObjAction
+    dex 
+    bne SFX_SamusJump_Inline2           ; branch if Samus is standing still
+        lda SamusGear
+        and #gr_SCREWATTACK             ; SFX_SCRW_ATK == $08
+        beq SFX_SamusJump_Inline2       ; branch if Samus doesn't have Screw Attack
 
-            ;stx $0686                      ; Never read anywhere, so I'm removing it
+        ;stx $0686                      ; Never read anywhere, so I'm removing it
 
-            SFX_ScrewAttack_Inline:
-                lda #SFX_SCRW_ATK           ; SFX_SCRW_ATK == $40
-                ora NoiseSFXFlag
-                sta NoiseSFXFlag
+        SFX_ScrewAttack_Inline:
+            lda #SFX_SCRW_ATK           ; SFX_SCRW_ATK == $40
+            ora NoiseSFXFlag
+            sta NoiseSFXFlag
 
 SFX_SamusJump_Inline2:
       * lda #SFX_SMS_JMP            ; SFX_SMS_JMP == $02
@@ -2744,61 +2751,53 @@ SamusJump:
     ldy #$00
     LDA SamusJmpDsplcmnt
     BIT SamusVertSpeed
-    BPL LD055      ; branch if falling down
-    CMP #$20
-    BCC LD055      ; branch if jumped less than 32 pixels upwards
-    BIT Joy1Status
-    BMI LD055      ; branch if JUMP button still pressed
-    ;Stop Vertical Movement        ;($D147)Stop jump (start falling).
-    sty SamusVertSpeed
-    sty VertCntrLinear
+    BPL UpdateJumpHorizontalSpeed         ; branch if falling down
+        CMP #$20
+        BCC UpdateJumpHorizontalSpeed     ; branch if jumped less than 32 pixels upwards
+            BIT Joy1Status
+            BMI UpdateJumpHorizontalSpeed ; branch if JUMP button still pressed
+                ;Stop Vertical Movement   ;($D147)Stop jump (start falling).
+                sty SamusVertSpeed
+                sty VertCntrLinear
 
-LD055:  
-    ldx #$01
-    lda Joy1Status
+UpdateJumpHorizontalSpeed: 
+    ldx #$01                            ; Right speed = +1.
+    lda Joy1Status                      ; Right wins if both are held.
     lsr
-    bcs +                       ; branch if RIGHT pressed
-    dex
-    lsr
-    bcc ++++                    ; branch if LEFT not pressed
+    bcs CheckJumpFacing                 ; branch if RIGHT pressed
+        dex
+        lsr
+        bcc StoreJumpHorizontalSpeed
+            dex                         ; Left speed = -1.
+            iny                         ; Left facing = 1.
 
-    dex
-    iny
-*   cpy SamusDir
-    beq +++
-    lda SamusObjAction
-    cmp #sa_PntJump
-    bne +
-    lda SamusAnimResetIndex
-    cmp #$35
-    bne ++
-    lda #$35
-    bne ++                      ; branch always
-    ; safe
+CheckJumpFacing:
+    cpy SamusDir
+    beq StoreJumpHorizontalSpeed
 
-*   lda SamusAnimResetIndex
-    cmp #$0C
-    bne +
-    lda #$0C
-*   jsr SetSamusAnim
+        ; Restart the current animation sequence when turning in midair.
+        lda SamusAnimResetIndex
+        sta SamusAnimIndex
 
-    lda #$08
-    sta SamusAnimDelay
-    sty SamusDir
-*   stx SamusHorzSpeed
+        lda #$08
+        sta SamusAnimDelay
+        sty SamusDir
+
+StoreJumpHorizontalSpeed:
+    stx SamusHorzSpeed
 
     JSR SetSamusHorzAccl
     LDA Joy1Status
-    AND #BTN_UP                     ; UP pressed?
+    AND #BTN_UP                     ; UP pressed?  ; BTN_UP == $08 
     BEQ +                           ; branch if not
 
-        LDA #an_SamusJmpPntUp
+        LDA #an_SamusJmpPntUp       ; sa_PntJump == $35
         STA SamusAnimResetIndex
 
-        LDA #sa_PntJump             ; "jumping & pointing up" handler
+        LDA #sa_PntJump             ; "jumping & pointing up" handler ; sa_PntJump == $06
         STA SamusObjAction
 
-*   JSR LD09C
+*   JSR HandleAirborneFire
     LDA SamusInLava
     BEQ +
         LDA Joy1Change
@@ -2817,7 +2816,7 @@ LD055:
 *   JMP SetSamusDataTo3        ;($CD6D)Set Samus control data and animation.
     ;safe
 
-LD09C:
+HandleAirborneFire:
     lda Joy1Change
     ora Joy1Retrig
     asl
@@ -3029,7 +3028,7 @@ SamusPntUp:
 AfterSamusPntUpSetAction:
 *   lda Joy1Change
     ora Joy1Retrig
-    asl
+    asl 
     bpl +                   ; branch if FIRE not pressed
         jsr FireWeapon      ; ($D1EE)Shoot up.
 *   bit Joy1Change
@@ -3136,10 +3135,10 @@ AfterHorizontalSpecialBeamChecks:
 
 AfterHorizontalMissleLaunch:
     lda ObjAction,y
-    asl
+    asl 
     ora SamusDir
     and #$03
-    tax
+    tax 
     lda Table08,x
     sta $05
 
@@ -3164,15 +3163,14 @@ SetBulletFireCheck_2:
         ora SQ1SFXFlag
         sta SQ1SFXFlag
 
-
 *   ldy #$09
 
 LD26B:
     ; Y can be #$26, #$34, or #$09
     sty SamusAnimIndex      ;Set new animation data index.
-    lda #$00                ;
+    lda #$00 
     sta SamusAnimDelay      ;New animation to take effect immediately.
-    rts                     ;
+    rts 
     
 SpawnBulletVertical: 
     lda MetroidOnSamus
@@ -4211,9 +4209,9 @@ LD8A3:
         lda #$23
         sta AnimFrame + $20
         
-        lda #an_SamusFront
+        lda #an_SamusFront      ; an_SamusFront == $04
         jsr SetSamusAnim
-        jmp ShowElevator
+        beq ShowElevator
         ; safe
 
 *   lda #$01
@@ -9851,10 +9849,9 @@ LF3BE:
     sta EnCounter,x
     sta $040A,x
 
-     ; TODO: Join LF6B9 and LF75B together
-    jsr LF6B9
-    jsr LF75B
-    jsr Bank07_LF844
+    jsr UpdateEnemyDirectionTowardSamus 
+    jsr UpdateEnemyProximityFlags 
+    jsr GetEnemyDirectionalAnimIndex 
     lda $963B,y
     cmp EnResetAnimIndex,x
     beq +
@@ -9890,9 +9887,8 @@ LF3E6:
         dec EnStatus,x
         bne CheckIfEnemyHasBeenHit
 
-    ; TODO: Join LF6B9 and LF75B together
-*   jsr LF6B9
-    jsr LF75B   ; Doesn't clobber X
+*   jsr UpdateEnemyDirectionTowardSamus
+    jsr UpdateEnemyProximityFlags   ; Doesn't clobber X
 
 LF51E:
     lda ScrollDir
@@ -10357,7 +10353,7 @@ SFX_BigEnemyHit_Inline:
             ;lda #$00
             jsr LDCFC
             ;ldx PageIndex
-*   jsr Bank07_LF844
+*   jsr GetEnemyDirectionalAnimIndex
     lda $960B,y
     jsr SetAnimationIndex
     sta EnCounter,x
@@ -10403,7 +10399,7 @@ GetPageIndex:
 Exit48:
     rts
 
-LF6B9:
+UpdateEnemyDirectionTowardSamus:
     lda #$00
     sta $82
 
@@ -10500,7 +10496,7 @@ LF6B9:
         jmp ComeBackAndNameThisLater
     ; safe
 
-LF75B:
+UpdateEnemyProximityFlags:
     lda #$E7
     sta $06
 
@@ -10583,7 +10579,7 @@ LF7BA:
 
 .scope
 LF699:
-    jsr Bank07_LF844
+    jsr GetEnemyDirectionalAnimIndex 
     lda $965B,y                 ; some kind of bank table
     cmp EnResetAnimIndex,x
     beq _done
@@ -10657,7 +10653,7 @@ LF699:
     sta $0405,x
     rts
 
-Bank07_LF844:
+GetEnemyDirectionalAnimIndex:
     lda $0405,x
     bpl +
         lsr
@@ -10777,6 +10773,23 @@ AfterLavaJumpLoop:
     ldx PageIndex
     rts 
 
+EnvEnemyUpdateRoutine_4:
+    lda EnAnimFrame,x
+    cmp #$F7
+    beq +
+        dec EnDelay,x
+        bne LF97C
+*   jsr KillObject          ;($FA18)Free enemy data slot.
+    beq LF97C               ; branch always
+    ; safe
+
+EnvEnemyUpdateRoutine_5:
+    jsr KillObject          ;($FA18)Free enemy data slot.
+    lda #$03                
+    jsr SetAnimationIndex
+    beq LF97C               ; branch always
+    ; safe
+
 ; X is always the enemy index here
 DoOneEnvironmentalEnemyUpdate:
     cpy #$02
@@ -10784,16 +10797,10 @@ DoOneEnvironmentalEnemyUpdate:
     bcc EnvEnemyUpdateRoutine_1             ; y == 1
 
     cpy #$04
-    beq EnvEnemyUpdateRoutine_4_Trampoline  ; y == 4
-    bcs EnvEnemyUpdateRoutine_5_Trampoline  ; y == 5
+    beq EnvEnemyUpdateRoutine_4             ; y == 4
+    bcs EnvEnemyUpdateRoutine_5             ; y == 5
 Exit19:
     rts                                     ; y == 3 or anything else, really
-
-EnvEnemyUpdateRoutine_4_Trampoline:
-    jmp EnvEnemyUpdateRoutine_4
-
-EnvEnemyUpdateRoutine_5_Trampoline:
-    jmp EnvEnemyUpdateRoutine_5
 
 EnvEnemyUpdateRoutine_1:
 LF96A:
@@ -10910,6 +10917,7 @@ EnvEnemyUpdateRoutine_2:
     STA EnDelay,x
 *   JMP LF97C
 
+; Ends with A == 0 and Zero flag set
 KillObject:
 LFA18:  LDA #$00            ;
 LFA1A:  STA EnStatus,x          ;Store #$00 as enemy status(enemy slot is open).
@@ -10986,22 +10994,6 @@ StoreUpdatedObjectLocation:
 StoreUpdatedObjectLocationExit:
 *   rts
 
-EnvEnemyUpdateRoutine_4:
-    lda EnAnimFrame,x
-    cmp #$F7
-    beq +
-    dec EnDelay,x
-    bne ++
-*   jsr KillObject          ;($FA18)Free enemy data slot.
-*   jmp LF97C
-
-EnvEnemyUpdateRoutine_5:
-    jsr KillObject          ;($FA18)Free enemy data slot.
-    lda #$03                
-    jsr SetAnimationIndex
-    jmp LF97C
-    ; safe
-
 LFA60:  
     lda #$00
     sta EnHasBeenHit,x
@@ -11013,8 +11005,8 @@ Exit20:
 
 ; Only called in bank 01, 02, 04, 05. Not called in 07 or 03
 Bank07_LFB88:
-    ldx PageIndex
-    jsr Bank07_LF844
+    ldx PageIndex 
+    jsr GetEnemyDirectionalAnimIndex 
     lda $6B01,x
     inc $6B03,x
     dec $6B03,x
@@ -11037,7 +11029,6 @@ Bank07_LFB88:
             beq Exit20
                 sta EnAnimIndex,x
                 dec EnAnimIndex,x
-            Bank07_LFBB9:
                 sta EnResetAnimIndex,x
                 lda #$00
                 sta EnAnimDelay,x
@@ -11047,6 +11038,7 @@ Bank07_LFB88:
     cmp EnResetAnimIndex,x
     beq Exit20
 
+; Ends with A == 0 and zero flag set
 SetAnimationIndex:
     sta EnAnimIndex,x
     sta EnResetAnimIndex,x
