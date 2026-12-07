@@ -176,12 +176,13 @@ sbx #$F0
 * BenchmarkNMI.lua shows how long it takes to reach NMI, min and max, over a second. This can be used to find painful spots
 
 ### TODOs (Non Bugs)
-* Consider looking back at the HUD code. It changes behavior.
+* Consider looking back at the HUD sprite code. It changes behavior a bit.
+  * To Elaborate, the order in which sprites are drawn is now a bit different.
 
 ## Definite Bugs
 * None!
 
-## Maybe Fixed Aleady, Keep and eye on it
+## Maybe Fixed Aleady, Keep an Eye on it
 * None!
 
 ## Maybe Bugs in the Original (Check vs Original Game Behavior)
