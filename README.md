@@ -13,7 +13,7 @@ The idea here is to attempt to take the Metroid lag as low as possible without a
 
 | All known lag has been removed from Metroid! | 
 | --- |
-| <img src="./images/chefs_kiss.png" alt="I hopa she made lotsa spaghetti!" width="80%"/> |
+| <img src="./images/chefs_kiss.png" alt="I hopa she made lotsa spaghetti!" width="600px"/> |
 
 All that is left is regression tests and stress tests as far as the main codebase is concerned
 * Eat your heart out https://github.com/jslepicka/metroid-lag-fix !
