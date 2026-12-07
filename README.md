@@ -9,9 +9,11 @@ Code based on the Metroid dissassembly archived by nmikstas:
 
 The idea here is to attempt to take the Metroid lag as low as possible without adding more rom banks or changing the mapper chip.
 
-## Victory!
-* As of 12/06/2026 I believe all lag has been removed from metroid!
-* All that is left is regression tests and stress tests as far as the main codebase is concerned
+## 12/06/2026 - Victory!
+![I Hopa she made lotsa spaghetti](/images/chefs_kiss.png)
+**As of 12/06/2026 I believe all lag has been removed from metroid!**
+
+All that is left is regression tests and stress tests as far as the main codebase is concerned
 * Eat your heart out https://github.com/jslepicka/metroid-lag-fix !
   * Don't think I didn't see you there trying to snipe me at the last second!
     * I've been working on this for a whole year!
