@@ -14,9 +14,9 @@ The idea here is to attempt to take the Metroid lag as low as possible without a
 * All that is left is regression tests and stress tests as far as the main codebase is concerned
 * Eat your heart out https://github.com/jslepicka/metroid-lag-fix !
   * Don't think I didn't see you there trying to snipe me at the last second!
-  * I've been working on this for a whole year!
-  * I'm not salty about it
-    * You are!
+    * I've been working on this for a whole year!
+      * I'm not salty about it
+        * You are!
 
 ## Original Problem Areas
 * The main problem area is the map generation which causes 1 to 3 lag frame spikes while preparing the game
