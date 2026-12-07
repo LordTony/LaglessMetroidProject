@@ -21,7 +21,9 @@ All that is left is regression tests and stress tests as far as the main codebas
         * You are!
 
 ## Original Problem Areas
-* The main problem area is the map generation which causes 1 to 3 lag frame spikes while preparing the game
+* The main problem area is the map generation which causes 1 to 3 lag frame spikes while preparing the room
+  * It erased 1k of tiles
+  * It wrote the whole room into temp memory in one go
 * General poor performance when there is lots of crap on the screen, pretty much what you would expect
 * The "ChooseRoutine" call is used everywhere and costs about 65 cycles.
 * Xminus16, YPlus16, Adiv8, Adiv16, Adiv32, Amul8, Amul16, and Amul32 eat up lots of cycles
@@ -98,7 +100,7 @@ or
 ./build && ./mesen assembled_metroid.nes
 ```
 
-For debugging I have a gravity hack that gives the high jump boots a much higher jump.
+For debugging I have a gravity hack that gives the high jump boots a much higher jump. It makes getting from A to B much easier. That is built like this
 
 ```
 ./build_debug && ./mesen assembled_metroid.nes
