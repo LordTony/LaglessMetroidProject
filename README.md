@@ -11,7 +11,7 @@ The idea here is to attempt to take the Metroid lag as low as possible without a
 
 ## 12/06/2026 - Victory!
 ![I Hopa she made lotsa spaghetti](/images/chefs_kiss.png)
-**As of 12/06/2026 I believe all lag has been removed from metroid!**
+**As of 12/06/2026 I believe all lag has been removed from Metroid!**
 
 All that is left is regression tests and stress tests as far as the main codebase is concerned
 * Eat your heart out https://github.com/jslepicka/metroid-lag-fix !
@@ -32,10 +32,14 @@ All that is left is regression tests and stress tests as far as the main codebas
 The baseline benchmark is Samus standing still in the opening room with 2 of the spikey bois both alive and crawing on the walls.
 
   * Metroid finishes all work for the benchmark frames in **137 to 149** scanlines
-  * Lagless Metroid finishes work in **43 to 60** scanlines
+  * Lagless Metroid finishes work in **42 to 60** scanlines
   * Lagless Metroid finishes work in **31% to 40%** of the scanlines standard NES Metroid takes
   * The limit might be something like **40** scanlines
     * **I have not been able to generate a lag frame today - 12/06/2026**
+
+| Original Metroid Benchmark | Lagless Metroid Benchmark |
+| --- | --- |
+| ![Original Metorid](/images/original_bench.gif) | ![Lagless Metroid](/images/lagless_bench.gif) |
 
 ### Code Progress
 * ChooseRoutine has been removed from bank07 and is now only called from outside
