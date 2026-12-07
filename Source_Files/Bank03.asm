@@ -2610,6 +2610,7 @@ Bank03_Room_0C_Top:
 	.byte $FF
 
 Bank03_Room_0C_Bottom:
+	.byte $71, $1A
 	.byte $80, $20
 	.byte $8F, $20
 	.byte $A1, $1A
@@ -2780,7 +2781,7 @@ Bank03_LAB7C:
 
 Bank03_Room_11_Left:
 	.byte $00, $20
-	.byte $01, $22
+	.byte $01, $25
 	.byte $11, $1E
 	.byte $50, $03
 	.byte $80, $20
@@ -3162,8 +3163,6 @@ Bank03_Room03LeftFloor:
 
 
 ; EXTRA Structures
-
-;Structure #$20 	(Interleaved with Structure #$19)
 
 ;Structure #$21		(Based on Structure #$1A)	4 tall, down from 5
 Bank03_Struct_21:

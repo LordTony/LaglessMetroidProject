@@ -609,10 +609,10 @@ LC1D1:  JMP DecSpriteYCoord     ;($988A)Find proper y coord of sprites.
 
 PPUWrite:
 LC2E4:  STA PPUAddress          ;Set high PPU address.
-LC2E7:  INY                     ;
-LC2E8:  LDA ($00),y             ;
+LC2E7:  INY 
+LC2E8:  LDA ($00),y 
 LC2EA:  STA PPUAddress          ;Set low PPU address.
-LC2ED:  INY                     ;
+LC2ED:  INY 
 LC2EE:  LDA ($00),y             ;Get data byte containing rep length & RLE status.
 LC2F0:  ASL                     ;Carry Flag = PPU address increment (0 = 1, 1 = 32).
 
@@ -621,8 +621,8 @@ LC2F0:  ASL                     ;Carry Flag = PPU address increment (0 = 1, 1 = 
 
 SetPPUInc:
     TAX                     ;Preserve A.
-    LDA PPUCNT0ZP           ;
-    ORA #$04                ;
+    LDA PPUCNT0ZP 
+    ORA #$04 
     BCS +                   ;PPU increment = 32 only if Carry Flag set,
         AND #$FB                ;else PPU increment = 1.
 *   STA PPUControl0         ;
@@ -5200,8 +5200,8 @@ KeepTrackOfHowManyRoomPickupsHaveDropped:
 OnBossKilled:
 ;PowerUpMusic:
     LDA #MUS_PWR_UP         ; MUS_PWR_UP == $40
-    ORA MultiSFXFlag
-    STA MultiSFXFlag
+    ORA MultiSFXFlag 
+    STA MultiSFXFlag 
 
     lda InArea
     and #$0F
@@ -6689,10 +6689,11 @@ ScrollUp:
 *   dex
     cpx #MidScreenVertical + 4                  ; Load just a bit before you reach the half way point vertically
     bne LE53F
-        lda #$02
-        sta Quarter
-        jsr GetRoomNum
-        jmp LE53F
+        lda Quarter
+        cmp #$02
+        bne LE53F
+            jsr GetRoomNum
+            jmp LE53F
     ; safe
 
 *   inc MapPosY
@@ -6720,9 +6721,10 @@ ScrollDown:
 *   ldx ScrollY
     cpx #MidScreenVertical - 1
     bne SkipScrollDownMidwayMap
-        lda #$02
-        sta Quarter
-        jsr GetRoomNum
+        lda Quarter
+        cmp #$02
+        bne SkipScrollDownMidwayMap
+            jsr GetRoomNum
     SkipScrollDownMidwayMap:
     cpx #239
     bne +
