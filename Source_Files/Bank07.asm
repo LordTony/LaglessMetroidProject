@@ -2717,18 +2717,28 @@ AfterSamusJumpSet:
                 sta NoiseSFXFlag
 
 SFX_SamusJump_Inline2:
-      * lda #SFX_SMS_JMP                    ; SFX_SMS_JMP == $02
+      * lda #SFX_SMS_JMP            ; SFX_SMS_JMP == $02
         ora SQ1SFXFlag
         sta SQ1SFXFlag
 
-        ldy #$18                ; gravity (high value -> low jump)
+        ldy #$18                    ; gravity (high value -> low jump)
         lda SamusGear
-        and #gr_HIGHJUMP        ; SFX_SMS_JMP == $02
-        beq +                   ; branch if Samus doesn't have High Jump
-            ;ldy #$12               ; lower gravity value -> high jump!
-            ldy #$0B                ; HACK - while developing, make her jump higher by lowering the gravity
+        and #gr_HIGHJUMP            ; SFX_SMS_JMP == $02
+        beq StoreGravityAndReturn   ; branch if Samus doesn't have High Jump
+
+; ==============================================================================
+; ======= DANGER ZONE - DO NOT CHANGE WITHOUT UPDATING "build_debug.ps1" =======
+; ==============================================================================
+
+            ldy #$12                ; lower gravity value -> high jump!
+    StoreGravityAndReturn:
     *       sty SamusGravity
+    SamusJump_Exit:
         rts 
+
+; ==============================================================================
+; ============================== END DANGER ZONE ===============================
+; ==============================================================================
 
 SamusJump:
     ldy #$00

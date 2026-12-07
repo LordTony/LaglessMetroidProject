@@ -9,6 +9,11 @@ Code based on the Metroid dissassembly archived by nmikstas:
 
 The idea here is to attempt to take the Metroid lag as low as possible without adding more rom banks or changing the mapper chip.
 
+## Victory!
+* As of 12/06/2026 I believe all lag has been removed from metroid!
+* All that is left is regression tests and stress tests as far as the main codebase is concerned
+* Eat your heart out https://github.com/jslepicka/metroid-lag-fix !
+
 ## Original Problem Areas
 * The main problem area is the map generation which causes 1 to 3 lag frame spikes while preparing the game
 * General poor performance when there is lots of crap on the screen, pretty much what you would expect
@@ -24,7 +29,6 @@ The baseline benchmark is Samus standing still in the opening room with 2 of the
   * Lagless Metroid finishes work in **43 to 60** scanlines
   * Lagless Metroid finishes work in **31% to 40%** of the scanlines standard NES Metroid takes
   * The limit might be something like **40** scanlines
-    * This goal has been reached. I'm not sure there is much more to shave off
     * **I have not been able to generate a lag frame today - 12/06/2026**
 
 ### Code Progress
@@ -87,6 +91,12 @@ or
 ./build && ./mesen assembled_metroid.nes
 ```
 
+For debugging I have a gravity hack that gives the high jump boots a much higher jump.
+
+```
+./build_debug && ./mesen assembled_metroid.nes
+```
+
 ## General Notes
 The labels in Bank07 are the source of truth. For areas of code that Bank07 needs to call that must be in a specific place in memory, I am using a .alias for those in Metroid_Defines.asm and then making sure to .advance to them in the various banks where they need to all be in the exact spot.
 
@@ -127,6 +137,8 @@ sbx #$F0
 
 ### TODOs (Non Bugs)
 * Consider looking back at the HUD code. It changes behavior.
+* Create the .bps and/or .ips rom file
+* Create some kind of build script flag that handles the gravity patch
 
 ## Definite Bugs
 * None!
