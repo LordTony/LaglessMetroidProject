@@ -127,7 +127,7 @@ I don't want to risk catching any heat for providing the original NES roms here 
 To create the patch files both roms must be at the base of the repo and they must be named `Metroid (USA) iNes` and `Metroid (USA) NES 2.0`. It's a little clunky for now, but I haven't thought of a better way to deal with that yet. Then run this command:
 
 ```
-./build_patch_from_source.ps1
+./build_patches_from_source.ps1
 ```
 
 To apply the patches just be sure you know which one is which and run call flips directly.

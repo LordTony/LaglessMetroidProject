@@ -1913,15 +1913,7 @@ Bank05_Room_10_Right:
     .byte $FF
 
 Bank05_Room_11_Left:
-    .byte $00, $08
-    .byte $04, $08
-    .byte $40, $08
-    .byte $42, $0B
-    .byte $70, $08
-    .byte $72, $0B
-    .byte $76, $0A
-    .byte $B0, $08
-    .byte $B4, $08
+    .byte $00, $1E
     .byte $FF
 
 Bank05_Room_11_Right:
@@ -2681,6 +2673,25 @@ Bank05_Struct_1D:
     .byte $02, $02, $03
     .byte $02, $02, $03
     .byte $02, $02, $03
+    .byte $FF
+
+; Structure $1E - Room $11 left half, one row per macro Y.
+Bank05_Struct_1E:
+    .byte $48, $08
+    .byte $08, $08, $09, $09, $08, $08, $09, $09, $08
+    .byte $08, $08, $09, $09, $08, $08, $09, $09, $08
+    .byte $48, $08
+    .byte $06, $08, $08, $15, $15, $15, $15
+    .byte $06, $08, $09, $15, $15, $15, $15
+    .byte $06, $08, $09, $15, $15, $15, $15
+    .byte $07, $08, $08, $15, $15, $15, $15, $14
+    .byte $07, $08, $09, $15, $15, $15, $15, $05
+    .byte $07, $08, $09, $15, $15, $15, $15, $05
+    .byte $07, $08, $08, $15, $15, $15, $15, $05
+    .byte $48, $08
+    .byte $08, $08, $09, $09, $08, $08, $09, $09, $08
+    .byte $08, $08, $09, $09, $08, $08, $09, $09, $08
+    .byte $48, $08
     .byte $FF
 
 ; Structure $1F — shared cropped/rectangular pattern
@@ -3852,160 +3863,160 @@ Bank05_Room_29_Attrs:
 
 ;----------------------------------- Struct Pointer Table -------------------------------------------
 .advance StructPointerTable_Hi
-    .byte >Bank05_LA9BF    ; Struct $00
-    .byte >Bank05_LA9D2    ; Struct $01
-    .byte >Bank05_LA9D9    ; Struct $02
-    .byte >Bank05_LA9E0    ; Struct $03
-    .byte >Bank05_LA9F9    ; Struct $04
-    .byte >Bank05_LA9FD    ; Struct $05
-    .byte >Bank05_LAA02    ; Struct $06
-    .byte >Bank05_LAA07    ; Struct $07
-    .byte >Bank05_LAA17    ; Struct $08
-    .byte >Bank05_LAA2C    ; Struct $09
-    .byte >Bank05_LAA32    ; Struct $0A
-    .byte >Bank05_LAA3D    ; Struct $0B
-    .byte >Bank05_LAA57    ; Struct $0C
-    .byte >Bank05_LAA64    ; Struct $0D
-    .byte >Bank05_LAA6D    ; Struct $0E
-    .byte >Bank05_LAA78    ; Struct $0F
-    .byte >Bank05_LAA83    ; Struct $10
-    .byte >Bank05_LAA86    ; Struct $11
-    .byte >Bank05_LAA8C    ; Struct $12
-    .byte >Bank05_LAA96    ; Struct $13
-    .byte >Bank05_LAAAB    ; Struct $14
-    .byte >Bank05_LAAC7    ; Struct $15
-    .byte >Bank05_LAAD2    ; Struct $16
-    .byte >Bank05_LAAD9    ; Struct $17
-    .byte >Bank05_LAAEE    ; Struct $18
-    .byte >Bank05_LAB0A    ; Struct $19
-    .byte >Bank05_LAB11    ; Struct $1A
-    .byte >Bank05_LAB1A    ; Struct $1B
-    .byte >Bank05_LAB1D    ; Struct $1C
-    .byte >Bank05_Struct_1D    ; Struct $1D
-    .byte $00                  ; Struct $1E     ; UNUSED
-    .byte >Bank05_Struct_1F    ; Struct $1F
-    .byte >Bank05_Struct_20    ; Struct $20
-    .byte >Bank05_Struct_21    ; Struct $21
-    .byte >Bank05_Struct_22    ; Struct $22
-    .byte >Bank05_Struct_23    ; Struct $23
-    .byte >Bank05_Struct_24    ; Struct $24
-    .byte >Bank05_Struct_25    ; Struct $25
-    .byte >Bank05_Struct_26    ; Struct $26
-    .byte >Bank05_Struct_27    ; Struct $27
-    .byte >Bank05_Struct_28    ; Struct $28
-    .byte >Bank05_Struct_29    ; Struct $29
-    .byte >Bank05_Struct_2A    ; Struct $2A
-    .byte >Bank05_Struct_2B    ; Struct $2B
-    .byte >Bank05_Struct_2C    ; Struct $2C
-    .byte >Bank05_Struct_2D    ; Struct $2D
-    .byte >Bank05_Struct_2E    ; Struct $2E
-    .byte >Bank05_Struct_2F    ; Struct $2F
-    .byte >Bank05_Struct_30    ; Struct $30
-    .byte >Bank05_Struct_31    ; Struct $31
-    .byte >Bank05_Struct_32    ; Struct $32
-    .byte >Bank05_Struct_33    ; Struct $33
-    .byte >Bank05_Struct_34    ; Struct $34
-    .byte >Bank05_Struct_35    ; Struct $35
-    .byte >Bank05_Struct_36    ; Struct $36
-    .byte >Bank05_Struct_37    ; Struct $37
-    .byte >Bank05_Struct_38    ; Struct $38
-    .byte $00                  ; Struct $39 ; UNUSED
-    .byte $00                  ; Struct $3A ; UNUSED
-    .byte >Bank05_Struct_3B    ; Struct $3B
-    .byte >Bank05_Struct_3C    ; Struct $3C
-    .byte >Bank05_Struct_3D    ; Struct $3D
-    .byte >Bank05_Struct_3E    ; Struct $3E
-    .byte >Bank05_Struct_3F    ; Struct $3F
-    .byte >Bank05_Struct_40    ; Struct $40
-    .byte >Bank05_Struct_41    ; Struct $41
-    .byte >Bank05_Struct_42    ; Struct $42
-    .byte >Bank05_Struct_43    ; Struct $43
-    .byte >Bank05_Struct_44    ; Struct $44
-    .byte >Bank05_Struct_45    ; Struct $45
-    .byte >Bank05_Struct_46    ; Struct $46
-    .byte >Bank05_Struct_47    ; Struct $47
-    .byte >Bank05_Struct_48    ; Struct $48
-    .byte >Bank05_Struct_49    ; Struct $49
-    .byte >Bank05_Struct_4A    ; Struct $4A
-    .byte >Bank05_Struct_4B    ; Struct $4B
+    .byte >Bank05_LA9BF         ; Struct $00
+    .byte >Bank05_LA9D2         ; Struct $01
+    .byte >Bank05_LA9D9         ; Struct $02
+    .byte >Bank05_LA9E0         ; Struct $03
+    .byte >Bank05_LA9F9         ; Struct $04
+    .byte >Bank05_LA9FD         ; Struct $05
+    .byte >Bank05_LAA02         ; Struct $06
+    .byte >Bank05_LAA07         ; Struct $07
+    .byte >Bank05_LAA17         ; Struct $08
+    .byte >Bank05_LAA2C         ; Struct $09
+    .byte >Bank05_LAA32         ; Struct $0A
+    .byte >Bank05_LAA3D         ; Struct $0B
+    .byte >Bank05_LAA57         ; Struct $0C
+    .byte >Bank05_LAA64         ; Struct $0D
+    .byte >Bank05_LAA6D         ; Struct $0E
+    .byte >Bank05_LAA78         ; Struct $0F
+    .byte >Bank05_LAA83         ; Struct $10
+    .byte >Bank05_LAA86         ; Struct $11
+    .byte >Bank05_LAA8C         ; Struct $12
+    .byte >Bank05_LAA96         ; Struct $13
+    .byte >Bank05_LAAAB         ; Struct $14
+    .byte >Bank05_LAAC7         ; Struct $15
+    .byte >Bank05_LAAD2         ; Struct $16
+    .byte >Bank05_LAAD9         ; Struct $17
+    .byte >Bank05_LAAEE         ; Struct $18
+    .byte >Bank05_LAB0A         ; Struct $19
+    .byte >Bank05_LAB11         ; Struct $1A
+    .byte >Bank05_LAB1A         ; Struct $1B
+    .byte >Bank05_LAB1D         ; Struct $1C
+    .byte >Bank05_Struct_1D     ; Struct $1D
+    .byte >Bank05_Struct_1E     ; Struct $1E
+    .byte >Bank05_Struct_1F     ; Struct $1F
+    .byte >Bank05_Struct_20     ; Struct $20
+    .byte >Bank05_Struct_21     ; Struct $21
+    .byte >Bank05_Struct_22     ; Struct $22
+    .byte >Bank05_Struct_23     ; Struct $23
+    .byte >Bank05_Struct_24     ; Struct $24
+    .byte >Bank05_Struct_25     ; Struct $25
+    .byte >Bank05_Struct_26     ; Struct $26
+    .byte >Bank05_Struct_27     ; Struct $27
+    .byte >Bank05_Struct_28     ; Struct $28
+    .byte >Bank05_Struct_29     ; Struct $29
+    .byte >Bank05_Struct_2A     ; Struct $2A
+    .byte >Bank05_Struct_2B     ; Struct $2B
+    .byte >Bank05_Struct_2C     ; Struct $2C
+    .byte >Bank05_Struct_2D     ; Struct $2D
+    .byte >Bank05_Struct_2E     ; Struct $2E
+    .byte >Bank05_Struct_2F     ; Struct $2F
+    .byte >Bank05_Struct_30     ; Struct $30
+    .byte >Bank05_Struct_31     ; Struct $31
+    .byte >Bank05_Struct_32     ; Struct $32
+    .byte >Bank05_Struct_33     ; Struct $33
+    .byte >Bank05_Struct_34     ; Struct $34
+    .byte >Bank05_Struct_35     ; Struct $35
+    .byte >Bank05_Struct_36     ; Struct $36
+    .byte >Bank05_Struct_37     ; Struct $37
+    .byte >Bank05_Struct_38     ; Struct $38
+    .byte $00                   ; Struct $39 ; UNUSED
+    .byte $00                   ; Struct $3A ; UNUSED
+    .byte >Bank05_Struct_3B     ; Struct $3B
+    .byte >Bank05_Struct_3C     ; Struct $3C
+    .byte >Bank05_Struct_3D     ; Struct $3D
+    .byte >Bank05_Struct_3E     ; Struct $3E
+    .byte >Bank05_Struct_3F     ; Struct $3F
+    .byte >Bank05_Struct_40     ; Struct $40
+    .byte >Bank05_Struct_41     ; Struct $41
+    .byte >Bank05_Struct_42     ; Struct $42
+    .byte >Bank05_Struct_43     ; Struct $43
+    .byte >Bank05_Struct_44     ; Struct $44
+    .byte >Bank05_Struct_45     ; Struct $45
+    .byte >Bank05_Struct_46     ; Struct $46
+    .byte >Bank05_Struct_47     ; Struct $47
+    .byte >Bank05_Struct_48     ; Struct $48
+    .byte >Bank05_Struct_49     ; Struct $49
+    .byte >Bank05_Struct_4A     ; Struct $4A
+    .byte >Bank05_Struct_4B     ; Struct $4B
 
 .advance StructPointerTable_Lo
-    .byte <Bank05_LA9BF    ; Struct $00
-    .byte <Bank05_LA9D2    ; Struct $01
-    .byte <Bank05_LA9D9    ; Struct $02
-    .byte <Bank05_LA9E0    ; Struct $03
-    .byte <Bank05_LA9F9    ; Struct $04
-    .byte <Bank05_LA9FD    ; Struct $05
-    .byte <Bank05_LAA02    ; Struct $06
-    .byte <Bank05_LAA07    ; Struct $07
-    .byte <Bank05_LAA17    ; Struct $08
-    .byte <Bank05_LAA2C    ; Struct $09
-    .byte <Bank05_LAA32    ; Struct $0A
-    .byte <Bank05_LAA3D    ; Struct $0B
-    .byte <Bank05_LAA57    ; Struct $0C
-    .byte <Bank05_LAA64    ; Struct $0D
-    .byte <Bank05_LAA6D    ; Struct $0E
-    .byte <Bank05_LAA78    ; Struct $0F
-    .byte <Bank05_LAA83    ; Struct $10
-    .byte <Bank05_LAA86    ; Struct $11
-    .byte <Bank05_LAA8C    ; Struct $12
-    .byte <Bank05_LAA96    ; Struct $13
-    .byte <Bank05_LAAAB    ; Struct $14
-    .byte <Bank05_LAAC7    ; Struct $15
-    .byte <Bank05_LAAD2    ; Struct $16
-    .byte <Bank05_LAAD9    ; Struct $17
-    .byte <Bank05_LAAEE    ; Struct $18
-    .byte <Bank05_LAB0A    ; Struct $19
-    .byte <Bank05_LAB11    ; Struct $1A
-    .byte <Bank05_LAB1A    ; Struct $1B
-    .byte <Bank05_LAB1D    ; Struct $1C
-    .byte <Bank05_Struct_1D    ; Struct $1D
-    .byte $00                  ; Struct $1E
-    .byte <Bank05_Struct_1F    ; Struct $1F
-    .byte <Bank05_Struct_20    ; Struct $20
-    .byte <Bank05_Struct_21    ; Struct $21
-    .byte <Bank05_Struct_22    ; Struct $22
-    .byte <Bank05_Struct_23    ; Struct $23
-    .byte <Bank05_Struct_24    ; Struct $24
-    .byte <Bank05_Struct_25    ; Struct $25
-    .byte <Bank05_Struct_26    ; Struct $26
-    .byte <Bank05_Struct_27    ; Struct $27
-    .byte <Bank05_Struct_28    ; Struct $28
-    .byte <Bank05_Struct_29    ; Struct $29
-    .byte <Bank05_Struct_2A    ; Struct $2A
-    .byte <Bank05_Struct_2B    ; Struct $2B
-    .byte <Bank05_Struct_2C    ; Struct $2C
-    .byte <Bank05_Struct_2D    ; Struct $2D
-    .byte <Bank05_Struct_2E    ; Struct $2E
-    .byte <Bank05_Struct_2F    ; Struct $2F
-    .byte <Bank05_Struct_30    ; Struct $30
-    .byte <Bank05_Struct_31    ; Struct $31
-    .byte <Bank05_Struct_32    ; Struct $32
-    .byte <Bank05_Struct_33    ; Struct $33
-    .byte <Bank05_Struct_34    ; Struct $34
-    .byte <Bank05_Struct_35    ; Struct $35
-    .byte <Bank05_Struct_36    ; Struct $36
-    .byte <Bank05_Struct_37    ; Struct $37
-    .byte <Bank05_Struct_38    ; Struct $38
-    .byte $00                  ; Struct $39 ; UNUSED
-    .byte $00                  ; Struct $3A ; UNUSED
-    .byte <Bank05_Struct_3B    ; Struct $3B
-    .byte <Bank05_Struct_3C    ; Struct $3C
-    .byte <Bank05_Struct_3D    ; Struct $3D
-    .byte <Bank05_Struct_3E    ; Struct $3E
-    .byte <Bank05_Struct_3F    ; Struct $3F
-    .byte <Bank05_Struct_40    ; Struct $40
-    .byte <Bank05_Struct_41    ; Struct $41
-    .byte <Bank05_Struct_42    ; Struct $42
-    .byte <Bank05_Struct_43    ; Struct $43
-    .byte <Bank05_Struct_44    ; Struct $44
-    .byte <Bank05_Struct_45    ; Struct $45
-    .byte <Bank05_Struct_46    ; Struct $46
-    .byte <Bank05_Struct_47    ; Struct $47
-    .byte <Bank05_Struct_48    ; Struct $48
-    .byte <Bank05_Struct_49    ; Struct $49
-    .byte <Bank05_Struct_4A    ; Struct $4A
-    .byte <Bank05_Struct_4B    ; Struct $4B
+    .byte <Bank05_LA9BF         ; Struct $00
+    .byte <Bank05_LA9D2         ; Struct $01
+    .byte <Bank05_LA9D9         ; Struct $02
+    .byte <Bank05_LA9E0         ; Struct $03
+    .byte <Bank05_LA9F9         ; Struct $04
+    .byte <Bank05_LA9FD         ; Struct $05
+    .byte <Bank05_LAA02         ; Struct $06
+    .byte <Bank05_LAA07         ; Struct $07
+    .byte <Bank05_LAA17         ; Struct $08
+    .byte <Bank05_LAA2C         ; Struct $09
+    .byte <Bank05_LAA32         ; Struct $0A
+    .byte <Bank05_LAA3D         ; Struct $0B
+    .byte <Bank05_LAA57         ; Struct $0C
+    .byte <Bank05_LAA64         ; Struct $0D
+    .byte <Bank05_LAA6D         ; Struct $0E
+    .byte <Bank05_LAA78         ; Struct $0F
+    .byte <Bank05_LAA83         ; Struct $10
+    .byte <Bank05_LAA86         ; Struct $11
+    .byte <Bank05_LAA8C         ; Struct $12
+    .byte <Bank05_LAA96         ; Struct $13
+    .byte <Bank05_LAAAB         ; Struct $14
+    .byte <Bank05_LAAC7         ; Struct $15
+    .byte <Bank05_LAAD2         ; Struct $16
+    .byte <Bank05_LAAD9         ; Struct $17
+    .byte <Bank05_LAAEE         ; Struct $18
+    .byte <Bank05_LAB0A         ; Struct $19
+    .byte <Bank05_LAB11         ; Struct $1A
+    .byte <Bank05_LAB1A         ; Struct $1B
+    .byte <Bank05_LAB1D         ; Struct $1C
+    .byte <Bank05_Struct_1D     ; Struct $1D
+    .byte <Bank05_Struct_1E     ; Struct $1E
+    .byte <Bank05_Struct_1F     ; Struct $1F
+    .byte <Bank05_Struct_20     ; Struct $20
+    .byte <Bank05_Struct_21     ; Struct $21
+    .byte <Bank05_Struct_22     ; Struct $22
+    .byte <Bank05_Struct_23     ; Struct $23
+    .byte <Bank05_Struct_24     ; Struct $24
+    .byte <Bank05_Struct_25     ; Struct $25
+    .byte <Bank05_Struct_26     ; Struct $26
+    .byte <Bank05_Struct_27     ; Struct $27
+    .byte <Bank05_Struct_28     ; Struct $28
+    .byte <Bank05_Struct_29     ; Struct $29
+    .byte <Bank05_Struct_2A     ; Struct $2A
+    .byte <Bank05_Struct_2B     ; Struct $2B
+    .byte <Bank05_Struct_2C     ; Struct $2C
+    .byte <Bank05_Struct_2D     ; Struct $2D
+    .byte <Bank05_Struct_2E     ; Struct $2E
+    .byte <Bank05_Struct_2F     ; Struct $2F
+    .byte <Bank05_Struct_30     ; Struct $30
+    .byte <Bank05_Struct_31     ; Struct $31
+    .byte <Bank05_Struct_32     ; Struct $32
+    .byte <Bank05_Struct_33     ; Struct $33
+    .byte <Bank05_Struct_34     ; Struct $34
+    .byte <Bank05_Struct_35     ; Struct $35
+    .byte <Bank05_Struct_36     ; Struct $36
+    .byte <Bank05_Struct_37     ; Struct $37
+    .byte <Bank05_Struct_38     ; Struct $38
+    .byte $00                   ; Struct $39 ; UNUSED
+    .byte $00                   ; Struct $3A ; UNUSED
+    .byte <Bank05_Struct_3B     ; Struct $3B
+    .byte <Bank05_Struct_3C     ; Struct $3C
+    .byte <Bank05_Struct_3D     ; Struct $3D
+    .byte <Bank05_Struct_3E     ; Struct $3E
+    .byte <Bank05_Struct_3F     ; Struct $3F
+    .byte <Bank05_Struct_40     ; Struct $40
+    .byte <Bank05_Struct_41     ; Struct $41
+    .byte <Bank05_Struct_42     ; Struct $42
+    .byte <Bank05_Struct_43     ; Struct $43
+    .byte <Bank05_Struct_44     ; Struct $44
+    .byte <Bank05_Struct_45     ; Struct $45
+    .byte <Bank05_Struct_46     ; Struct $46
+    .byte <Bank05_Struct_47     ; Struct $47
+    .byte <Bank05_Struct_48     ; Struct $48
+    .byte <Bank05_Struct_49     ; Struct $49
+    .byte <Bank05_Struct_4A     ; Struct $4A
+    .byte <Bank05_Struct_4B     ; Struct $4B
 ;----------------------------------------------------------------------------------------------------
 
 RESET_Bank05:
