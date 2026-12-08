@@ -44,11 +44,11 @@ The baseline benchmark is Samus standing still in the opening room with 2 of the
 | ![Original Metorid](/Images/original_bench.gif) | ![Lagless Metroid](/Images/lagless_bench.gif) |
 
 ### Code Progress
-* ChooseRoutine has been removed from bank07 and is now only called from outside
-* Math operations for +/- 4,8, and 16 have been reworked to use the identity table in bank07.
+* ChooseRoutine has been removed from Bank07 and is now only called from outside
+* Math operations for +/- 4,8, and 16 have been reworked to use the identity table in Bank07.
   * It was only a once over, there are probably a few more here and there that either wouldn't save time, or need to be looked at more
-* Unused code has been removed from bank07 to make room for the identity table.
-* Most code that can be inlined in bank07 has been inlined. I would say I've probably done about 70% to 90% of the low hanging fruit
+* Unused code has been removed from Bank07 to make room for the identity table.
+* Most code that can be inlined in Bank07 has been inlined. I would say I've probably done about 70% to 90% of the low hanging fruit
 * Heavy loops have been at least partially unrolled wherever possible
 * A huge win has been adjustments to the code to clear the Vram between frames.
   * Metroid always uses the first avaiable ram spot in order, so you don't have to keep blanking out RAM if you run into a spot that's already been blanked
