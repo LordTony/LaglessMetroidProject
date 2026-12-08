@@ -16,10 +16,10 @@ UNDERLINE = '\033[4m'
 
 opCodes = [
     'adc',
-    'anc', # illigal
+    'anc', # illegal
     'and',
     'asl',
-    'asr', # illigal
+    'asr', # illegal
     'bcc',
     'bcs',
     'beq',
@@ -34,7 +34,7 @@ opCodes = [
     'cmp',
     'cpx',
     'cpy',
-    'dcp', # illigal
+    'dcp', # illegal
     'dec',
     'dex',
     'dey',
@@ -42,7 +42,7 @@ opCodes = [
     'inc',
     'inx',
     'iny',
-    'isc', # illigal
+    'isc', # illegal
     'jmp',
     'jsr',
     'lax',

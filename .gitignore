@@ -3,4 +3,4 @@
 *.bin
 Mesen.exe
 .vscode/**/*
-__pycache__**/*
+**/__pycache__/**/*

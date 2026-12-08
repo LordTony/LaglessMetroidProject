@@ -5941,7 +5941,7 @@ LE0C3:
     ;cmp HudCacheIndex               ; Adding a cache to skip writing hud sprites
     ;stx HudCacheIndex               ; As long as they are all in the same place
     ;bne DoHudSpriteWrite
-    ;    sbx #$D8                    ; Add #$28 or #40 using one of the best illigal opcodes
+    ;    sbx #$D8                    ; Add #$28 or #40 using one of the best illegal opcodes
     ;    bne AfterDisplayBarLoop     ; Branch always
 
 ; HCSS - crash bug fix

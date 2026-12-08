@@ -1462,7 +1462,7 @@ _PeriodInformationFound:
 ;* TXA 
 ;  ;DEC SQ1InUse,X  
 ;  ;CMP SQ1InUse,X          ;If SQ1 or SQ2 are being used by SFX routines, branch.
-;  DCP SQ1InUse,X           ;Illigal opcode dropin replacement for the two lines above this
+;  DCP SQ1InUse,X           ;Illegal opcode dropin replacement for the two lines above this
 ;  BEQ +++ 
 ;  INC SQ1InUse,X           ;Restore not in use status of SQ1 or SQ2.
 * LDA SQ1InUse,X            ;Each slot is zero or its own channel ID.
