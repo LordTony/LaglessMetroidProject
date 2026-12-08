@@ -1,5 +1,6 @@
 *.nes
 *.deb
 *.bin
-*Mesen*
+Mesen.exe
 .vscode/**/*
+__pycache__**/*
