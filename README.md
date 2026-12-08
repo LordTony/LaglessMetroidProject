@@ -13,7 +13,7 @@ The idea here is to attempt to take the Metroid lag as low as possible without a
 
 | All known lag has been removed from Metroid! | 
 | --- |
-| <img src="./images/chefs_kiss.png" alt="I hopa she made lotsa spaghetti!" width="500px"/> |
+| <img src="./Images/chefs_kiss.png" alt="I hopa she made lotsa spaghetti!" width="500px"/> |
 
 All that is left is regression tests and stress tests as far as the main codebase is concerned
 * Eat your heart out https://github.com/jslepicka/metroid-lag-fix !
@@ -41,7 +41,7 @@ The baseline benchmark is Samus standing still in the opening room with 2 of the
 
 | Original Metroid Benchmark | Lagless Metroid Benchmark |
 | --- | --- |
-| ![Original Metorid](/images/original_bench.gif) | ![Lagless Metroid](/images/lagless_bench.gif) |
+| ![Original Metorid](/Images/original_bench.gif) | ![Lagless Metroid](/Images/lagless_bench.gif) |
 
 ### Code Progress
 * ChooseRoutine has been removed from bank07 and is now only called from outside
@@ -74,7 +74,8 @@ The baseline benchmark is Samus standing still in the opening room with 2 of the
 * Original_Source_Files - These are the original dissassembly source files that I haven't messed with. They are useful for reference.
 * Ophis - The Ophis assembler. Looks like it is only the Windows exe. Mad respect for the linux boiz out there, but it looks like this one is for Windows only for now.
 * Source_Files - This is where all of the optimization changes are being done.
-* flips - Contains flips.exe, used to create the BPS patches
+* Flips - Contains flips.exe, used to create the BPS patches
+* Images - Images to spice up the `README.md` file
 
 ## Source File Notes
 
@@ -123,7 +124,7 @@ I don't want to risk catching any heat for providing the original NES roms here 
   SHA1: 2080059bea4563ffff7535e6c0a0f3bc2f34b194
 ```
 
-To create the patch files both roms must be at the base of the repo and they must be named **Metroid (USA) iNes** and **Metroid (USA) NES 2.0**. It's a little clunky for now, but I haven't thought of a better way to deal with that yet. Then run this command:
+To create the patch files both roms must be at the base of the repo and they must be named `Metroid (USA) iNes` and `Metroid (USA) NES 2.0`. It's a little clunky for now, but I haven't thought of a better way to deal with that yet. Then run this command:
 
 ```
 ./build_patch_from_source.ps1
@@ -132,9 +133,9 @@ To create the patch files both roms must be at the base of the repo and they mus
 To apply the patches just be sure you know which one is which and run call flips directly.
 
 ```
-./flips/flips.exe --apply lagless_metroid_project_1.bps "Metroid (USA) iNes.nes" "Metroid (USA) Lagless iNes.nes" 
+./Flips/flips.exe --apply lagless_metroid_project_1.bps "Metroid (USA) iNes.nes" "Metroid (USA) Lagless iNes.nes" 
 
-./flips/flips.exe --apply lagless_metroid_project_2.bps "Metroid (USA) NES 2.0" "Metroid (USA) Lagless NES 2.0.nes" 
+./Flips/flips.exe --apply lagless_metroid_project_2.bps "Metroid (USA) NES 2.0" "Metroid (USA) Lagless NES 2.0.nes" 
 ```
 
 ## General Notes

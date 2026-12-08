@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 
 $ProjectRoot    = $PSScriptRoot
 $Ophis          = Join-Path $ProjectRoot "Ophis\ophis.exe"
-$Flips          = Join-Path $ProjectRoot "flips\flips.exe"
+$Flips          = Join-Path $ProjectRoot "Flips\flips.exe"
 $SourceSrc      = Join-Path $ProjectRoot "Source_Files"
 
 $OriginalRom_1  = Join-Path $ProjectRoot "Metroid (USA) iNes.nes"
