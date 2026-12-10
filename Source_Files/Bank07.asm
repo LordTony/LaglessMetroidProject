@@ -8098,7 +8098,7 @@ LoadZebetite:
     sta $07
 
     jsr CheckForItem
-    bcc RoomZebetiteDone            ; Intact. Structure $13 drew the barrier.
+    bcc AdvanceOneByteRoomFeature   ; Intact. Structure $13 drew the barrier.
 
         lda #$00
         sta $0758,x                 ; Destroyed. Disable its collision slot.
@@ -8114,44 +8114,48 @@ LoadZebetite:
 
         lda #$FF
         sta ($02),y
-        dey
+        dey 
         sta ($02),y
 
-        tya
-        sec
+        tya 
+        sec 
         sbc #$1F                     ; Right tile of the preceding row
-        tay
+        tay 
 
         bcs RoomZebetiteClearRow
 
-RoomZebetiteDone:
+AdvanceOneByteRoomFeature:
     lda #$01                        ; This room feature consumed one byte
     jmp SetupNextRoomFeature
 
 LoadStatues:
-    lda #$40
-    ldx RidleyStatueStat
-    bpl +      ; branch if Ridley statue not hit
-        lda #$30
-*   sta $0370           ; set to #$40 or #$30
+    ldx Quarter                    ; The two targets occupy opposite halves.
+    cpx #$03                       ; Initialize after the final quad is drawn.
+    bne AdvanceOneByteRoomFeature
 
-    lda #$60
-    ldx KraidStatueStat
-    bpl +      ; branch if Kraid statue not hit
-        lda #$50
-*   sta $036F           ; set to #$60 or #$50
+        lda #$40
+        ldx RidleyStatueStat
+        bpl +      ; branch if Ridley statue not hit
+            lda #$30
+    *   sta $0370           ; set to #$40 or #$30
 
-    ; TODO: What numbers are being saved here?
-    ;       When is Y being set?
-    ; Looking back at original metroid, it looks like it should just be set to 0
-    ; Will need to step through it to be sure.
-    sty $54 
+        lda #$60
+        ldx KraidStatueStat
+        bpl +      ; branch if Kraid statue not hit
+            lda #$50
+    *   sta $036F           ; set to #$60 or #$50
 
-    lda #$01
-    sta $0300 + $60
-    sta $030C + $60
-*   bne SetupNextRoomFeature   ; branch always
-    ; safe 
+        ; TODO: What numbers are being saved here?
+        ;       When is Y being set?
+        ; Looking back at original metroid, it looks like it should just be set to 0
+        ; Will need to step through it to be sure.
+        sty $54 
+
+        lda #$01
+        sta $0300 + $60
+        sta $030C + $60
+    *   bne SetupNextRoomFeature   ; branch always
+        ; safe 
 
 ;---------------------------------------------------------------------------------------------------
 
@@ -8692,6 +8696,37 @@ ScanItemX:
         bne IncPointerAndScanItemX
             rts 
 
+; LoadElevator / ElevatorHandler
+; ============
+
+LoadElevator:
+ElevatorHandler:
+    lda ElevatorStatus
+    bne ElevatorHandlerExit      ; exit if elevator already present
+        iny                     ; Set Y == 1
+        lda ($00),y
+        sta $030F + $20
+
+        sty ElevatorStatus      ; Y == 1 here
+
+        ldy #$83
+        sty $030D + $20         ; elevator Y coord
+
+        lda #$80
+        sta $030E + $20         ; elevator X coord
+
+        ; TODO:
+        ; Only the exit elevator has this being nametable 1
+        ; so close to being able to hard code this to 0
+        jsr GetNameTable        ;($EB85)
+        sta $030C + $20         ; high Y coord
+
+        lda #$23
+        sta $0303 + $20         ; elevator frame
+
+    ElevatorHandlerExit:
+        rts
+
 SetATo2AndChooseHandlerRoutine:
 LEDD4:* lda #$02                            ;Move ahead two bytes to find item data.
 
@@ -8714,7 +8749,9 @@ ChooseHandlerRoutine:
             cmp #02
             beq PowerUpHandler                  ; A == 2
             bcc SqueeptHandler                  ; A == 1
-            jmp SpecEnemyHandler                ; A == 3
+            lsr 
+            bcc ElevatorHandler                 ; A == 4
+                jmp SpecEnemyHandler            ; A == 3
 
             ChooseHandlerRoutine_GT5:
 
@@ -8922,37 +8959,6 @@ ChooseHandlerRoutine_Trampoline:
     jmp ChooseHandlerRoutine    ;($EDD6)Exit handler routines.
 
 .scend
-
-; LoadElevator / ElevatorHandler
-; ============
-
-LoadElevator:
-ElevatorHandler:
-    lda ElevatorStatus
-    bne ElevatorHandlerExit      ; exit if elevator already present
-        iny                     ; Set Y == 1
-        lda ($00),y
-        sta $030F + $20
-
-        sty ElevatorStatus      ; Y == 1 here
-
-        ldy #$83
-        sty $030D + $20         ; elevator Y coord
-
-        lda #$80
-        sta $030E + $20         ; elevator X coord
-
-        ; TODO:
-        ; Only the exit elevator has this being nametable 1
-        ; so close to being able to hard code this to 0
-        jsr GetNameTable        ;($EB85)
-        sta $030C + $20         ; high Y coord
-
-        lda #$23
-        sta $0303 + $20         ; elevator frame
-
-    ElevatorHandlerExit:
-        rts
 
 ; Tourian Only
 MotherBrainHandler:

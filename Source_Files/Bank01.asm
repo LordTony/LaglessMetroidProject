@@ -3155,7 +3155,11 @@ Bank01_LABBF:
 	.byte $AA
 	.word Bank01_Room_2B_Left
 	.word Bank01_Room_2B_Right
-	.word FFLabel
+	.word Bank01_Room_2B_Statues
+
+Bank01_Room_2B_Statues:           ; Both bottom quads use this feature stream.
+	.byte $FD
+	.byte $06
 	.byte $FF
 
 Bank01_Room_2B_Left:
@@ -3200,7 +3204,7 @@ Bank01_Room_2B_Right:
 	.byte $DF, $49
 	.byte $FD
 	.byte $02, $A0				; Door
-	.byte $06					; Statues
+	.byte $06					; Statues	; TODO - I don't think this is needed anymore.
 	.byte $FF
 
 ; Elevator to tourian
