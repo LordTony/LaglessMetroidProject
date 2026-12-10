@@ -8714,7 +8714,7 @@ ChooseHandlerRoutine:
             cmp #02
             beq PowerUpHandler                  ; A == 2
             bcc SqueeptHandler                  ; A == 1
-            jmp ElevatorHandler                 ; A == 3
+            jmp SpecEnemyHandler                ; A == 3
 
             ChooseHandlerRoutine_GT5:
 
