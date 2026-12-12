@@ -29,7 +29,7 @@ function Get-Sha1([string]$Path) {
 }
 
 # Assemble Source_Files 
-Write-Host "[1/4] Assembling Source_Files..."
+Write-Host "[1/3] Assembling Source_Files..."
 Push-Location $SourceSrc
 try {
     & $Ophis ".\build.asm" $AssembledOut -6510 | Out-Null
@@ -40,13 +40,13 @@ if (-not (Test-Path $AssembledOut)) { throw "Assembly of Source_Files failed (no
 Write-Host "  -> $([System.IO.Path]::GetFileName($AssembledOut))"
 
 # Step 2: create the BPS patches
-Write-Host "[2/4] Creating BPS patch for Metroid (USA) iNes Header..."
+Write-Host "[2/3] Creating BPS patch for Metroid (USA) iNes Header..."
 & $Flips --create --bps $OriginalRom_1 $AssembledOut $PatchOut_1 | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "flips failed to create the BPS patch (exit code $LASTEXITCODE)" }
 if (-not (Test-Path $PatchOut_1)) { throw "flips did not produce $PatchOut_1" }
 Write-Host "  -> $([System.IO.Path]::GetFileName($PatchOut_1))"
 
-Write-Host "[3/4] Creating BPS patch for Metroid (USA) NES 2.0 Header..."
+Write-Host "[3/3] Creating BPS patch for Metroid (USA) NES 2.0 Header..."
 & $Flips --create --bps $OriginalRom_2 $AssembledOut $PatchOut_2 | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "flips failed to create the BPS patch (exit code $LASTEXITCODE)" }
 if (-not (Test-Path $PatchOut_2)) { throw "flips did not produce $PatchOut_2" }

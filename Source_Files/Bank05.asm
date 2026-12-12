@@ -1602,28 +1602,31 @@ Bank05_LA79D:
     .word FFLabel
     .byte $FF      ; unused fourth quadrant
 
-Bank05_Room_1D_Left:
-    .byte $00, $18
-    .byte $70, $19
-    .byte $94, $19
-    .byte $C0, $18
-    .byte $D0, $00
+Bank05_Room_1C_Right:
+    .byte $08, $18
+    .byte $28, $0A
+    .byte $5F, $19
+    .byte $8C, $19
+    .byte $CA, $41    ; Only the six exposed macros above the floor
+    .byte $D8, $00
     .byte $FD
-    .byte $01, $8C, $33
-    .byte $11, $0C, $36
-    .byte $41, $8C, $92
-    .byte $51, $0C, $A6
+    .byte $01, $8C, $39
+    .byte $11, $0C, $3D
+    .byte $21, $8C, $6B
     .byte $FF
 
 Bank05_Room_1D_Right:
-    .byte $08, $18
-    .byte $28, $18
+    .byte $08, $39    ; Shared five-row ceiling
     .byte $5F, $01
     .byte $8C, $17
-    .byte $B8, $17
-    .byte $BC, $17
+    .byte $B8, $36    ; $17 already covers $BC-$BF
     .byte $FD
     .byte $02, $A1
+    .byte $FF
+
+; Structure $41 - Room $1C right, positions $CA-$CF.
+Bank05_Struct_41:
+    .byte $46, $1E
     .byte $FF
 
 ; Room $1E — horizontal half-room
@@ -2187,29 +2190,34 @@ Bank05_Room_1B_Right:
     .byte $FF
 
 Bank05_Room_1C_Left:
-    .byte $00, $18
-    .byte $20, $18
-    .byte $50, $01
-    .byte $80, $17
+    .byte $00, $39    ; Shared five-row ceiling
+    .byte $50, $3A    ; Door column and block below it
     .byte $C0, $18
     .byte $FD
     .byte $02, $B1
     .byte $31, $0C, $66
     .byte $FF
 
-Bank05_Room_1C_Right:
-    .byte $08, $18
-    .byte $28, $0A
-    .byte $5F, $19
-    .byte $8C, $19
-    .byte $CA, $45
-    .byte $CE, $41
-    .byte $CF, $41
-    .byte $D8, $00
+Bank05_Room_1D_Left:
+    .byte $00, $18
+    .byte $70, $19
+    .byte $94, $19
+    .byte $C0, $03    ; Exposed top row followed by the standard floor
     .byte $FD
-    .byte $01, $8C, $39
-    .byte $11, $0C, $3D
-    .byte $21, $8C, $6B
+    .byte $01, $8C, $33
+    .byte $11, $0C, $36
+    .byte $41, $8C, $92
+    .byte $51, $0C, $A6
+    .byte $FF
+
+; Structure $03 - Room $1D left. Continue into $00 for rows $D-$E.
+Bank05_LA9E0:
+    .byte $48, $1E
+
+; Structure $00
+Bank05_LA9BF:
+    .byte $48, $00     ; repeat 8 macros
+    .byte $48, $01     ; repeat 8 macros
     .byte $FF
 
 Bank05_Room_1E_Left:
@@ -2477,11 +2485,8 @@ Bank05_Room_28_Right:
 ;the structure definition represent the next rows.  #$FF marks the end of the structure definition.
 
 
-; Structure $00
-Bank05_LA9BF:
-    .byte $48, $00     ; repeat 8 macros
-    .byte $48, $01     ; repeat 8 macros
-    .byte $FF
+; $00 and $03 are stored together after the $1D left list.
+; $41 follows the $1D right list.
 
 ; Structure $01
 Bank05_LA9D2:
@@ -2497,9 +2502,6 @@ Bank05_LA9D9:
     .byte $01, $13
     .byte $FF
 
-; Structure $03
-Bank05_LA9E0:
-    ; Unreferenced original index: zero-byte alias to the next structure.
 ; Structure $04
 Bank05_LA9F9:
     .byte $02, $06, $07
@@ -2522,6 +2524,8 @@ Bank05_LAA07:
     .byte $42, $08     ; repeat 2 macros
     .byte $02, $08, $05
     .byte $02, $09, $08
+; Structure $22 - Last two rows of $07
+Bank05_Struct_22:
     .byte $42, $08     ; repeat 2 macros
     .byte $02, $05, $08
     .byte $FF
@@ -2551,7 +2555,11 @@ Bank05_LAA3D:
     .byte $44, $15     ; repeat 4 macros
     .byte $44, $15     ; repeat 4 macros
     .byte $44, $15     ; repeat 4 macros
+; Structure $28 - Last two rows of $0B
+Bank05_Struct_28:
     .byte $44, $15     ; repeat 4 macros
+; Structure $29 - Last row of $0B
+Bank05_Struct_29:
     .byte $44, $15     ; repeat 4 macros
     .byte $FF
 
@@ -2626,13 +2634,36 @@ Bank05_LAAD2:
     .byte $01, $1D
     .byte $FF
 
+; Structure $36 - Room $1D right. The upper $17 supplies the right
+; four macros of row $B. Draw only the left four, then both blocks.
+Bank05_Struct_36:
+    .byte $44, $1E
+    .byte $08, $1E, $05, $05, $1E, $1E, $05, $05, $1E
+    .byte $08, $1E, $05, $05, $1E, $1E, $05, $05, $1E
+    .byte $48, $1E
+    .byte $FF
+
+; Structure $3A - Room $1C left. Continue into $17 after the door.
+Bank05_Struct_3A:
+    .byte $01, $12
+    .byte $01, $12
+    .byte $01, $12
+
 ; Structure $17
 Bank05_LAAD9:
     .byte $44, $1E     ; repeat 4 macros
     .byte $04, $1E, $05, $05, $1E
     .byte $04, $1E, $05, $05, $1E
+; Structure $35 - Last row of $17
+Bank05_Struct_35:
     .byte $44, $1E     ; repeat 4 macros
     .byte $FF
+
+; Structure $39 - Rooms $1C left and $1D right. Two stacked $18
+; blocks share their middle row, so emit two rows and continue into $18.
+Bank05_Struct_39:
+    .byte $48, $1E
+    .byte $08, $1E, $09, $09, $09, $09, $09, $09, $1E
 
 ; Structure $18
 Bank05_LAAEE:
@@ -2708,12 +2739,6 @@ Bank05_Struct_20:
     .byte $02, $09, $08
     .byte $FF
 
-; Structure $22 — shared cropped/rectangular pattern
-Bank05_Struct_22:
-    .byte $42, $08     ; repeat 2 macros
-    .byte $02, $05, $08
-    .byte $FF
-
 ; Structure $24 — shared cropped/rectangular pattern
 Bank05_Struct_24:
     .byte $44, $00     ; repeat 4 macros
@@ -2726,14 +2751,6 @@ Bank05_Struct_27:
 ; Structure $26 — shared cropped/rectangular pattern
 Bank05_Struct_26:
     .byte $01, $14
-    .byte $FF
-
-; Structure $28 — shared cropped/rectangular pattern
-Bank05_Struct_28:
-    .byte $44, $15     ; repeat 4 macros
-; Structure $29 — shared cropped/rectangular pattern
-Bank05_Struct_29:
-    .byte $44, $15     ; repeat 4 macros
     .byte $FF
 
 ; Structure $2A — shared cropped/rectangular pattern
@@ -2810,15 +2827,6 @@ Bank05_Struct_3D:
     .byte $01, $0D
     .byte $FF
 
-; Structure $36 — shared cropped/rectangular pattern
-Bank05_Struct_36:
-    .byte $04, $1E, $05, $05, $1E
-    .byte $04, $1E, $05, $05, $1E
-; Structure $35 — shared cropped/rectangular pattern
-Bank05_Struct_35:
-    .byte $44, $1E     ; repeat 4 macros
-    .byte $FF
-
 ; Structure $37 — shared cropped/rectangular pattern
 Bank05_Struct_37:
     .byte $42, $10     ; repeat 2 macros
@@ -2842,13 +2850,6 @@ Bank05_Struct_3C:
 ; Structure $40 — shared cropped/rectangular pattern
 Bank05_Struct_40:
     .byte $42, $08     ; repeat 2 macros
-    .byte $FF
-
-; Structure $41 — shared cropped/rectangular pattern
-Bank05_Struct_41:
-    .byte $01, $1E
-    .byte $01, $09
-    .byte $01, $1E
     .byte $FF
 
 ; Structure $42 — shared cropped/rectangular pattern
@@ -3920,8 +3921,8 @@ Bank05_Room_29_Attrs:
     .byte >Bank05_Struct_36     ; Struct $36
     .byte >Bank05_Struct_37     ; Struct $37
     .byte >Bank05_Struct_38     ; Struct $38
-    .byte $00                   ; Struct $39 ; UNUSED
-    .byte $00                   ; Struct $3A ; UNUSED
+    .byte >Bank05_Struct_39     ; Struct $39
+    .byte >Bank05_Struct_3A     ; Struct $3A
     .byte >Bank05_Struct_3B     ; Struct $3B
     .byte >Bank05_Struct_3C     ; Struct $3C
     .byte >Bank05_Struct_3D     ; Struct $3D
@@ -3998,8 +3999,8 @@ Bank05_Room_29_Attrs:
     .byte <Bank05_Struct_36     ; Struct $36
     .byte <Bank05_Struct_37     ; Struct $37
     .byte <Bank05_Struct_38     ; Struct $38
-    .byte $00                   ; Struct $39 ; UNUSED
-    .byte $00                   ; Struct $3A ; UNUSED
+    .byte <Bank05_Struct_39     ; Struct $39
+    .byte <Bank05_Struct_3A     ; Struct $3A
     .byte <Bank05_Struct_3B     ; Struct $3B
     .byte <Bank05_Struct_3C     ; Struct $3C
     .byte <Bank05_Struct_3D     ; Struct $3D
