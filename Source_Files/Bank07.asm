@@ -6802,7 +6802,7 @@ LE57C:
         rol
 
 LE590:
-    sta $01                 ; $0001 = (ScrollY & 0xF8) << 2 = row offset
+    sta $01                 ; $0001 = (ScrollY & $F8) << 2 = row offset
 
 .scope
 
@@ -10978,16 +10978,17 @@ Bank07_LFA1E:
 
     cmp #$A0
     bcc StoreUpdatedObjectLocationExit
-    ; X == PageIndex here
-*   lda $0403,x
-    sta $05
+    
+        ; X == PageIndex here
+    *   lda $0403,x
+        sta $05
 
-    lda $0402,x
-    sta $04
-LFA41:
-    jsr GetXEnemyRoomPosition_09_08_0B
-    jsr UpdateObjectLocation
-    bcc KillObject
+        lda $0402,x
+        sta $04
+    LFA41:
+        jsr GetXEnemyRoomPosition_09_08_0B
+        jsr UpdateObjectLocation
+        bcc KillObject
               ;($FA18)Free enemy data slot.
 StoreUpdatedObjectLocation:
     lda $08
@@ -11921,6 +11922,7 @@ HighestSetBitTable:
     .byte $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04, $04
     .byte $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05
     .byte $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05, $05
+
 ;-----------------------------------------------[ RESET ]--------------------------------------------
 
 RESET_Bank07:

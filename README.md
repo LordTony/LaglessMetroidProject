@@ -204,3 +204,7 @@ sbx #$F0
   * The 3rd pipe enemy slot isn't cleared even though 1, 2, and 4 are.
   * Turns out it doesn't cause any noticable problems but it's still interesting
 * Bank 05 Room #$0A - The enemies on the bottom of the screen get glitched up when they try to move to the bottom of the screen
+* The 5 zones in the game are in memory (generally) as $10 = Brinstar, $11 = Norfair, $12 = Kraid, $13 = Tourian, $14 = Ridley. Sometimes, though, a password can set those to $00, $01, $02, $03, or $04. This is the root cause of two 2 bugs in Norfair. Taking an elevator will always result in loading the $10, $11, $12, $13, $14 version
+  * If Norfair gets loaded in as $01 then the bombable tiles will regenerate as the wrong tile
+  * If Norfair gets loaded in as $11 then the fire seahorse dragon things will now have projectiles that do not collide with platforms like they should.
+* There is a 1 in 16 chance that when the game over "show password" routine is called it will update the RNG variables without updating the frame count. This causes them to be out of phase if you continue your game from that state. There is now a 1 in 4 chance that the fire seahorse dragon things in Norfair will not shoot any fireballs at all.
