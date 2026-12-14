@@ -1958,18 +1958,18 @@ jsr UpdateItems             ;($DB37)Display of power-up items.
 
 ; Clear ram from unused objects
     ldx SpritePagePos
-    cpx #$2C                        ; Assume there will always be a minimum number of sprites on the screen
+    cpx #$28                        ; Assume there will always be a minimum number of sprites on the screen
     bcc AfterClearSpriteRamLoop
-    lda #$F4
-ClearSpriteRamLoop:
-    cmp SpriteRAM,x
-    beq AfterClearSpriteRamLoop
-        sta SpriteRAM,x
-        inx
-        inx
-        inx
-        inx
-    bne ClearSpriteRamLoop
+        lda #$F4
+    ClearSpriteRamLoop:
+        cmp SpriteRAM,x
+        beq AfterClearSpriteRamLoop
+            sta SpriteRAM,x
+            inx
+            inx
+            inx
+            inx
+        bne ClearSpriteRamLoop
 
 AfterClearSpriteRamLoop:
 
@@ -1992,27 +1992,27 @@ LC966:  lda SamusAnimDelay      ;Is Samus still exploding?
 LC969:  bne GameEngineExit      ;Exit if still exploding.
 
 SilenceMusic_Inline:
-        lda #MUS_NONE
+        lda #MUS_NONE           ; MUS_NONE == $01
         ora NoiseSFXFlag
         sta NoiseSFXFlag
 
-LC96E:  lda MthrBrainStatus     ;
+LC96E:  lda MthrBrainStatus 
 LC970:  cmp #$0A                ;Is mother brain already dead? If so, branch.
-LC972:  beq StartGameEgine      ;
+LC972:  beq StartGameEgine 
 
-        lda #$04                ;Set timer for 40 frames (.667 seconds).
-        tax
-SetTimer:
-        STA Timer2              ;Set Timer2. Frames to wait is value stored in A*10.
-        STX NextRoutine         ;Save routine to jump to after Timer2 expires.
-        LDA #$09                ;Next routine to run is WaitTimer.
-        STA MainRoutine
-        RTS            
+            lda #$04            ;Set timer for 40 frames (.667 seconds).
+            tax 
+    SetTimer:
+            sta Timer2          ;Set Timer2. Frames to wait is value stored in A*10.
+            stx NextRoutine     ;Save routine to jump to after Timer2 expires.
+            lda #$09            ;Next routine to run is WaitTimer.
+            sta MainRoutine 
+            rts            
 
 StartGameEgine:
 LC97B:  inc MainRoutine         ;Next routine to run is GameOver.
 GameEngineExit:
-LC97D:  rts                     ;
+LC97D:  rts 
 
 ;-------------------------------------------[ Game over ]--------------------------------------------
 
