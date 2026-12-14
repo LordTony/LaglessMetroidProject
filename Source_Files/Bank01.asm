@@ -404,9 +404,12 @@ Bank01_LAEB3:
     .byte $04, $2E, $2E, $2E, $2A
     .byte $FF
 
-; $46, room $25 right ledge. Falls through to $2B.
+; $46, room $25 right ledge.
 Bank01_Room25Ledge:
-    .byte $08, $1E, $1E, $1C, $1C, $1E, $1E, $1E, $1E
+    .byte $07, $1E, $1E, $1C, $1C, $1E, $1E, $1E
+    .byte $07, $2B, $03, $03, $2B, $03, $03, $03
+    .byte $FF
+
 ;Structure #$2B
 Bank01_LAEBE:
     .byte $08, $2B, $03, $03, $2B, $03, $03, $03, $2B
@@ -433,8 +436,8 @@ Bank01_LAEDE:
 
 ;Structure #$32
 Bank01_Struct_32:
-    .byte $05, $1C, $08, $08, $08, $08
-    .byte $05, $08, $0A, $09, $0A, $28
+    .byte $04, $1C, $08, $08, $08
+    .byte $04, $08, $0A, $09, $0A
 Bank01_Struct_36:
     .byte $01, $08
 	.byte $FF
@@ -2599,6 +2602,7 @@ Bank01_Room_18_Top_Left:
 Bank01_Room_18_Top_Right:
 	.byte $08, $52
 	.byte $09, $32
+	.byte $0D, $36
 	.byte $0E, $0B
 	.byte $5F, $03
 	.byte $64, $0D
