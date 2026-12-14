@@ -374,12 +374,12 @@
 .alias TempPtrLB        $DA     
 .alias TempPtrUB        $DB 
 
-; used, but isolated    $D6
-.alias SpareMemD7       $D7     ;Written to in title routine, but never accessed.
-.alias IntroMusRstrt    $D8     ;After all title routines run twice, restarts intro music.
-; unused                $D9
-; used, but isolated    $DA
-; used, but isolated    $DB
+; used, but isolated            $D6
+.alias SpareMemD7               $D7     ;Written to in title routine, but never accessed.
+.alias IntroMusRstrt            $D8     ;After all title routines run twice, restarts intro music.
+.alias PreviousSpritePagePos    $D9     ;Used in the erase sprite routine
+; used, but isolated            $DA
+; used, but isolated            $DB
 
 .alias SFXPtrE0         $E0     ;Pointer used by SFX routines.
 .alias SFXPtrE0LB       $E0     ;Pointer used by SFX routines, lower byte.

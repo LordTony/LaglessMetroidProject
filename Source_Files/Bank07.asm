@@ -1518,7 +1518,7 @@ UpdateProjectiles:
 .scope
     HandleUpdateStatuesRoutine:
         ldy ObjAction + $60
-        beq _skip     ;Skip if no statue present
+        beq _skip                               ;Skip if no statue present
             jsr UpdateStatues                   ;($D9D4)Display of Ridley & Kraid statues.
     _skip:
 .scend
@@ -1956,20 +1956,22 @@ jsr UpdateItems             ;($DB37)Display of power-up items.
         _skip:
 .scend
 
-; Clear ram from unused objects
-    ldx SpritePagePos
-    cpx #$28                        ; Assume there will always be a minimum number of sprites on the screen
+    ldx PreviousSpritePagePos
+    lda SpritePagePos
+    cmp #$28                    ; Assume there are at least 10 sprites
+    bcs +                       ; If there are less, assume that means we overflowed
+        lda #$00                ; OAM wrapped, treat as full
+*   sta PreviousSpritePagePos
     bcc AfterClearSpriteRamLoop
-        lda #$F4
-    ClearSpriteRamLoop:
-        cmp SpriteRAM,x
-        beq AfterClearSpriteRamLoop
+
+        lda #$FF
+
+    ClearSpriteRamLoop:             
+        sbx #$04                    ; Previous sprite
+        cpx SpritePagePos
+        bcc AfterClearSpriteRamLoop
             sta SpriteRAM,x
-            inx
-            inx
-            inx
-            inx
-        bne ClearSpriteRamLoop
+        bne ClearSpriteRamLoop      ; STA preserves CPX flags
 
 AfterClearSpriteRamLoop:
 
@@ -11030,9 +11032,9 @@ Bank07_LFB88:
     bcc +
         cmp #$10
         bcs Exit20
-            tya
+            tya 
             and #$01
-            tay
+            tay 
             lda $85,y
             cmp EnResetAnimIndex,x
             beq Exit20

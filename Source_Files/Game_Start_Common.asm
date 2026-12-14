@@ -50,6 +50,7 @@ BankEnemyCommonHelper:
     cmp EnResetAnimIndex,x
     beq BankEnemyCommonHelperExit 
         sta EnResetAnimIndex,x
+        sta EnAnimIndex,x
         lda #$00
         sta EnAnimDelay,x
     
