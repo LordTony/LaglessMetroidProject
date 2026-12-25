@@ -2582,6 +2582,7 @@ Bank03_Room_0B_Bottom:
 	.byte $CB, $1B
 	.byte $D5, $12
 	.byte $FD
+	.byte $11, $00, $89         ; Enemy
 	.byte $21, $01, $D4			; Enemy
 	.byte $FF
 
@@ -2793,10 +2794,8 @@ Bank03_Room_11_Left:
 	.byte $FF
 
 Bank03_Room_11_Right:
-	.byte $09, $22
-	.byte $19, $1E
+	.byte $08, $32
 	.byte $88, $23
-	.byte $B8, $21
 	.byte $D9, $22
 	.byte $FF
 
@@ -2842,7 +2841,7 @@ Bank03_LABCE:
 Bank03_Room_13_Left:
 	.byte $00, $25
 	.byte $D0, $00
-	.byte $D3, $1F
+	.byte $D3, $31
 	.byte $FD
 	.byte $01, $01, $45			; Enemy
 	.byte $FF
@@ -3161,7 +3160,6 @@ Bank03_Room03LeftFloor:
     .byte $08, $00, $00, $0B, $0B, $0B, $0B, $0B, $0B
     .byte $FF
 
-
 ; EXTRA Structures
 
 ;Structure #$21		(Based on Structure #$1A)	4 tall, down from 5
@@ -3178,11 +3176,15 @@ Bank03_Struct_22:
 	.byte $07, $0E, $10, $0E, $0E, $10, $10, $0E
 	.byte $FF
 
-;Structure #$23
+;Structure #$23		; Room $11 column, including its two floor tiles.
 Bank03_Struct_23:
 	.byte $01, $0E
-	.byte $01, $0E
+	.byte $01, $10
 	.byte $01, $0D
+	.byte $01, $0D
+	.byte $01, $18
+	.byte $01, $0E
+	.byte $01, $10
 	.byte $FF
 
 ;Structure #$24			(Based on Structure #$1F)	4 wide, down from 8
@@ -3193,40 +3195,29 @@ Bank03_Struct_24:
 
 ;Structure #$25			(Defined above, combo between 1F + 1E since it's so common)
 
-; OUT OF ROOM Continued somewhere else
-
 ;Tourian memory page.
 
-TourianGFXTable:
-    .byte [$1C * 7 + 6] 
-    .byte [$1A * 7 + 6] 
-    .byte [$0E * 7 + 6]
-    ;.byte [$0D * 7 + 6], Getting rid of the Japanese font
-    .byte [$0C * 7 + 6]
-    .byte [$0B * 7 + 6]
-    .byte [$0A * 7 + 6]
-    .byte [$05 * 7 + 6]
-
 Bank03_Init:
-        LDA #$00                ;GameMode = play.
-        STA GameMode            ;
-        JSR ScreenNmiOff        ;($C45D)Disable screen and Vblank.
-        LDY #$0D                ;
-    	*   LDA MetroidData,y       ;Load info from table below into ram
-    	    STA MetroidDataRam,y 
-    	    DEY                     ;
-        BPL -                   ;
-        lda #$06
-		sta InTourianBank 		; As long as it's not zero. we are in tourian
-        sta GenByte33
+    LDA #$00                ;GameMode = play.
+    STA GameMode            ;
+    JSR ScreenNmiOff        ;($C45D)Disable screen and Vblank.
+    LDY #$0D                ;
+*   LDA MetroidData,y       ;Load info from table below into ram
+    	STA MetroidDataRam,y 
+    	DEY                     ;
+    BPL -                   ;
+    lda #$06
+	sta InTourianBank 		; As long as it's not zero. we are in tourian
+    sta GenByte33
 TourianGFX_Loop:
-        ldx GenByte33
-        ldy TourianGFXTable, x
-        JSR LoadGFX
-        dec GenByte33
-        bpl TourianGFX_Loop
-		jsr LoadEntry_19_and_16_GFX
-LC5A5:  JMP NmiOn               ;($C487)Turn on VBlank interrupts.
+    ldx GenByte33
+    ldy TourianGFXTable, x
+    JSR LoadGFX
+    dec GenByte33
+    bpl TourianGFX_Loop
+	jsr LoadEntry_19_and_16_GFX
+LC5A5:  
+	JMP NmiOn               ;($C487)Turn on VBlank interrupts.
 
 Tourian_Room_0B_Attrs:
 	.byte $0F, $55
@@ -3247,8 +3238,10 @@ Tourian_Room_0F_Attrs:
 Tourian_Room_11_Attrs:
 	.byte $06, $FF
 		.byte $C8, $E8, $E9, $EA, $EB, $EC
-	.byte $06, $77
-		.byte $C0, $E0, $F0, $F4, $FC, $F8
+	.byte $04, $77
+		.byte $C0, $E0, $F0, $F8
+	.byte $F4, $5F
+	.byte $FC, $F5
 ; Fall through
 Tourian_Room_Left_Door_Attrs:
 	.byte $D0, $AF
@@ -4133,6 +4126,28 @@ Bank03_MotherBrainFloor:
     .byte $08, $00, $00, $21, $00, $00, $00, $00, $00
     .byte $FF
 
+; Structure #$31
+Bank03_CorridorLeftFloor:
+    .byte $45, $0E
+    .byte $05, $0E, $10, $0E, $0E, $10
+    .byte $FF
+
+; Structure #$32
+Bank03_ShortCeiling:
+    .byte $48, $0E
+    .byte $08, $0D, $0D, $22, $22, $22, $22, $22, $22
+    .byte $FF
+
+TourianGFXTable:
+    .byte [$1C * 7 + 6] 
+    .byte [$1A * 7 + 6] 
+    .byte [$0E * 7 + 6]
+    ;.byte [$0D * 7 + 6], Getting rid of the Japanese font
+    .byte [$0C * 7 + 6]
+    .byte [$0B * 7 + 6]
+    .byte [$0A * 7 + 6]
+    .byte [$05 * 7 + 6]
+
 ;----------------------------------- Struct Pointer Table -----------------------------------------------
 
 .advance StructPointerTable_Hi
@@ -4143,7 +4158,7 @@ Bank03_MotherBrainFloor:
     .byte >Bank03_LADDD,        	>Bank03_LADFE, 				>Bank03_LAE0F, 		>Bank03_LAE1A, 				>Bank03_LAE1E, 				>Bank03_LAE21, 				>Bank03_LAE2C, 				>Bank03_LAE36
 	.byte >Bank03_Struct_20,		>Bank03_Struct_21,			>Bank03_Struct_22,	>Bank03_Struct_23,			>Bank03_Struct_24,			>Bank03_Struct_25,			>Bank03_Struct_26,			>Bank03_Struct_27
     .byte >Bank03_Struct_28, 		>Bank03_Struct_29, 			>Bank03_Struct_2A, 	>Bank03_Struct_2B, 			>Bank03_HallwayColumn, 		>Bank03_HallRightFloor, 	>Bank03_MotherBrainCeiling, >Bank03_MotherBrainFloor
-	.byte >Bank03_Struct_30 
+	.byte >Bank03_Struct_30,		>Bank03_CorridorLeftFloor,  >Bank03_ShortCeiling 
 	
 .advance StructPointerTable_Lo
 
@@ -4153,10 +4168,9 @@ Bank03_MotherBrainFloor:
     .byte <Bank03_LADDD,    		<Bank03_LADFE, 				<Bank03_LAE0F, 		<Bank03_LAE1A, 				<Bank03_LAE1E, 				<Bank03_LAE21, 				<Bank03_LAE2C, 				<Bank03_LAE36
 	.byte <Bank03_Struct_20,		<Bank03_Struct_21,			<Bank03_Struct_22,	<Bank03_Struct_23,			<Bank03_Struct_24,			<Bank03_Struct_25,			<Bank03_Struct_26,			<Bank03_Struct_27
     .byte <Bank03_Struct_28, 		<Bank03_Struct_29,			<Bank03_Struct_2A, 	<Bank03_Struct_2B, 			<Bank03_HallwayColumn, 		<Bank03_HallRightFloor, 	<Bank03_MotherBrainCeiling, <Bank03_MotherBrainFloor
-	.byte <Bank03_Struct_30 
-;------------------------------------------------------------------------------------------------------
+	.byte <Bank03_Struct_30,		<Bank03_CorridorLeftFloor,  <Bank03_ShortCeiling  
 
-; Code Cave - 3 * 16 - As long as we don't end up with too many structs, we should have some room here.
+;------------------------------------------------------------------------------------------------------
 
 RESET_Bank03:
 Bank03_LBFB0:  SEI                     ;Disables interrupt.

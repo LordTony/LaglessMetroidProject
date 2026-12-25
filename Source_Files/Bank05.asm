@@ -2138,7 +2138,7 @@ Bank05_Room_1A_Left:
     .byte $00, $14
     .byte $30, $14
     .byte $D0, $00
-    .byte $D2, $33
+    .byte $D2, $4A
     .byte $E2, $48
     .byte $D7, $34
     .byte $FD
@@ -2153,7 +2153,7 @@ Bank05_Room_1A_Right:
     .byte $DA, $34
     .byte $D8, $04
     .byte $DB, $24
-    .byte $DC, $4A    ; clipped to four macros; prior $33 crossed x=$0F
+    .byte $DC, $4A 
     .byte $EC, $48
     .byte $FD
     .byte $51, $80, $68
@@ -2461,17 +2461,15 @@ Bank05_Room_28_Left:
     .byte $D4, $24
     .byte $D1, $24
     .byte $FD
-    .byte $11, $80, $27
-    .byte $27, $87, $B6
     .byte $11, $82, $B7
+    .byte $27, $87, $B6
+    .byte $11, $80, $27
     .byte $FF
 
 Bank05_Room_28_Right:
     .byte $08, $14
-    .byte $D8, $34
     .byte $C8, $34
     .byte $CA, $32
-    .byte $D8, $2E
     .byte $D8, $00
     .byte $FF
 

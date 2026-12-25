@@ -231,24 +231,22 @@ LC0F1:  JSR NMIScreenWrite              ;($9A07)Write end message on screen(If a
 	    	sta PalDataPending      ;Reset palette data pending byte.
 
 	    	jsr ProcessPPUStr       ;($C30C)Write data string to PPU.
-            jmp _done
+            jmp CheckPPUWrite 
             ; safe
 
     DoEndGamePalWrite:
     	jsr EndGamePalWrite     ;($9F54)Write palette data for ending.
-		jmp _done
+		jmp CheckPPUWrite 
 		; safe
 
 	LC1F1:  
         lda GameMode 
-	    beq _done      			    ;Is game being played? If so, branch to exit.
+	    beq CheckPPUWrite      		;Is game being played? If so, branch to exit.
 	        lda TitleRoutine 
 	        cmp #$15                ;Is intro playing? If not, branch.
-	        bcs _done 
+	        bcs CheckPPUWrite 
 	            jsr StarPalSwitch   ;($8AC7)Cycles palettes for intro stars twinkle.
 
-	_done:
-	
 .scend
 
 CheckPPUWrite:
@@ -347,7 +345,7 @@ WritePPUCtrl:
     sta PPUControl1 
     ;lda MirrorCntrl 
     
-PrepPPUMirror:
+;PrepPPUMirror:
     lda MirrorCntrl         ;Load MirrorCntrl into A.
     jsr SetPPUMirror        ;($C4B6)Set mirroring through MMC1 chip.
 
@@ -785,16 +783,15 @@ EraseTile2x2Fast:
     lda $00
     clc
     adc #$20
-    sta $00
+    ;sta $00
     bcc +
         inc $01
 
     ; Second row
-*   lda $01
-    sta PPUDataString,x
+*   sta PPUDataString+1,x   ; A == $00 + #20 here
 
-    lda $00
-    sta PPUDataString+1,x
+    lda $01
+    sta PPUDataString,x
 
     lda #$02
     sta PPUDataString+2,x
@@ -813,7 +810,7 @@ EraseTile2x2Fast:
 
     stx PPUStrIndex
 
-    lda #$00
+    anc #$00                ; lda #$00 + clc
     sta PPUDataString,x
     rts
 
@@ -839,11 +836,10 @@ Base10Subtract:
 
     lda IdentityTable - $06, y   
     bcc Base10SubtractUnderflow
-
         rts
 
 Base10SubtractNoLowBorrow:
-    tya                     ; Raw result needs no low-digit correction
+    tya                         ; Raw result needs no low-digit correction
     bcs Base10SubtractExit
 
     Base10SubtractUnderflow:
@@ -1596,6 +1592,9 @@ UpdateProjectiles:
             stx PageIndex
             jsr UpdateEnemyAnimWithPreloadedPageIndex
 
+        lda RandomNumber1
+        sta $8A                 ; Shared hover seed, consumed in descending slot order.
+         
         ldx #$18
         _loop:
             lda MemuStatus, x
@@ -2600,16 +2599,19 @@ SetSamusHorzAccl:
     lda SamusHit
     asr #$05
     beq EXIT_46
-    bcs +
-        lda SamusHorzAccel
-        bmi EXIT_46
-        bpl ++
+        bcs +
+            lda SamusHorzAccel
+            bpl ++              ; branch always
+            rts 
+            ; safe
 
 *   lda SamusHorzAccel
     bmi +
         bne EXIT_46
+
 *   eor #$FF
-    adc #$00                ;Carry is always set here
+    sec                     ; Looks like this is necessary
+    adc #$00 
     sta SamusHorzAccel
 
 ClearHorzMvmntData:
@@ -3165,10 +3167,13 @@ SetBulletFireCheck_2:
         ora SQ1SFXFlag
         sta SQ1SFXFlag
 
-*   ldy #$09
+*   ldy #an_SamusFireStand  ; an_SamusFireStand == $09
 
-LD26B:
+SetSamusFiringAnim:
     ; Y can be #$26, #$34, or #$09
+    ; #$09 == firing horizontally
+    ; #$26 == firing upward
+    ; #$34 == firing upward while jumping
     sty SamusAnimIndex      ;Set new animation data index.
     lda #$00 
     sta SamusAnimDelay      ;New animation to take effect immediately.
@@ -3222,26 +3227,25 @@ AfterVerticalMissleToggleCheck:
 
 SetBulletFireCheck:
     ldx ObjAction,y
-    dex
+    dex 
     bne +
-    
         lda #SFX_BLT_FIRE       ; SFX_BLT_FIRE == $10
         ora SQ1SFXFlag
         sta SQ1SFXFlag
 
-*   ldy #$26
+*   ldy #an_SamusFireUp         ; an_SamusFireUp == $26
     lda SamusGravity
     beq +
-        ldy #$34
+        ldy #an_SamusFireJumpUp ; an_SamusFireJumpUp == $34
 
 *   lda SamusObjAction
     cmp #$01
-    beq LD26B
+    bne SetSamusFiringAnim
 Exit107:
     rts
 
 DoNormalBulletStuff:
-    tya
+    tya 
     tax     ; Y == X == A
 
     inc ObjAction,x
@@ -4867,7 +4871,6 @@ GetObjectXCoordData:
     sta $0B
 
     lda ObjRadY,x
-    ;clc
     adc SamusObjRadY 
     sta $04
 
@@ -5210,7 +5213,7 @@ OnBossKilled:
     sta MiniBossKillDly
     lsr 
     tay 
-    sta KraidStatueStat - 1,y       ; TODO : I think this is bugged beacuse I moved "MaxMissiles"
+    sta KraidStatueStat - 1, y 
 
     clc                 ; because of the lsr above, we need this
     lda #75
@@ -6196,10 +6199,10 @@ LE248:  rts             ;Exit for several routines above.
 ;------------------------------------[ Toggle Samus nametable ]--------------------------------------
 
 ToggleSamusHi:
-LE249:  lda SamusObjectHi            ;
+LE249:  lda SamusObjectHi 
 LE24C:  eor #$01            ;Change Samus' current nametable from one to the other.
-LE24E:  sta SamusObjectHi            ;
-LE251:  rts             ;
+LE24E:  sta SamusObjectHi 
+LE251:  rts 
 
 ;-------------------------------------------[ Toggle scroll ]----------------------------------------
 
@@ -6207,13 +6210,13 @@ LE251:  rts             ;
 ;a horizontal shaft to a vertical shaft or vice versa.
 
 ToggleScroll:
-LE252:  lda ScrollDir           ;
+LE252:  lda ScrollDir 
 LE254:  eor #$03                ;Toggle scroll direction.
-LE256:  sta ScrollDir           ;
+LE256:  sta ScrollDir 
 LE258:  lda MirrorCntrl         ;Toggle mirroring.
-LE25A:  eor #$08            ;
+LE25A:  eor #$08 
 ToggleScrollExit:
-LE25C: rts                 ;
+LE25C: rts 
 
 ;----------------------------------[ Check lava and movement routines ]------------------------------
 
@@ -7134,7 +7137,7 @@ CalculateRoomNumber:
 GrowRadiusY:
     ;ldx PageIndex
     lda EnRadY,x
-    clc
+    clc 
     adc #$08
     jmp GrowShrinkRadiusCommonPart
 
@@ -8921,13 +8924,18 @@ CreateItemID:
 .scope
 SpecEnemyHandler:
 LEE63:
-    ldx #$18
+    ; Cache the GetNameTable call in y
+    lda PPUCNT0ZP 
+    eor ScrollDir 
+    anc #$01 
+    tay
+
     lda RandomNumber1
     adc FrameCount
     sta $8A
-    ; Cache the GetNameTable call in y
-    jsr GetNameTable
-    tay
+
+    ldx #$18
+
 _loop:
     lda MemuStatus,x
     bne _next
@@ -8946,10 +8954,11 @@ _loop:
         sta MemuStatus,x
 
         rol $8A
+
     _next:
-    txa
-    sbx #$08
-    bpl _loop
+        txa
+        sbx #$08
+        bpl _loop
 
     lda MemuByte
     sta $6BE9
@@ -9340,12 +9349,13 @@ MemuCollisionLoop:
     ; check for memu crash with bullets
 
     .scope
+
 *   ldy #$D0
 
-    MemuToBulletCollisionLoop:
-    ; loop
-    *   lda BulletSlotCache, y  
-        beq _next                   ; branch if not
+MemuToBulletCollisionLoop:
+; loop
+*   lda BulletSlotCache, y  
+    beq _next                   ; branch if not
 
     *   lda ObjectY,y
         sta $06
@@ -9357,6 +9367,7 @@ MemuCollisionLoop:
         sta $0A
 
         lda #$04
+        clc                    ; This one is necessary
         adc ObjRadY,y
         sta $04
 
@@ -9453,6 +9464,7 @@ EnemyCollisionLoop:
             sta $0A
 
             lda EnRadY,x
+            clc 
             adc ObjRadY,y
             sta $04
         
@@ -9473,7 +9485,7 @@ EnemyCollisionLoop:
 CheckEnemyCollisionWithSamus:
 *   ;ldy #$00
     lda SamusObjAction
-    and #$08
+    anc #$08
     ora SamusBlinkFrames
     bne NextEnemy
 
@@ -9764,7 +9776,7 @@ _VertScrollCheck:
         sbc ScrollY
         bcc _VertSameRts
     
-        cmp EnRadY,x
+        cmp EnRadX,x
         beq _VertSameRts
         bcs ChooseEnemySubroutine
     
@@ -9777,7 +9789,7 @@ _VertCrossNameTable:
     sbc ScrollY
     bcs _VertCrossRts
 
-        adc EnRadY,x
+        adc EnRadX,x
         cmp #$10
         bcs ChooseEnemySubroutine
         
@@ -10013,15 +10025,19 @@ CollectEnemyPickup:
     cpy #$80
     beq PickupMissile
 
+    ; TODO: This seems like it saves #$30 or #$20 or #$00 all to $00
+    ; Might be able to factor some of that out
     PickupHealth:
         lda #$03
         sta $00                ;Add 30 Health
 
         lda EnDataIndex,x
+        clc 
         bne AddToHealthHi
 
             dec $00                ;Add 20 Health
             cpy #$81
+                clc 
                 bne AddToHealthHi
 
 .scope
@@ -11151,37 +11167,39 @@ MemuRoutine3:
     sta MemuStatus,x
 SFX_EnemyHit:
     lda #SFX_EN_HIT     ; SFX_EN_HIT == $04
-    ora SQ1SFXFlag
-    sta SQ1SFXFlag
+    ora SQ1SFXFlag 
+    sta SQ1SFXFlag 
     rts
-    
 
 PlaceMellowMemuRandomly:
     txa         ; X == Memu Offset here $00, $08, $10, or $18
     lsr
     lsr
     lsr
-    adc RandomNumber1 
+    adc $8A
     sta $8A
     lsr $8A
     and #$03
-    tay
+    tay 
+
     lda Table18,y
     sta $04
+
     lda Table18+1,y
     sta $05
+
     jsr LFD5F
     ; lda $08   ; LFD5F already has the proper value of A here
-    sec
+    sec 
     sbc ScrollY
-    tay
+    tay 
     lda #$02
     cpy #$20
     bcc +
-    eor #$FF
-    adc #$00    ; Carry always set here
-    cpy #$80
-    bcc ++
+        eor #$FF
+        adc #$00    ; Carry always set here
+        cpy #$80
+        bcc ++
 *   sta $04
 *   jsr UpdateObjectLocation
     ; fall through
@@ -11502,10 +11520,7 @@ DrawTileBlast:
         lda ($02),y
         cmp #$22
         bne DoGenericErase
-
-            jsr EraseTile2x2Fast
-            clc
-            rts
+            jmp EraseTile2x2Fast
 
     DoGenericErase:
         jsr EraseTile
@@ -11545,6 +11560,7 @@ TourianDrawCannonInterior:
     lda #$07
     sta EnRadY + $E0
     sta EnRadX + $E0
+
     lda EnAttr_05 + $E0
     ora #$02
     sta EnAttr_05 + $E0
@@ -11558,10 +11574,13 @@ TourianDrawCannonInterior:
     clc
     adc TourianCannonOffsetY - $06,y
     sta SpriteRAM,x
+
     lda TourianCannonTile - $06,y
     sta SpriteRAM + 1,x
+
     lda TourianCannonAttribute - $06,y
     sta SpriteRAM + 2,x
+
     lda ScreenXPos
     clc
     adc TourianCannonOffsetX - $06,y
@@ -11570,11 +11589,9 @@ TourianDrawCannonInterior:
     txa
     sbx #$FC
     stx SpritePagePos
+
     lda #$00
     rts
-
-TourianCannonAtEdge:
-    jmp SomethingAboutMovement
 
 ;-----------------------------------------------[ TABLES ]--------------------------------------------
 

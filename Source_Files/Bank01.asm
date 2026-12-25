@@ -956,6 +956,7 @@ Bank01_L9AAE:  BEQ Bank01_L9AB0
 	LDA $0405,X
 	EOR #$01
 	STA $0405,X
+	BCC Bank01_L9A84
 Bank01_L9AB0:  LDY $040A,X
 Bank01_L9AB3:  DEY 
 Bank01_L9AB4:  TYA 
@@ -2214,7 +2215,7 @@ Bank01_Room_0C_Left:
 	.byte $50, $03
 	.byte $80, $42
 	.byte $82, $19
-	.byte $C6, $1B
+	.byte $C6, $1C
 	.byte $D1, $00
 	.byte $FD
 	.byte $02, $B1				; Door
@@ -2223,7 +2224,7 @@ Bank01_Room_0C_Left:
 Bank01_Room_0C_Right:
 	.byte $08, $1B
 	.byte $BC, $19
-	.byte $C6, $1B
+	.byte $C6, $1C
 	.byte $D8, $00
 	.byte $FD
 	.byte $31, $02, $AA			; Enemy
@@ -2413,17 +2414,17 @@ Bank01_Room_12_Left:
 	.byte $FD
 	.byte $02, $B1				; Door
 	.byte $01, $05, $C7			; Enemy
+	.byte $31, $04, $1E			; Enemy
 	.byte $FF
 
 Bank01_Room_12_Right:
-	.byte $0A, $11
+	.byte $0A, $60
 	.byte $02, $11
 	.byte $D8, $10
 	.byte $FD
 	.byte $11, $05, $CB			; Enemy
 	.byte $51, $04, $3A			; Enemy
 	.byte $41, $04, $29			; Enemy
-	.byte $31, $04, $1E			; Enemy
 	.byte $FF
 
 ;Room #$13
@@ -2592,7 +2593,8 @@ Bank01_Room_18_Top_Left:
 	.byte $00, $0B
 	.byte $01, $11
 	.byte $50, $03
-	.byte $64, $0D
+	.byte $64, $36
+	.byte $65, $52
 	.byte $66, $55
 	.byte $FD
 	.byte $02, $B1				; Door
@@ -2601,12 +2603,14 @@ Bank01_Room_18_Top_Left:
 
 Bank01_Room_18_Top_Right:
 	.byte $08, $52
-	.byte $09, $32
+	.byte $18, $36
+ 	.byte $09, $32
 	.byte $0D, $36
 	.byte $0E, $0B
 	.byte $5F, $03
-	.byte $64, $0D
-	.byte $66, $20
+	.byte $68, $55 
+	.byte $6A, $52
+	.byte $6B, $36
 	.byte $FD
 	.byte $02, $A1				; Door
 	.byte $01, $85, $5A			; Enemy
@@ -2895,9 +2899,10 @@ Bank01_Room_21_Left:
 	.byte $30, $0E
 	.byte $A7, $26
 	.byte $B0, $24
-	.byte $B6, $24
+	.byte $B6, $58
 	.byte $C4, $05
 	.byte $D4, $35
+	.byte $D6, $35
 	.byte $FD
 	.byte $07, $07, $C5			; Zeb Hole
 	.byte $FF
@@ -2906,10 +2911,10 @@ Bank01_Room_21_Right:
 	.byte $08, $4E
 	.byte $38, $0E
 	.byte $A7, $26
-	.byte $B6, $24
+	.byte $B6, $58
 	.byte $BC, $58
 	.byte $D8, $00
-	.byte $D2, $27				; order matters for this one
+	.byte $D8, $35
 	.byte $FD
 	.byte $11, $05, $AC			; Enemy
 	.byte $21, $05, $A8			; Enemy
@@ -3146,6 +3151,7 @@ Bank01_Room_29_Left:
 
 Bank01_Room_29_Right:
 	.byte $08, $2D
+	.byte $C7, $26
 	.byte $C9, $26
 	.byte $D8, $2D
 	.byte $FD
@@ -4154,6 +4160,13 @@ Bank01_LB134:  .byte $FF           ;
     .include "Sound_Engine_Common_2.asm"
 .scend
 
+; Structure #$60
+Bank01_Room12RightCeiling:
+    .byte $06, $1C, $08, $08, $08, $08, $0A
+    .byte $06, $08, $0A, $09, $0A, $28, $28
+    .byte $01, $08
+    .byte $FF
+
 ;-------------------------------- Struct Pointer Table -------------------------------------------
 
 .advance StructPointerTable_Hi
@@ -4170,7 +4183,7 @@ Bank01_LB134:  .byte $FF           ;
     .byte >Bank01_Struct_48, 	>Bank01_Struct_49, 			>Bank01_Struct_4A, 			>Bank01_Struct_4B, >Bank01_Struct_4C, >Bank01_Struct_4D, >Bank01_Struct_4E, >Bank01_Struct_4F 
 	.byte >Bank01_Struct_50,	>Bank01_Struct_51, 			>Bank01_Struct_52, 			>Bank01_Struct_53, >Bank01_Struct_54, >Bank01_Struct_55, >Bank01_Struct_56, >Bank01_Struct_57
 	.byte >Bank01_Struct_58,	>Bank01_Room25ShortPost,	>Bank01_Room23RightFloor, 	>Bank01_Room25Ceiling, >Bank01_Room26Rock, >Bank01_Room25LowerRock, >Bank01_Room25UpperRock, >Bank01_Room25RightFloor
-
+    .byte >Bank01_Room12RightCeiling 
 
 .advance StructPointerTable_Lo
 
@@ -4186,6 +4199,7 @@ Bank01_LB134:  .byte $FF           ;
     .byte <Bank01_Struct_48, 	<Bank01_Struct_49, 			<Bank01_Struct_4A, 			<Bank01_Struct_4B, <Bank01_Struct_4C, <Bank01_Struct_4D, <Bank01_Struct_4E, <Bank01_Struct_4F 
 	.byte <Bank01_Struct_50,	<Bank01_Struct_51, 			<Bank01_Struct_52, 			<Bank01_Struct_53, <Bank01_Struct_54, <Bank01_Struct_55, <Bank01_Struct_56, <Bank01_Struct_57
 	.byte <Bank01_Struct_58,	<Bank01_Room25ShortPost, 	<Bank01_Room23RightFloor, 	<Bank01_Room25Ceiling, <Bank01_Room26Rock, <Bank01_Room25LowerRock, <Bank01_Room25UpperRock, <Bank01_Room25RightFloor
+	.byte <Bank01_Room12RightCeiling 
 
 ;----------------------------------------------------------------------------------------------------
 

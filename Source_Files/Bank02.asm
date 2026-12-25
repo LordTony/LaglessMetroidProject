@@ -143,6 +143,42 @@ Bank02_L9510:  .byte $10, $52, $24, $03, $C0, $24, $4A, $08, $34, $5E, $E5, $43,
 ;Bank02_L9550:  .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 
 ;----------------------------------------------------------------------------------------------------
+
+; Structure #$5B (Finish the bottom three rows of the left column)
+Bank02_ColumnBase:
+    .byte $44, $34
+    .byte $42, $34
+    .byte $42, $34
+    .byte $FF
+
+; Structure #$5C. (Only the left column belongs to this half of the elevator.)
+Bank02_ElevatorLeftEdge:
+    .byte $01, $24
+    .byte $01, $25
+    .byte $01, $0A
+    .byte $01, $28
+    .byte $FF
+
+; Structure #$5D. (Two blocks under the item statue)
+Bank02_StatueBase:
+    .byte $01, $23
+    .byte $01, $23
+    .byte $FF
+
+; Structure #$5E. (Full width of a ceiling quadrant in $0D and $11)
+Bank02_RockCeiling:
+    .byte $08, $0F, $0C, $0C, $0B, $0F, $0C, $0C, $0B
+    .byte $08, $0B, $0F, $0B, $0C, $0B, $0F, $0B, $0C
+    .byte $08, $0C, $0F, $0C, $0B, $0C, $0F, $0C, $0B
+    .byte $08, $0F, $0B, $0F, $0C, $0F, $0B, $0F, $0C
+    .byte $FF
+
+; Structure $5F. (Half of the old eight-macro platform)
+Bank02_ShortPlatform:
+    .byte $44, $2E
+    .byte $44, $2F
+    .byte $FF
+
 .scope
 
 .advance PalPntrTbl_Hi
@@ -1457,7 +1493,7 @@ Bank02_Room_04_Right:
 	.byte $5F, $04
 	.byte $63, $0D
 	.byte $88, $0D
-	.byte $88, $12
+	.byte $78, $5D
 	.byte $94, $0D
 	.byte $9C, $0E
 	.byte $BF, $0C
@@ -1475,7 +1511,6 @@ Bank02_LA473:
 
 ; Elevator to Ridley
 Bank02_Room_05_Bottom_Right:
-	.byte $80, $0D
 	.byte $88, $0D
 	.byte $87, $02				; Needs to draw over the struct above
 	.byte $B7, $02
@@ -1486,7 +1521,7 @@ Bank02_Room_05_Top_Left:
 	.byte $02, $06
 	.byte $06, $13
 	.byte $12, $0A
-	.byte $47, $13
+	.byte $47, $5C
 	.byte $50, $03
 	.byte $FD
 	.byte $02, $B1				; Door
@@ -1496,7 +1531,7 @@ Bank02_Room_05_Top_Right:
 	.byte $06, $13
 	.byte $0A, $14
 	.byte $0E, $07
-	.byte $2B, $0C
+	.byte $2B, $56
 	.byte $47, $13
 	.byte $4C, $14
 	.byte $4E, $0C
@@ -1775,20 +1810,18 @@ Bank02_Room_0D_Bottom_Right:
 	.byte $8E, $07
 	.byte $97, $0A
 	.byte $CC, $3B
-	.byte $D4, $19
+	.byte $D8, $5F
 	.byte $FF
 
 Bank02_Room_0D_Top_Left:
-	.byte $10, $0B
-	.byte $14, $0B
+	.byte $10, $5E
 	.byte $50, $03
 	.byte $FD
 	.byte $02, $B1				; Door
 	.byte $FF
 
 Bank02_Room_0D_Top_Right:
-	.byte $18, $0B
-	.byte $1C, $0B
+	.byte $18, $5E
 	.byte $5F, $03
 	.byte $FD
 	.byte $02, $A1				; Door
@@ -1801,7 +1834,7 @@ Bank02_Room_0D_Bottom_Left:
 	.byte $86, $06
 	.byte $97, $0A
 	.byte $C0, $3B
-	.byte $D4, $19
+	.byte $D4, $5F
 	.byte $FD
 	.byte $21, $0D, $E5			; Enemy
 	.byte $FF
@@ -1923,24 +1956,22 @@ Bank02_LA70E:
 Bank02_Room_11_Bottom_Right:
 	.byte $88, $06
 	.byte $8C, $0B
-	.byte $B4, $19
-	.byte $CD, $31
-	.byte $D8, $31
+	.byte $B8, $5F
+	.byte $CD, $57
+	.byte $D8, $3F
 	.byte $BC, $17			; Overdraw
 	.byte $FF
 
 Bank02_Room_11_Top_Left:
-	.byte $10, $0B
-	.byte $14, $0B
+	.byte $10, $5E
 	.byte $50, $03
 	.byte $FD
 	.byte $02, $B1				; Door
 	.byte $FF
 
 Bank02_Room_11_Top_Right:
-	.byte $18, $0B
-	.byte $1C, $0B
-	.byte $5C, $0B
+	.byte $18, $5E
+	.byte $5C, $3B
 	.byte $FF
 
 Bank02_Room_11_Bottom_Left:
@@ -1949,8 +1980,8 @@ Bank02_Room_11_Bottom_Left:
 	.byte $82, $06
 	.byte $86, $06
 	.byte $B0, $0B
-	.byte $B4, $19
-	.byte $D4, $31			; wasteful 
+	.byte $B4, $5F
+	.byte $D4, $3F
 	.byte $FF
 
 ;Room #$12
@@ -2168,7 +2199,7 @@ Bank02_Room_19_Right:
 	.byte $08, $0D
 	.byte $81, $0D
 	.byte $98, $1F
-	.byte $AE, $0D
+	.byte $AE, $58
 	.byte $BB, $1F
 	.byte $D8, $00
 	.byte $FF
@@ -2214,11 +2245,10 @@ Bank02_LA909:
 Bank02_Room_1B_Left:
 	.byte $00, $30
 	.byte $10, $2E
-
 	.byte $50, $03
 	.byte $80, $2E
 	.byte $A2, $20
-	.byte $B0, $2C
+	.byte $C0, $5B
 	.byte $D2, $00
 	.byte $FD
 	.byte $02, $B1				; Door
@@ -2315,8 +2345,7 @@ Bank02_LA9AB:
 Bank02_Room_1E_Left:
 	.byte $00, $22
 	.byte $04, $22
-	.byte $B6, $22
-	.byte $B7, $23
+	.byte $B6, $59
 	.byte $C1, $34
 	.byte $D0, $00
 	.byte $FD
@@ -2327,8 +2356,7 @@ Bank02_Room_1E_Left:
 Bank02_Room_1E_Right:
 	.byte $08, $22
 	.byte $0C, $22
-	.byte $B6, $22
-	.byte $B7, $23
+	.byte $B6, $59
 	.byte $CB, $34
 	.byte $D8, $00
 	.byte $FD
@@ -2426,7 +2454,7 @@ Bank02_Room_21_Right:
 	.byte $08, $2F
 	.byte $19, $06
 	.byte $AA, $25
-	.byte $CE, $24
+	.byte $CE, $5A
 	.byte $D8, $00
 	.byte $FD
 	.byte $21, $0C, $38			; Enemy
@@ -2789,7 +2817,6 @@ Bank02_Room_2C_Left:
 Bank02_Room_2C_Right:
 	.byte $08, $30
 	.byte $AF, $42
-	.byte $C0, $30
 	.byte $CB, $20
 	.byte $D8, $00
 	.byte $D5, $20
@@ -3415,12 +3442,15 @@ Norfair_Room_RightDoor_Attrs:
 	.byte $00
 
 Norfair_Room_27_Attrs:
-	.byte $07, $AA
-		.byte $D8, $E1, $E2, $E3, $E5, $E6, $E7
+	.byte $D8, $AA
+	.byte $E1, $AF
+	.byte $04, $AB
+		.byte $E2, $E5, $E6, $E7
+	.byte $E3, $AE
 	.byte $02, $55
 		.byte $F0, $F8
 	.byte $D0, $A5
-	.byte $E0, $59
+	.byte $E0, $5D
 	.byte $00
 
 Norfair_Room_2C_Attrs:
@@ -3875,6 +3905,7 @@ Norfair_To_Ridley_Attrs:
 		.byte $C0, $C1, $C2, $C7, $C8, $CF
 	.byte $04, $AA
 		.byte $EB, $EC, $F3, $F4
+	.byte $C9, $03
 	.byte $D0, $AF
 	.byte $E3, $88
 	.byte $E4, $22
@@ -4178,6 +4209,37 @@ Bank02_Struct_4D:
 
 ;----------------------------------- Struct Pointer Table ----------------------------------------
 
+; Structure #$56
+Bank02_ElevatorShortWall:
+    .byte $01, $1F
+    .byte $01, $1F
+    .byte $01, $26
+    .byte $01, $26
+    .byte $FF
+
+; Structure #$57
+Bank02_LowerRightRock:
+    .byte $03, $0F, $0C, $0C
+    .byte $03, $0B, $0F, $0B
+    .byte $03, $0C, $0F, $0C
+    .byte $FF
+
+; Structure #$58
+Bank02_MissileRightStep:
+    .byte $42, $20
+    .byte $FF
+
+; Structure #$59
+Bank02_PitSupport:
+    .byte $04, $37, $32, $33, $37
+    .byte $04, $37, $36, $37, $36
+    .byte $FF
+
+; Structure #$5A
+Bank02_ShortRightEdge:
+    .byte $42, $2B
+    .byte $FF
+
 .advance StructPointerTable_Hi
 
     .byte >Common_Struct_00,    >Bank02_LACCC,      >Bank02_LACE5, 		>Bank02_LACFE, 		>Bank02_LAD05, 		>Bank02_LAD0C, 		>Bank02_LAD10, 		>Bank02_LAD16
@@ -4190,8 +4252,10 @@ Bank02_Struct_4D:
 	.byte >Bank02_Struct_38,	>Bank02_Struct_39,	>Bank02_Struct_3A,	>Bank02_Struct_3B,	>Bank02_Struct_3C,	>Bank02_Struct_3D,	>Bank02_Struct_3E,  >Bank02_Struct_3F
 	.byte >Bank02_Struct_40,	>Bank02_Struct_41,	>Bank02_Struct_42,	>Bank02_Struct_43,	>Bank02_Struct_44,	>Bank02_Struct_45,  >Bank02_Struct_46,  >Bank02_Struct_47
 	.byte >Bank02_Struct_48, 	>Bank02_Struct_49, 	>Bank02_Struct_4A, 	>Bank02_Struct_4B,	>Bank02_Struct_4C,	>Bank02_Struct_4D,	>Bank02_Struct_4E,	>Bank02_Struct_4F
-	.byte >Bank02_Struct_50, 	>Bank02_Struct_51, 	>Bank02_Struct_52, 	>Bank02_Struct_53, 	>Bank02_Struct_54,	>Bank02_Struct_55 
-
+	.byte >Bank02_Struct_50, 	>Bank02_Struct_51, 	>Bank02_Struct_52, 	>Bank02_Struct_53, 	>Bank02_Struct_54,	>Bank02_Struct_55
+    .byte >Bank02_ElevatorShortWall, >Bank02_LowerRightRock, >Bank02_MissileRightStep, >Bank02_PitSupport, >Bank02_ShortRightEdge
+    .byte >Bank02_ColumnBase, 	>Bank02_ElevatorLeftEdge, >Bank02_StatueBase, >Bank02_RockCeiling, >Bank02_ShortPlatform 
+ 
 .advance StructPointerTable_Lo
 
     .byte <Common_Struct_00,    <Bank02_LACCC,      <Bank02_LACE5, 		<Bank02_LACFE, 		<Bank02_LAD05, 		<Bank02_LAD0C, 		<Bank02_LAD10, 		<Bank02_LAD16
@@ -4205,7 +4269,9 @@ Bank02_Struct_4D:
 	.byte <Bank02_Struct_40,	<Bank02_Struct_41,	<Bank02_Struct_42,	<Bank02_Struct_43,	<Bank02_Struct_44,	<Bank02_Struct_45,  <Bank02_Struct_46,  <Bank02_Struct_47
 	.byte <Bank02_Struct_48, 	<Bank02_Struct_49, 	<Bank02_Struct_4A, 	<Bank02_Struct_4B,	<Bank02_Struct_4C,	<Bank02_Struct_4D,	<Bank02_Struct_4E,	<Bank02_Struct_4F
 	.byte <Bank02_Struct_50, 	<Bank02_Struct_51, 	<Bank02_Struct_52, 	<Bank02_Struct_53, 	<Bank02_Struct_54,  <Bank02_Struct_55
-
+    .byte <Bank02_ElevatorShortWall, <Bank02_LowerRightRock, <Bank02_MissileRightStep, <Bank02_PitSupport, <Bank02_ShortRightEdge
+    .byte <Bank02_ColumnBase, <Bank02_ElevatorLeftEdge, <Bank02_StatueBase, <Bank02_RockCeiling, <Bank02_ShortPlatform
+ 
 ;----------------------------------------------------------------------------------------------------
 
 RESET_Bank02:

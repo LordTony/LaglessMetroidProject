@@ -1100,6 +1100,7 @@
 .alias an_SamusRun      $00
 .alias an_SamusFront    $04
 .alias an_SamusStand    $07
+.alias an_SamusFireStand    $09
 .alias an_SamusJump     $0C
 .alias an_SamusSalto    $0E
 .alias an_SamusRunJump  $13
@@ -1107,8 +1108,10 @@
 .alias an_Bullet        $1B
 .alias an_SamusFireJump $20
 .alias an_SamusFireRun  $22
+.alias an_SamusFireUp       $26
 .alias an_SamusPntUp    $27
 .alias an_Explode       $32
+.alias an_SamusFireJumpUp   $34
 .alias an_SamusJmpPntUp $35
 .alias an_SamusRunPntUp $37
 .alias an_WaveBeam      $7D
